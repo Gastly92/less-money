@@ -29,13 +29,16 @@ jobs:
     # Write access to push the build's tag.
     permissions:
       contents: write
-    uses: Gastly92/ios-template/.github/workflows/app-upload.yml@v2.1.1
-    # An app with entitlements names its
-    # file here (`entitlements:`), and any
-    # extra build settings
-    # (`build-settings:`).
+    uses: Gastly92/ios-template/.github/workflows/app-upload.yml@ae5eb6513b2f4841d4eece664ab61eb327652a37
+    # The app's and the widget's
+    # entitlements (the App Group they
+    # share): signed in and checked.
     with:
       upload: ${{ inputs.upload }}
+      entitlements:
+        LessMoney/LessMoney.entitlements
+      extensions: >-
+        LessMoneyWidget/LessMoneyWidget.entitlements
     secrets:
       APPLE_TEAM_ID: >-
         ${{ secrets.APPLE_TEAM_ID }}

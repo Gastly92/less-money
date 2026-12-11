@@ -1,0 +1,11 @@
+# App extension files no test can run, for
+# the coverage gate
+# (.ci/.github/scripts/extension-coverage.py).
+# Each file name, with a # comment saying
+# why.
+
+# The widget's @main entry, configuration
+# and timeline provider: only WidgetKit
+# runs them. Their decisions are in
+# LessMoney/Widget/ (tested in the app).
+LessMoneyWidget.swift

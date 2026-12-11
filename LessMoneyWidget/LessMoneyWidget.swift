@@ -1,0 +1,88 @@
+import SwiftUI
+import WidgetKit
+
+// Only WidgetKit runs this file (tests
+// can't), so it holds no decisions: those
+// are in LessMoney/Widget/, compiled into
+// the app too, where tests run them.
+
+@main
+struct LessMoneyWidgets: WidgetBundle {
+  var body: some Widget {
+    RecentWidget()
+  }
+}
+
+/// The newest transactions, from the feed
+/// the app writes. A tap opens the app.
+struct RecentWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(
+      kind: WidgetFeed.kind,
+      provider: FeedProvider()
+    ) { moment in
+      FeedView(
+        feed: moment.feed,
+        now: moment.date
+      )
+      .containerBackground(
+        .background, for: .widget
+      )
+    }
+    .configurationDisplayName(
+      "Recent transactions"
+    )
+    .description(
+      "Your newest transactions in Less Money."
+    )
+    .supportedFamilies([.systemMedium])
+  }
+}
+
+/// The feed at one moment.
+struct FeedMoment: TimelineEntry {
+  let date: Date
+  let feed: WidgetFeed?
+}
+
+/// Reads the feed; the app reloads the
+/// widget whenever it writes one.
+struct FeedProvider: TimelineProvider {
+  func placeholder(
+    in context: Context
+  ) -> FeedMoment {
+    FeedMoment(
+      date: .now,
+      feed: .sample(at: .now)
+    )
+  }
+
+  func getSnapshot(
+    in context: Context,
+    completion: @escaping (FeedMoment) -> Void
+  ) {
+    let now = Date.now
+    let feed = context.isPreview
+      ? .sample(at: now)
+      : FeedFile.shared.read()
+    completion(
+      FeedMoment(date: now, feed: feed)
+    )
+  }
+
+  func getTimeline(
+    in context: Context,
+    completion: @escaping (
+      Timeline<FeedMoment>
+    ) -> Void
+  ) {
+    let feed = FeedFile.shared.read()
+    let moments = WidgetFeed.redraws(
+      of: feed, from: .now
+    )
+    .map { FeedMoment(date: $0, feed: feed) }
+    completion(
+      Timeline(entries: moments, policy: .never)
+    )
+  }
+}

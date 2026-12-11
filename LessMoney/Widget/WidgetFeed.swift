@@ -1,0 +1,138 @@
+import Foundation
+
+/// What the Home Screen widget shows,
+/// written by the app into the App Group
+/// they share. Narrow on purpose: the newest
+/// few transactions and only the fields the
+/// widget draws (no account names or IDs).
+/// With details hidden, it leaves out payees
+/// and amounts too. Compiled into the app
+/// and the widget.
+struct WidgetFeed: Codable, Equatable {
+  /// One transaction as the widget shows
+  /// it.
+  struct Row: Codable, Equatable,
+    Identifiable {
+    let id: String
+    /// Nil when details are hidden.
+    let payee: String?
+    /// The amount as text (e.g. -42.18), so
+    /// it stays exact through JSON. Nil when
+    /// details are hidden.
+    let amountText: String?
+    let currency: String
+    let date: Date
+    let isPending: Bool
+
+    var amount: Decimal? {
+      amountText.flatMap {
+        Decimal(
+          string: $0,
+          locale: Self.posix
+        )
+      }
+    }
+
+    private static let posix =
+      Locale(identifier: "en_US_POSIX")
+  }
+
+  /// What the widget draws.
+  enum Look: Equatable {
+    /// Turned off in the app, or never
+    /// written: no financial content.
+    case off
+    /// On, with no transactions.
+    case empty
+    /// On, with transactions; `stale` once
+    /// the feed is older than `staleAfter`.
+    case rows(stale: Bool)
+  }
+
+  /// The App Group the app and widget
+  /// share.
+  static let group =
+    "group.com.gastly92.lessmoney"
+  /// The widget's kind, for reloading it.
+  static let kind = "RecentTransactions"
+  /// How many transactions it keeps.
+  static let limit = 3
+  /// Older than this, it's out of date: a
+  /// day.
+  static let staleAfter: TimeInterval =
+    86_400
+
+  /// Whether the user turned the widget on.
+  let isOn: Bool
+  /// Whether payees and amounts are left
+  /// out.
+  let hidesDetails: Bool
+  /// When the app last wrote it.
+  let updated: Date
+  let rows: [Row]
+
+  /// Made-up transactions for the widget
+  /// gallery's preview, as of `now`.
+  static func sample(at now: Date) -> Self {
+    let names = [
+      String(localized: "Corner Market"),
+      String(localized: "City Transit"),
+      String(localized: "Coffee Bar"),
+    ]
+    let amounts = [
+      "-42.18", "-2.90", "-4.75",
+    ]
+    let made = zip(names, amounts)
+      .enumerated()
+      .map { index, pair in
+        Row(
+          id: "\(index)",
+          payee: pair.0,
+          amountText: pair.1,
+          currency: "USD",
+          date: now,
+          isPending: index == 0
+        )
+      }
+    return Self(
+      isOn: true,
+      hidesDetails: false,
+      updated: now,
+      rows: made
+    )
+  }
+
+  /// What `feed` (nil: never written) looks
+  /// like at `now`.
+  static func look(
+    of feed: Self?,
+    now: Date
+  ) -> Look {
+    guard let feed, feed.isOn else {
+      return .off
+    }
+    if feed.rows.isEmpty {
+      return .empty
+    }
+    let age = now.timeIntervalSince(
+      feed.updated
+    )
+    return .rows(stale: age > staleAfter)
+  }
+
+  /// When the widget should draw `feed`
+  /// again on its own: now, and once more
+  /// when it goes out of date.
+  static func redraws(
+    of feed: Self?,
+    from now: Date
+  ) -> [Date] {
+    guard let feed,
+      look(of: feed, now: now)
+        == .rows(stale: false)
+    else { return [now] }
+    let stale = feed.updated
+      + staleAfter + 1
+    return [now, stale]
+  }
+}
