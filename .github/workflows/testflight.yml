@@ -29,7 +29,7 @@ jobs:
     # Write access to push the build's tag.
     permissions:
       contents: write
-    uses: Gastly92/ios-template/.github/workflows/app-upload.yml@759f9a98800586aeac7c8b1378f27a746e3fe31a
+    uses: Gastly92/ios-template/.github/workflows/app-upload.yml@v2.2.0
     # The app's and the widget's
     # entitlements (the App Group they
     # share): signed in and checked.
