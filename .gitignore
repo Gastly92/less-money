@@ -13,3 +13,5 @@ __pycache__/
 # An app's copy of the template's scripts
 # (CI and the session hook fetch it).
 .ci/
+# Links to the template's scripts in .ci.
+/.github/scripts

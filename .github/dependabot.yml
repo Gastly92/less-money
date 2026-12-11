@@ -13,7 +13,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
     # GitHub waits 3 days after a release
     # before offering it (a cooldown); not
     # for the template's releases, which
@@ -25,30 +25,6 @@ updates:
     assignees: [Gastly92]
     groups:
       actions:
-        patterns: ["*"]
-  # SwiftLint, pinned in this Dockerfile.
-  - package-ecosystem: docker
-    directory: /.github/swiftlint
-    schedule:
-      interval: weekly
-    assignees: [Gastly92]
-    # Old images tagged by Swift version
-    # (5.5-0.47.0, 5.5-0.47.1, 5.5-0.48.0,
-    # 5.5-latest, from 2022) look newer
-    # than 0.65.1 but aren't. The range
-    # skips only those (and any real
-    # 5.5.x release, if one ever comes).
-    ignore:
-      - dependency-name: realm/swiftlint
-        versions: [">= 5.5, < 5.6"]
-  # actionlint and ShellCheck.
-  - package-ecosystem: pip
-    directory: /.github/checkers
-    schedule:
-      interval: weekly
-    assignees: [Gastly92]
-    groups:
-      checkers:
         patterns: ["*"]
   - package-ecosystem: swift
     directory: /Packages/TestSupport
