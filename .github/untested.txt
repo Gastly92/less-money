@@ -8,4 +8,4 @@
 # and timeline provider: only WidgetKit
 # runs them. Their decisions are in
 # LessMoney/Widget/ (tested in the app).
-LessMoneyWidget.swift
+LessMoneyWidget/LessMoneyWidget.swift
