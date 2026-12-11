@@ -1,0 +1,72 @@
+name: iOS
+
+# The app's CI: the template's shared jobs
+# (app-ci.yml: lint, build, tests, Release
+# build, coverage) and CI Gate, which the
+# main ruleset requires by name (with
+# Snapshots, record-snapshots.yml's). An
+# app adds jobs of its own here and lists
+# them in the gate's `needs`.
+on:
+  push:
+    branches: [main]
+  # Not on labels: a PR shows only the
+  # newest run of a workflow, so a label's
+  # run would hide this one's CI Gate.
+  pull_request:
+  workflow_dispatch:
+
+# A recording (record-snapshots.yml) has a
+# group of its own: it and the push's run
+# never cancel each other.
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Checks read `Checks / Build & Test`.
+  ios:
+    name: Checks
+    # What app-ci.yml's jobs need: the test
+    # job commits snapshot images and marks
+    # the new commit's Snapshots status.
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: write
+      statuses: write
+    uses: Gastly92/ios-template/.github/workflows/app-ci.yml@v2.1.1
+    # Use the default single Mac. Keep
+    # record-snapshots.yml in sync.
+    with:
+      ui-tests: SettingsTests
+      compiled-strings: true
+    secrets:
+      SNAPSHOT_APP_ID: >-
+        ${{ secrets.SNAPSHOT_APP_ID }}
+      SNAPSHOT_APP_KEY: >-
+        ${{ secrets.SNAPSHOT_APP_KEY }}
+
+  # Not on a run cancelled by a newer push:
+  # a failed gate there looked like a real
+  # failure. The newer run reports.
+  gate:
+    name: CI Gate
+    needs: [ios]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    # .ci: the template's scripts, at the
+    # release app-ci.yml is pinned to (in the
+    # template, this commit).
+    - uses: Gastly92/ios-template/.github/actions/ci@v2.1.1
+
+    - name: Check results
+      env:
+        NEEDS: ${{ toJSON(needs) }}
+      run: .ci/.github/scripts/gate.sh

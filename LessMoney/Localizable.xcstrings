@@ -1,0 +1,43 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%lld items": {
+      "comment": "How many items are in the list.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A notification each day at this time.": {},
+    "Add": {},
+    "Added": {},
+    "Can't open your data": {},
+    "Daily reminder": {},
+    "Delete": {},
+    "Items": {},
+    "New item": {},
+    "No items yet": {},
+    "Settings": {},
+    "Tap + to add one.": {},
+    "Time": {},
+    "Time to check your items.": {},
+    "Your data is safe. Close the app and open it again. If this keeps happening, free up some storage on your iPhone.": {}
+  },
+  "version": "1.0"
+}

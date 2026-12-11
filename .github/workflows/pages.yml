@@ -1,0 +1,28 @@
+name: Pages
+
+# Publishes site/ to GitHub Pages
+# (app-pages.yml, pinned to a release) on
+# each push to main that changes it.
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    name: Pages
+    # What app-pages.yml's job needs.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: Gastly92/ios-template/.github/workflows/app-pages.yml@v2.1.1
