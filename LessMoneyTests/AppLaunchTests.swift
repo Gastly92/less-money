@@ -10,10 +10,16 @@ final class AppLaunchTests: XCTestCase {
       try AppStore.open(inMemory: true)
     }
 
+  /// What launches removed.
+  private let alerts = FakeAlerts()
+
   private func launch(
     _ args: [String]
   ) -> AppLaunch {
-    AppLaunch(arguments: args, open: memory)
+    AppLaunch(
+      arguments: args,
+      open: memory
+    ) { self.alerts }
   }
 
   /// How many accounts `launch` stored.
@@ -31,6 +37,13 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertFalse(normal.isUITesting)
     XCTAssertEqual(normal.screen, .overview)
     XCTAssertEqual(try count(normal), 0)
+    // Only 0.0.1's reminder goes.
+    XCTAssertEqual(
+      alerts.pending, [["daily"]]
+    )
+    XCTAssertEqual(
+      alerts.delivered, [["daily"]]
+    )
   }
 
   func testUITestsPickAScreen() throws {
@@ -48,6 +61,8 @@ final class AppLaunchTests: XCTestCase {
       "-uiTesting", "-showScreen", "nope",
     ])
     XCTAssertEqual(unknown.screen, .overview)
+    // UI tests leave notifications alone.
+    XCTAssertTrue(alerts.pending.isEmpty)
   }
 
   func testSeededScreensGetAccounts()
@@ -85,5 +100,23 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertThrowsError(
       try failed.store.get()
     )
+  }
+}
+
+/// Records what a launch removes.
+private final class FakeAlerts: Alerts {
+  private(set) var pending: [[String]] = []
+  private(set) var delivered: [[String]] = []
+
+  func removePendingNotificationRequests(
+    withIdentifiers ids: [String]
+  ) {
+    pending.append(ids)
+  }
+
+  func removeDeliveredNotifications(
+    withIdentifiers ids: [String]
+  ) {
+    delivered.append(ids)
   }
 }

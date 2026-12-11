@@ -1,8 +1,10 @@
 import Foundation
 import SwiftData
+import UserNotifications
 
 /// What the app does at launch: read the
 /// launch arguments, open the data store,
+/// clear 0.0.1's reminder (`LegacyReminder`)
 /// and set UI tests up. Kept out of the
 /// `App` so it can be unit tested.
 @MainActor
@@ -23,7 +25,10 @@ struct AppLaunch {
 
   init(
     arguments args: [String],
-    open: Opener = AppStore.open(inMemory:)
+    open: Opener = AppStore.open(inMemory:),
+    alerts: () -> any Alerts = {
+      UNUserNotificationCenter.current()
+    }
   ) {
     let testing = args.contains("-uiTesting")
     isUITesting = testing
@@ -45,6 +50,7 @@ struct AppLaunch {
       store = Result { try open(testing) }
     }
     guard testing else {
+      LegacyReminder.clear(from: alerts())
       return
     }
     let asked = args.contains("-seedData")

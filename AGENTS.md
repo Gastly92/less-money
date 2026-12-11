@@ -41,7 +41,10 @@ uploading) runs in CI.
   long-press menus in UI tests
   (`menuItem`, which presses again on a
   runner stall, and the test that taps
-  first so that path runs).
+  first so that path runs). 0.0.1 could
+  schedule the sample's repeating
+  reminder, so each launch clears it
+  (`LegacyReminder`).
 - Bundle ID `com.gastly92.lessmoney`.
 
 ## Pull requests
