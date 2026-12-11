@@ -102,9 +102,11 @@ struct FeedView: View {
         format: .currency(code: row.currency)
       )
       .privacySensitive()
+      .accessibilityIdentifier("amount")
     } else {
       Text(row.date, format: Self.day)
         .foregroundStyle(.secondary)
+        .accessibilityIdentifier("date")
     }
   }
 

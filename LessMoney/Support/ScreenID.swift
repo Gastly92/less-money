@@ -15,5 +15,10 @@
 enum ScreenID: String, CaseIterable {
   case overview, overviewEmpty, overviewGaps
   case overviewActivity
+  /// The widget's settings: off, on, with
+  /// details hidden, and on with no
+  /// transactions.
+  case widget, widgetOn, widgetHidden
+  case widgetEmpty
   case storeError
 }

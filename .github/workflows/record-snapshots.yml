@@ -54,7 +54,7 @@ jobs:
       actions: write
       pull-requests: write
       statuses: write
-    uses: Gastly92/ios-template/.github/workflows/app-ci.yml@v2.1.1
+    uses: Gastly92/ios-template/.github/workflows/app-ci.yml@f252ab8a9e601fc5b199c3f788520c6272e3cacd
     # The same settings as ios-build.yml's.
     with:
       record: true

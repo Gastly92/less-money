@@ -37,6 +37,13 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertFalse(normal.isUITesting)
     XCTAssertEqual(normal.screen, .overview)
     XCTAssertEqual(try count(normal), 0)
+    XCTAssertEqual(
+      normal.defaults, .standard
+    )
+    XCTAssertEqual(
+      normal.writer.file.url,
+      FeedFile.shared.url
+    )
     // Only 0.0.1's reminder goes.
     XCTAssertEqual(
       alerts.pending, [["daily"]]
@@ -57,6 +64,13 @@ final class AppLaunchTests: XCTestCase {
       shown.screen, .overviewEmpty
     )
     XCTAssertEqual(try count(shown), 0)
+    XCTAssertNotEqual(
+      shown.defaults, .standard
+    )
+    XCTAssertNotEqual(
+      shown.writer.file.url,
+      FeedFile.shared.url
+    )
     let unknown = launch([
       "-uiTesting", "-showScreen", "nope",
     ])
@@ -71,6 +85,8 @@ final class AppLaunchTests: XCTestCase {
       .overview: 4,
       .overviewGaps: 2,
       .overviewActivity: 1,
+      .widget: 1,
+      .widgetEmpty: 0,
     ]
     for (screen, expected) in counts {
       let seeded = launch([
@@ -89,6 +105,32 @@ final class AppLaunchTests: XCTestCase {
       "-seedData",
     ])
     XCTAssertEqual(try count(asked), 4)
+  }
+
+  /// Widget screens set the widget's
+  /// settings up; the rest leave it off.
+  func testWidgetScreensSetItUp() {
+    let expected: [ScreenID: [Bool]] = [
+      .overview: [false, false],
+      .widget: [false, false],
+      .widgetOn: [true, false],
+      .widgetHidden: [true, true],
+      .widgetEmpty: [true, false],
+    ]
+    for (screen, values) in expected {
+      let shown = launch([
+        "-uiTesting",
+        "-showScreen",
+        screen.rawValue,
+      ])
+      let set = [
+        WidgetFeed.onKey,
+        WidgetFeed.hidesKey,
+      ].map(shown.defaults.bool(forKey:))
+      XCTAssertEqual(
+        set, values, "\(screen)"
+      )
+    }
   }
 
   func testStoreErrorScreenFails() {

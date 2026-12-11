@@ -1,6 +1,7 @@
 @testable import LessMoney
 import SwiftData
 import SwiftUI
+import XCTest
 
 /// Screens for snapshot and App Store tests:
 /// each as `ScreenHost` shows it, set up as
@@ -37,7 +38,18 @@ enum TestScreens {
         sample
       )
     }
-    return ScreenHost(screen: screen)
+    let suite = "snapshot.\(screen.rawValue)"
+    let defaults = try XCTUnwrap(
+      UserDefaults(suiteName: suite)
+    )
+    defaults.removePersistentDomain(
+      forName: suite
+    )
+    screen.prepare(defaults)
+    return ScreenHost(
+      screen: screen,
+      defaults: defaults
+    )
     .modelContainer(store)
     .environment(\.now, now)
     .transaction { $0.animation = nil }

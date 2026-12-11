@@ -12,10 +12,12 @@ struct OverviewView: View {
   private var now
   @Query(sort: \Account.name)
   private var accounts: [Account]
+  /// Where settings are kept, for the
+  /// widget's.
+  private let defaults: UserDefaults
 
-  init() {
-    // Explicit, so the defaults above
-    // aren't counted as untested code.
+  init(defaults: UserDefaults) {
+    self.defaults = defaults
   }
 
   var body: some View {
@@ -60,6 +62,18 @@ struct OverviewView: View {
       }
     }
     .navigationTitle("Overview")
+    .toolbar {
+      NavigationLink(
+        destination: WidgetSettingsView(
+          defaults: defaults
+        )
+      ) {
+        Label(
+          "Widget",
+          systemImage: "rectangle.3.group"
+        )
+      }
+    }
   }
 
   /// One currency's totals.

@@ -14,6 +14,12 @@ OverviewView.swift
   private func showSample() {
   SeedData.insert(into: context, now: now)
 
+# The tap that adds a sample purchase
+# (WidgetTests taps it).
+WidgetSettingsView.swift
+  private func addPurchase() {
+  SeedData.purchase(in: context, at: now)
+
 # UI tests open the store error through the
 # real failure (AppLaunch); snapshots use
 # this case.

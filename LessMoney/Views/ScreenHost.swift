@@ -13,8 +13,15 @@ struct ScreenHost: View {
 
   let screen: ScreenID
 
-  init(screen: ScreenID) {
+  /// Where settings are kept.
+  let defaults: UserDefaults
+
+  init(
+    screen: ScreenID,
+    defaults: UserDefaults
+  ) {
     self.screen = screen
+    self.defaults = defaults
   }
 
   var body: some View {
@@ -22,7 +29,14 @@ struct ScreenHost: View {
     case .overview, .overviewEmpty,
       .overviewGaps, .overviewActivity:
       NavigationStack {
-        OverviewView()
+        OverviewView(defaults: defaults)
+      }
+    case .widget, .widgetOn,
+      .widgetHidden, .widgetEmpty:
+      NavigationStack {
+        WidgetSettingsView(
+          defaults: defaults
+        )
       }
     case .storeError:
       StoreErrorView(details: Self.error)

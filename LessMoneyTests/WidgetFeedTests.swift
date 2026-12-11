@@ -1,0 +1,144 @@
+@testable import LessMoney
+import SwiftData
+import XCTest
+
+/// What the widget shows, and the feed the
+/// app saves for it.
+@MainActor
+final class WidgetFeedTests: XCTestCase {
+  private let now = TestScreens.now
+  private let day = WidgetFeed.staleAfter
+
+  private func feed(
+    isOn: Bool = true,
+    rows: [WidgetFeed.Row]? = nil,
+    updated: Date? = nil
+  ) -> WidgetFeed {
+    let sample = WidgetFeed.sample(at: now)
+    return WidgetFeed(
+      isOn: isOn,
+      hidesDetails: false,
+      updated: updated ?? now,
+      rows: rows ?? sample.rows
+    )
+  }
+
+  func testLooks() {
+    let look = WidgetFeed.look
+    XCTAssertEqual(look(nil, now), .off)
+    XCTAssertEqual(
+      look(feed(isOn: false), now), .off
+    )
+    XCTAssertEqual(
+      look(feed(rows: []), now), .empty
+    )
+    XCTAssertEqual(
+      look(feed(), now + day),
+      .rows(stale: false)
+    )
+    XCTAssertEqual(
+      look(feed(), now + day + 1),
+      .rows(stale: true)
+    )
+  }
+
+  func testRedrawsWhenItGoesStale() {
+    let redraws = WidgetFeed.redraws
+    XCTAssertEqual(
+      redraws(feed(), now),
+      [now, now + day + 1]
+    )
+    let old = feed(updated: now - 2 * day)
+    XCTAssertEqual(redraws(old, now), [now])
+    XCTAssertEqual(redraws(nil, now), [now])
+  }
+
+  func testSampleIsExact() {
+    let rows = WidgetFeed.sample(at: now)
+      .rows
+    XCTAssertEqual(rows.count, 3)
+    XCTAssertEqual(
+      rows.map(\.isPending),
+      [true, false, false]
+    )
+    XCTAssertEqual(
+      rows.first?.amount,
+      Decimal(-4218) / 100
+    )
+  }
+
+  /// Five transactions on a card, an hour
+  /// apart, newest last.
+  private func entries(
+    in store: ModelContainer
+  ) throws -> [Entry] {
+    let context = store.mainContext
+    for hour in 0..<5 {
+      context.insert(
+        Entry(
+          sourceID: "e\(hour)",
+          payee: "Shop \(hour)",
+          amount: Decimal(-hour),
+          date: now + Double(hour) * 3600,
+          currency: "EUR",
+          isPending: hour == 4
+        )
+      )
+    }
+    return try context.fetch(
+      FetchDescriptor<Entry>()
+    )
+  }
+
+  func testFeedKeepsTheNewestFew() throws {
+    let store = try AppStore.open(
+      inMemory: true
+    )
+    let all = try entries(in: store)
+    let made = WidgetFeed.make(
+      from: all,
+      isOn: true,
+      hidesDetails: false,
+      now: now
+    )
+    XCTAssertEqual(made.updated, now)
+    XCTAssertEqual(
+      made.rows.map(\.payee),
+      ["Shop 4", "Shop 3", "Shop 2"]
+    )
+    let first = try XCTUnwrap(
+      made.rows.first
+    )
+    XCTAssertEqual(first.amount, -4)
+    XCTAssertEqual(first.currency, "EUR")
+    XCTAssertTrue(first.isPending)
+  }
+
+  func testHiddenFeedLeavesDetailsOut()
+    throws {
+    let store = try AppStore.open(
+      inMemory: true
+    )
+    let all = try entries(in: store)
+    let hidden = WidgetFeed.make(
+      from: all,
+      isOn: true,
+      hidesDetails: true,
+      now: now
+    )
+    XCTAssertEqual(hidden.rows.count, 3)
+    for row in hidden.rows {
+      XCTAssertNil(row.payee)
+      XCTAssertNil(row.amountText)
+      XCTAssertNil(row.amount)
+    }
+    let off = WidgetFeed.make(
+      from: all,
+      isOn: false,
+      hidesDetails: false,
+      now: now
+    )
+    XCTAssertFalse(off.isOn)
+    XCTAssertTrue(off.rows.isEmpty)
+  }
+}

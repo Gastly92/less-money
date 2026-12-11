@@ -1,0 +1,54 @@
+import SwiftData
+import SwiftUI
+
+/// Keeps the widget's feed in step with the
+/// transactions and the widget settings:
+/// saves it when the app opens and after
+/// each change. Draws nothing.
+struct FeedSync: View {
+  @Query private var entries: [Entry]
+  @AppStorage private var isOn: Bool
+  @AppStorage private var hides: Bool
+  @Environment(\.now)
+  private var now
+  private let writer: FeedWriter
+
+  init(
+    writer: FeedWriter,
+    defaults: UserDefaults
+  ) {
+    self.writer = writer
+    _isOn = AppStorage(
+      wrappedValue: false,
+      WidgetFeed.onKey,
+      store: defaults
+    )
+    _hides = AppStorage(
+      wrappedValue: false,
+      WidgetFeed.hidesKey,
+      store: defaults
+    )
+  }
+
+  var body: some View {
+    // Compared without the time, which
+    // changes on every draw.
+    Color.clear.onChange(
+      of: feed(at: .distantPast),
+      initial: true
+    ) {
+      writer.save { feed(at: now) }
+    }
+  }
+
+  private func feed(
+    at date: Date
+  ) -> WidgetFeed {
+    .make(
+      from: entries,
+      isOn: isOn,
+      hidesDetails: hides,
+      now: date
+    )
+  }
+}
