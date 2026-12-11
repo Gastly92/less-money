@@ -103,6 +103,8 @@ struct FeedView: View {
       )
       .privacySensitive()
       .accessibilityIdentifier("amount")
+      // Never cut off: the payee gives way.
+      .fixedSize()
     } else {
       Text(row.date, format: Self.day)
         .foregroundStyle(.secondary)
