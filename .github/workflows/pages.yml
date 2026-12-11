@@ -25,4 +25,4 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: Gastly92/ios-template/.github/workflows/app-pages.yml@v2.1.1
+    uses: Gastly92/ios-template/.github/workflows/app-pages.yml@v2.2.0
