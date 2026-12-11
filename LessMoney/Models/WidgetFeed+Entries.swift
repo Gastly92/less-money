@@ -40,7 +40,6 @@ extension WidgetFeed {
       }
     return Self(
       isOn: isOn,
-      hidesDetails: hidesDetails,
       updated: now,
       rows: made
     )

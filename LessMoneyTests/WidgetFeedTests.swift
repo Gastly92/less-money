@@ -17,7 +17,6 @@ final class WidgetFeedTests: XCTestCase {
     let sample = WidgetFeed.sample(at: now)
     return WidgetFeed(
       isOn: isOn,
-      hidesDetails: false,
       updated: updated ?? now,
       rows: rows ?? sample.rows
     )

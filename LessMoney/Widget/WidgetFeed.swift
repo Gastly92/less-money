@@ -64,9 +64,6 @@ struct WidgetFeed: Codable, Equatable {
 
   /// Whether the user turned the widget on.
   let isOn: Bool
-  /// Whether payees and amounts are left
-  /// out.
-  let hidesDetails: Bool
   /// When the app last wrote it.
   let updated: Date
   let rows: [Row]
@@ -96,7 +93,6 @@ struct WidgetFeed: Codable, Equatable {
       }
     return Self(
       isOn: true,
-      hidesDetails: false,
       updated: now,
       rows: made
     )
