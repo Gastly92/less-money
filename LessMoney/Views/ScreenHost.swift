@@ -20,7 +20,7 @@ struct ScreenHost: View {
   var body: some View {
     switch screen {
     case .overview, .overviewEmpty,
-      .overviewGaps:
+      .overviewGaps, .overviewActivity:
       NavigationStack {
         OverviewView()
       }

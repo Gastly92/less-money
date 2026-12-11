@@ -10,43 +10,61 @@ enum SeedData {
   private static let hour: TimeInterval =
     3600
 
-  /// Adds one account of each kind, as of
-  /// a few hours before `now`, with recent
-  /// transactions. With `gaps`, also one in
-  /// euros that's out of date and one with
-  /// no balance.
+  /// Which sample accounts to add.
+  enum Sample {
+    /// One account of each kind, with
+    /// recent transactions.
+    case everyKind
+    /// One in euros that's out of date,
+    /// and one with no balance.
+    case gaps
+    /// The credit card and its
+    /// transactions, one still pending.
+    case card
+  }
+
+  /// Adds `sample`, as of a few hours
+  /// before `now`.
   static func insert(
     into context: ModelContext,
     now: Date = .now,
-    gaps: Bool = false
+    _ sample: Sample = .everyKind
   ) {
-    let recent = now - 2 * hour
+    switch sample {
+    case .everyKind:
+      insertEveryKind(
+        into: context,
+        now: now
+      )
+    case .gaps:
+      insertGaps(into: context, now: now)
+    case .card:
+      insertCard(into: context, now: now)
+    }
+    // Saving links each transaction into
+    // its account's list (the other side of
+    // `Entry.account`) before anything reads
+    // it.
+    try? context.save()
+  }
+
+  private static func insertEveryKind(
+    into context: ModelContext,
+    now: Date
+  ) {
     let checking = Account(
       name: String(
         localized: "Everyday Checking"
       ),
       kind: .checking,
       balance: money(248_137),
-      asOf: recent
-    )
-    let card = Account(
-      name: String(
-        localized: "Travel Rewards Card"
-      ),
-      kind: .credit,
-      balance: money(61_245),
-      asOf: recent
+      asOf: now - 2 * hour
     )
     context.insert(checking)
-    context.insert(card)
+    insertCard(into: context, now: now)
     for account in saved(now: now) {
       context.insert(account)
     }
-    add(
-      spending(now: now),
-      to: card,
-      in: context
-    )
     add(
       [
         Entry(
@@ -61,14 +79,26 @@ enum SeedData {
       to: checking,
       in: context
     )
-    if gaps {
-      insertGaps(into: context, now: now)
-    }
-    // Saving links each transaction into
-    // its account's list (the other side of
-    // `Entry.account`) before anything reads
-    // it.
-    try? context.save()
+  }
+
+  private static func insertCard(
+    into context: ModelContext,
+    now: Date
+  ) {
+    let card = Account(
+      name: String(
+        localized: "Travel Rewards Card"
+      ),
+      kind: .credit,
+      balance: money(61_245),
+      asOf: now - 2 * hour
+    )
+    context.insert(card)
+    add(
+      spending(now: now),
+      to: card,
+      in: context
+    )
   }
 
   /// Money set aside: savings as of two

@@ -47,15 +47,15 @@ struct AppLaunch {
     guard testing else {
       return
     }
-    let flag = "-seedData"
-    let seed = args.contains(flag)
-      || screen.isSeeded
-    guard seed,
+    let asked = args.contains("-seedData")
+      ? SeedData.Sample.everyKind : nil
+    let sample = screen.sample ?? asked
+    guard let sample,
       case .success(let container) = store
     else { return }
     SeedData.insert(
       into: container.mainContext,
-      gaps: screen.hasGaps
+      sample
     )
   }
 }

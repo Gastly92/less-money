@@ -14,5 +14,6 @@
 /// shown there.
 enum ScreenID: String, CaseIterable {
   case overview, overviewEmpty, overviewGaps
+  case overviewActivity
   case storeError
 }

@@ -30,11 +30,11 @@ enum TestScreens {
       inMemory: true
     )
     stores.append(store)
-    if screen.isSeeded {
+    if let sample = screen.sample {
       SeedData.insert(
         into: store.mainContext,
         now: now,
-        gaps: screen.hasGaps
+        sample
       )
     }
     return ScreenHost(screen: screen)

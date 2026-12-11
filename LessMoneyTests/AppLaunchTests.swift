@@ -52,18 +52,21 @@ final class AppLaunchTests: XCTestCase {
 
   func testSeededScreensGetAccounts()
     throws {
-    let seeded = launch([
-      "-uiTesting",
-      "-showScreen",
-      "overview",
-    ])
-    XCTAssertEqual(try count(seeded), 4)
-    let gaps = launch([
-      "-uiTesting",
-      "-showScreen",
-      "overviewGaps",
-    ])
-    XCTAssertEqual(try count(gaps), 6)
+    let counts: [ScreenID: Int] = [
+      .overview: 4,
+      .overviewGaps: 2,
+      .overviewActivity: 1,
+    ]
+    for (screen, expected) in counts {
+      let seeded = launch([
+        "-uiTesting",
+        "-showScreen",
+        screen.rawValue,
+      ])
+      XCTAssertEqual(
+        try count(seeded), expected
+      )
+    }
     let asked = launch([
       "-uiTesting",
       "-showScreen",

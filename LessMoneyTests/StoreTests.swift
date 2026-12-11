@@ -61,10 +61,9 @@ final class StoreTests: XCTestCase {
       let store = try AppStore.open(
         ModelConfiguration(url: url)
       )
-      SeedData.insert(
-        into: store.mainContext,
-        gaps: true
-      )
+      let context = store.mainContext
+      SeedData.insert(into: context)
+      SeedData.insert(into: context, .gaps)
     }
 
     let store = try AppStore.open(

@@ -8,6 +8,8 @@ struct AccountRow: View {
     Date.FormatStyle = .dateTime
       .month().day().hour().minute()
 
+  @Environment(\.dynamicTypeSize)
+  private var size
   let account: Account
   /// To tell whether the balance is out of
   /// date.
@@ -19,7 +21,7 @@ struct AccountRow: View {
   }
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline) {
+    RowLayout.of(size) {
       VStack(
         alignment: .leading,
         spacing: 2
@@ -27,7 +29,7 @@ struct AccountRow: View {
         Text(account.name)
         details
       }
-      Spacer()
+      .fullWidth(.leading)
       balance
         .layoutPriority(1)
     }

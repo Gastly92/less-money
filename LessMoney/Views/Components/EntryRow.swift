@@ -8,6 +8,8 @@ struct EntryRow: View {
     Date.FormatStyle = .dateTime
       .month().day()
 
+  @Environment(\.dynamicTypeSize)
+  private var size
   let entry: Entry
 
   init(entry: Entry) {
@@ -15,7 +17,7 @@ struct EntryRow: View {
   }
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline) {
+    RowLayout.of(size) {
       VStack(
         alignment: .leading,
         spacing: 2
@@ -24,7 +26,7 @@ struct EntryRow: View {
         details
           .font(.footnote)
       }
-      Spacer()
+      .fullWidth(.leading)
       Text(
         entry.amount,
         format: .currency(

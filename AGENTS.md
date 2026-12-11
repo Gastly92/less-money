@@ -473,7 +473,7 @@ uploading) runs in CI.
 - Seed data (`SeedData`) fills the
   screens that need it in UI tests,
   snapshots and App Store screenshots
-  (`ScreenID.isSeeded`, or launching with
+  (`ScreenID.sample`, or launching with
   `-seedData`). The empty overview also
   offers it to people trying the app, so
   its names are translated.
