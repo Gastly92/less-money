@@ -38,7 +38,7 @@ jobs:
       actions: write
       pull-requests: write
       statuses: write
-    uses: Gastly92/ios-template/.github/workflows/app-ci.yml@v2.1.0
+    uses: Gastly92/ios-template/.github/workflows/app-ci.yml@v2.1.1
     # Use the default single Mac. Keep
     # record-snapshots.yml in sync.
     with:
@@ -64,7 +64,7 @@ jobs:
     # .ci: the template's scripts, at the
     # release app-ci.yml is pinned to (in the
     # template, this commit).
-    - uses: Gastly92/ios-template/.github/actions/ci@v2.1.0
+    - uses: Gastly92/ios-template/.github/actions/ci@v2.1.1
 
     - name: Check results
       env:
