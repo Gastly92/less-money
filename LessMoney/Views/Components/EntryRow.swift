@@ -17,7 +17,8 @@ struct EntryRow: View {
   }
 
   var body: some View {
-    RowLayout.of(size) {
+    let layout = RowLayout.of(size)
+    layout {
       VStack(
         alignment: .leading,
         spacing: 2
