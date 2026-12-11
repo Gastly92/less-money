@@ -1,7 +1,6 @@
 @testable import LessMoney
 import SwiftData
 import SwiftUI
-import XCTest
 
 /// Screens for snapshot and App Store tests:
 /// each as `ScreenHost` shows it, set up as
@@ -22,8 +21,8 @@ enum TestScreens {
   private static var stores: [ModelContainer]
     = []
 
-  /// `screen`, with the sample items where
-  /// it needs them.
+  /// `screen`, with the sample accounts
+  /// where it needs them.
   static func page(
     _ screen: ScreenID
   ) throws -> some View {
@@ -34,22 +33,11 @@ enum TestScreens {
     if screen.isSeeded {
       SeedData.insert(
         into: store.mainContext,
-        now: now
+        now: now,
+        gaps: screen.hasGaps
       )
     }
-    let suite = "snapshot.\(screen.rawValue)"
-    let defaults = try XCTUnwrap(
-      UserDefaults(suiteName: suite)
-    )
-    defaults.removePersistentDomain(
-      forName: suite
-    )
-    screen.prepare(defaults)
-    return ScreenHost(
-      screen: screen,
-      notifier: SilentNotifier(),
-      defaults: defaults
-    )
+    return ScreenHost(screen: screen)
     .modelContainer(store)
     .environment(\.now, now)
     .transaction { $0.animation = nil }

@@ -1,4 +1,3 @@
-import SwiftData
 import SwiftUI
 
 /// Shows one screen (`ScreenID`): where the
@@ -13,53 +12,20 @@ struct ScreenHost: View {
       .localizedDescription
 
   let screen: ScreenID
-  let notifier: any Notifier
-  let defaults: UserDefaults
 
-  init(
-    screen: ScreenID,
-    notifier: any Notifier,
-    defaults: UserDefaults
-  ) {
+  init(screen: ScreenID) {
     self.screen = screen
-    self.notifier = notifier
-    self.defaults = defaults
   }
 
   var body: some View {
     switch screen {
-    case .items, .itemsEmpty:
+    case .overview, .overviewEmpty,
+      .overviewGaps:
       NavigationStack {
-        ItemListView(
-          notifier: notifier,
-          defaults: defaults
-        )
-      }
-    case .item:
-      NavigationStack {
-        FirstItem()
-      }
-    case .settings, .settingsOn:
-      NavigationStack {
-        SettingsView(
-          notifier: notifier,
-          defaults: defaults
-        )
+        OverviewView()
       }
     case .storeError:
       StoreErrorView(details: Self.error)
-    }
-  }
-}
-
-/// The first sample item's screen.
-private struct FirstItem: View {
-  @Query(sort: \Item.created)
-  private var items: [Item]
-
-  var body: some View {
-    ForEach(items.prefix(1)) {
-      ItemView(item: $0)
     }
   }
 }

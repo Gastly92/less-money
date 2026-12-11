@@ -13,13 +13,13 @@ enum AppStore {
 
   /// Opens the store at the latest schema,
   /// migrating older data first (see
-  /// `SchemaV1`).
+  /// `Migrations`).
   static func open(
     _ configuration: ModelConfiguration
   ) throws -> ModelContainer {
     try ModelContainer(
       for: Schema(
-        versionedSchema: SchemaV1.self
+        versionedSchema: SchemaV2.self
       ),
       migrationPlan: Migrations.self,
       configurations: configuration

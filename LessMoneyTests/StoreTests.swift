@@ -9,11 +9,11 @@ final class StoreTests: XCTestCase {
   private let url = URL.temporaryDirectory
     .appending(path: UUID().uuidString)
 
-  /// A store the first release wrote
-  /// (models frozen in `SchemaV1`) opens in
-  /// this version, through its migrations,
-  /// with nothing lost. Keep this test as
-  /// later versions add schemas.
+  /// A store the first build wrote (models
+  /// frozen in `SchemaV1`) opens in this
+  /// version, through its migrations. Its
+  /// sample items are dropped. Keep this
+  /// test as later versions add schemas.
   func testVersion1StoreOpens() throws {
     defer { removeStore() }
     let created = Date(
@@ -28,40 +28,87 @@ final class StoreTests: XCTestCase {
           url: url
         )
       )
-      old.mainContext.insert(
-        SchemaV1.Item(
-          title: "Groceries",
-          created: created
-        )
+      let item = SchemaV1.Item(
+        title: "Groceries",
+        created: created
       )
+      old.mainContext.insert(item)
       try old.mainContext.save()
+      let saved = try old.mainContext.fetch(
+        FetchDescriptor<SchemaV1.Item>()
+      )
+      XCTAssertEqual(
+        saved.map(\.title), ["Groceries"]
+      )
+      XCTAssertEqual(
+        saved.first?.created, created
+      )
     }
 
     let store = try AppStore.open(
       ModelConfiguration(url: url)
     )
-    let all = try store.mainContext.fetch(
-      FetchDescriptor<Item>()
-    )
-    XCTAssertEqual(
-      all.map(\.title), ["Groceries"]
-    )
-    XCTAssertEqual(
-      all.first?.created, created
-    )
+    let accounts = try store.mainContext
+      .fetch(FetchDescriptor<Account>())
+    XCTAssertTrue(accounts.isEmpty)
   }
 
-  /// The plan starts at version 1, with
-  /// nothing to migrate yet.
-  func testPlanStartsAtVersion1() {
+  /// Accounts, exact decimal amounts and
+  /// their transactions come back as saved.
+  func testAccountsRoundTrip() throws {
+    defer { removeStore() }
+    try autoreleasepool {
+      let store = try AppStore.open(
+        ModelConfiguration(url: url)
+      )
+      SeedData.insert(
+        into: store.mainContext,
+        gaps: true
+      )
+    }
+
+    let store = try AppStore.open(
+      ModelConfiguration(url: url)
+    )
+    let accounts = try store.mainContext
+      .fetch(FetchDescriptor<Account>())
+    let byName = Dictionary(
+      uniqueKeysWithValues: accounts.map {
+        ($0.name, $0)
+      }
+    )
+    let checking =
+      byName["Everyday Checking"]
     XCTAssertEqual(
-      SchemaV1.versionIdentifier,
-      Schema.Version(1, 0, 0)
+      checking?.balance,
+      Decimal(string: "2481.37")
     )
     XCTAssertEqual(
-      Migrations.schemas.count, 1
+      checking?.entries?.map(\.payee),
+      ["Paycheck"]
     )
-    XCTAssertTrue(Migrations.stages.isEmpty)
+    XCTAssertEqual(
+      byName["Euro Account"]?.currency, "EUR"
+    )
+    XCTAssertNil(
+      byName["Old Brokerage"]?.balance
+    )
+    XCTAssertEqual(accounts.count, 6)
+  }
+
+  /// Each version, and a step between each
+  /// two.
+  func testPlanHasEachVersion() {
+    XCTAssertEqual(
+      SchemaV2.versionIdentifier,
+      Schema.Version(2, 0, 0)
+    )
+    XCTAssertEqual(
+      Migrations.schemas.count, 2
+    )
+    XCTAssertEqual(
+      Migrations.stages.count, 1
+    )
   }
 
   /// The store and SQLite's side files.

@@ -16,50 +16,61 @@ final class AppLaunchTests: XCTestCase {
     AppLaunch(arguments: args, open: memory)
   }
 
-  func testNormalLaunch() {
-    let normal = launch([])
-    XCTAssertFalse(normal.isUITesting)
-    XCTAssertEqual(normal.screen, .items)
-    XCTAssertTrue(
-      normal.notifier is PhoneNotifier
-    )
-    XCTAssertEqual(
-      normal.defaults, .standard
-    )
+  /// How many accounts `launch` stored.
+  private func count(
+    _ launch: AppLaunch
+  ) throws -> Int {
+    try launch.store.get().mainContext
+      .fetchCount(FetchDescriptor<Account>())
   }
 
-  func testUITestsPickAScreen() {
+  func testNormalLaunch() throws {
+    let normal = launch([
+      "-showScreen", "overviewGaps",
+    ])
+    XCTAssertFalse(normal.isUITesting)
+    XCTAssertEqual(normal.screen, .overview)
+    XCTAssertEqual(try count(normal), 0)
+  }
+
+  func testUITestsPickAScreen() throws {
     let shown = launch([
       "-uiTesting",
       "-showScreen",
-      "settingsOn",
+      "overviewEmpty",
     ])
     XCTAssertTrue(shown.isUITesting)
-    XCTAssertEqual(shown.screen, .settingsOn)
-    XCTAssertTrue(
-      shown.notifier is SilentNotifier
+    XCTAssertEqual(
+      shown.screen, .overviewEmpty
     )
-    let isOn = shown.defaults.bool(
-      forKey: Reminder.onKey
-    )
-    XCTAssertTrue(isOn)
+    XCTAssertEqual(try count(shown), 0)
     let unknown = launch([
       "-uiTesting", "-showScreen", "nope",
     ])
-    XCTAssertEqual(unknown.screen, .items)
+    XCTAssertEqual(unknown.screen, .overview)
   }
 
-  func testSeededScreensGetItems()
+  func testSeededScreensGetAccounts()
     throws {
     let seeded = launch([
-      "-uiTesting", "-showScreen", "item",
+      "-uiTesting",
+      "-showScreen",
+      "overview",
     ])
-    let container = try seeded.store.get()
-    let items = try container.mainContext
-      .fetch(FetchDescriptor<Item>())
-    XCTAssertEqual(
-      items.count, SeedData.titles.count
-    )
+    XCTAssertEqual(try count(seeded), 4)
+    let gaps = launch([
+      "-uiTesting",
+      "-showScreen",
+      "overviewGaps",
+    ])
+    XCTAssertEqual(try count(gaps), 6)
+    let asked = launch([
+      "-uiTesting",
+      "-showScreen",
+      "overviewEmpty",
+      "-seedData",
+    ])
+    XCTAssertEqual(try count(asked), 4)
   }
 
   func testStoreErrorScreenFails() {

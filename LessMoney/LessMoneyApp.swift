@@ -29,12 +29,8 @@ struct LessMoneyApp: App {
   private var content: some View {
     switch launch.store {
     case .success(let container):
-      ScreenHost(
-        screen: launch.screen,
-        notifier: launch.notifier,
-        defaults: launch.defaults
-      )
-      .modelContainer(container)
+      ScreenHost(screen: launch.screen)
+        .modelContainer(container)
     case .failure(let error):
       StoreErrorView(
         details: error.localizedDescription
