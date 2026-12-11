@@ -48,7 +48,11 @@ enum TestScreens {
     screen.prepare(defaults)
     return ScreenHost(
       screen: screen,
-      defaults: defaults
+      defaults: defaults,
+      // Snapshots save nothing.
+      writer: FeedWriter(
+        store: FeedFile(url: nil)
+      )
     )
     .modelContainer(store)
     .environment(\.now, now)

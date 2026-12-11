@@ -31,7 +31,8 @@ struct LessMoneyApp: App {
     case .success(let container):
       ScreenHost(
         screen: launch.screen,
-        defaults: launch.defaults
+        defaults: launch.defaults,
+        writer: launch.writer
       )
       .background {
         FeedSync(

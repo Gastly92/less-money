@@ -19,6 +19,10 @@ OverviewView.swift
 WidgetSettingsView.swift
   private func addPurchase() {
   SeedData.purchase(in: context, at: now)
+# Try again (WidgetTests taps it).
+  private func retry() {
+  let saved = writer.save { preview }
+  unsaved = saved.warns(unsaved)
 
 # UI tests open the store error through the
 # real failure (AppLaunch); snapshots use

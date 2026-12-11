@@ -45,4 +45,14 @@ struct FeedFile {
     let data = try JSONEncoder().encode(feed)
     try data.write(to: url, options: .atomic)
   }
+
+  /// Removes the feed (the widget then
+  /// shows nothing).
+  func clear() throws {
+    guard let url else {
+      throw Problem.noContainer
+    }
+    try FileManager.default
+      .removeItem(at: url)
+  }
 }

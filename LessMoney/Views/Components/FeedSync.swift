@@ -9,6 +9,7 @@ struct FeedSync: View {
   @Query private var entries: [Entry]
   @AppStorage private var isOn: Bool
   @AppStorage private var hides: Bool
+  @AppStorage private var unsaved: Bool
   @Environment(\.now)
   private var now
   private let writer: FeedWriter
@@ -28,6 +29,11 @@ struct FeedSync: View {
       WidgetFeed.hidesKey,
       store: defaults
     )
+    _unsaved = AppStorage(
+      wrappedValue: false,
+      WidgetFeed.unsavedKey,
+      store: defaults
+    )
   }
 
   var body: some View {
@@ -37,7 +43,10 @@ struct FeedSync: View {
       of: feed(at: .distantPast),
       initial: true
     ) {
-      writer.save { feed(at: now) }
+      unsaved = writer.save {
+        feed(at: now)
+      }
+      .warns(unsaved)
     }
   }
 

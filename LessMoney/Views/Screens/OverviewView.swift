@@ -15,9 +15,14 @@ struct OverviewView: View {
   /// Where settings are kept, for the
   /// widget's.
   private let defaults: UserDefaults
+  private let writer: FeedWriter
 
-  init(defaults: UserDefaults) {
+  init(
+    defaults: UserDefaults,
+    writer: FeedWriter
+  ) {
     self.defaults = defaults
+    self.writer = writer
   }
 
   var body: some View {
@@ -65,7 +70,8 @@ struct OverviewView: View {
     .toolbar {
       NavigationLink(
         destination: WidgetSettingsView(
-          defaults: defaults
+          defaults: defaults,
+          writer: writer
         )
       ) {
         Label(

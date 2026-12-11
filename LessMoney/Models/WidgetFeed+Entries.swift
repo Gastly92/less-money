@@ -44,4 +44,29 @@ extension WidgetFeed {
       rows: made
     )
   }
+
+  /// Whether `old`, if the widget still
+  /// showed it, would show what this feed
+  /// leaves out: any transaction when this
+  /// is off, or payees and amounts when this
+  /// hides them.
+  func hidesMore(than old: Self?) -> Bool {
+    guard let old, old.isOn,
+      !old.rows.isEmpty
+    else { return false }
+    return !isOn
+      || old.showsDetails && !showsDetails
+  }
+
+  /// Whether any row has a payee or amount.
+  private var showsDetails: Bool {
+    rows.contains {
+      $0.payee != nil || $0.amountText != nil
+    }
+  }
+
+  /// The setting set when a more private
+  /// change couldn't be applied
+  /// (`FeedWriter.Saved.exposed`).
+  static let unsavedKey = "widgetUnsaved"
 }

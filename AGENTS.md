@@ -46,7 +46,12 @@ uploading) runs in CI.
   in, set per screen by
   `ScreenID.prepare`). A failed save
   keeps the last feed, which the widget
-  marks out of date after a day. Its
+  marks out of date after a day, unless
+  the change was more private (off, or
+  details hidden): then the last feed is
+  removed, and if that fails too the
+  Widget screen says so and offers Try
+  again (`FeedWriter.Saved`). Its
   code is in `LessMoney/Widget/`,
   compiled into the app so tests run it;
   only `LessMoneyWidget/` is untested

@@ -52,7 +52,9 @@ struct AppLaunch {
     defaults = testing
       ? Self.cleanDefaults() : .standard
     writer = FeedWriter(
-      file: testing ? Self.scratch : .shared
+      store: testing
+        ? shown?.feedFile ?? Self.scratch
+        : FeedFile.shared
     )
     if shown == .storeError {
       // The store-error screen opens through

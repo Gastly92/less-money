@@ -1,8 +1,9 @@
 import XCTest
 
 /// The widget's settings: reached from the
-/// overview, and a sample purchase shows in
-/// the preview.
+/// overview, a sample purchase shows in the
+/// preview, and a failed change stays
+/// reported.
 final class WidgetTests: XCTestCase {
   @MainActor
   func testOverviewOpensWidgetSettings() {
@@ -25,5 +26,20 @@ final class WidgetTests: XCTestCase {
     XCTAssertFalse(bakery.exists)
     add.tap()
     XCTAssertTrue(bakery.appears())
+  }
+
+  /// A change that couldn't be applied
+  /// stays reported until saving works
+  /// (never here: this screen has no
+  /// feed file).
+  @MainActor
+  func testRetryKeepsReportingFailure() {
+    let app = App.start(
+      screen: .widgetUnsaved
+    )
+    let retry = app.button("Try again")
+    XCTAssertTrue(retry.appears())
+    retry.tap()
+    XCTAssertTrue(retry.appears())
   }
 }

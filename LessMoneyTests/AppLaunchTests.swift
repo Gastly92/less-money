@@ -40,9 +40,11 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertEqual(
       normal.defaults, .standard
     )
+    let phone = normal.writer.store
+      as? FeedFile
+    XCTAssertNotNil(phone)
     XCTAssertEqual(
-      normal.writer.file.url,
-      FeedFile.shared.url
+      phone?.url, FeedFile.shared.url
     )
     // Only 0.0.1's reminder goes.
     XCTAssertEqual(
@@ -67,9 +69,11 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertNotEqual(
       shown.defaults, .standard
     )
+    let file = shown.writer.store
+      as? FeedFile
+    XCTAssertNotNil(file?.url)
     XCTAssertNotEqual(
-      shown.writer.file.url,
-      FeedFile.shared.url
+      file?.url, FeedFile.shared.url
     )
     let unknown = launch([
       "-uiTesting", "-showScreen", "nope",
@@ -111,11 +115,12 @@ final class AppLaunchTests: XCTestCase {
   /// settings up; the rest leave it off.
   func testWidgetScreensSetItUp() {
     let expected: [ScreenID: [Bool]] = [
-      .overview: [false, false],
-      .widget: [false, false],
-      .widgetOn: [true, false],
-      .widgetHidden: [true, true],
-      .widgetEmpty: [true, false],
+      .overview: [false, false, false],
+      .widget: [false, false, false],
+      .widgetOn: [true, false, false],
+      .widgetHidden: [true, true, false],
+      .widgetEmpty: [true, false, false],
+      .widgetUnsaved: [true, true, true],
     ]
     for (screen, values) in expected {
       let shown = launch([
@@ -126,11 +131,22 @@ final class AppLaunchTests: XCTestCase {
       let set = [
         WidgetFeed.onKey,
         WidgetFeed.hidesKey,
+        WidgetFeed.unsavedKey,
       ].map(shown.defaults.bool(forKey:))
       XCTAssertEqual(
         set, values, "\(screen)"
       )
     }
+    // Saving keeps failing there.
+    let unsaved = launch([
+      "-uiTesting",
+      "-showScreen",
+      "widgetUnsaved",
+    ])
+    let file = unsaved.writer.store
+      as? FeedFile
+    XCTAssertNotNil(file)
+    XCTAssertNil(file?.url)
   }
 
   func testStoreErrorScreenFails() {
