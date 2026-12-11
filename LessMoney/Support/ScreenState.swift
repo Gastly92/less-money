@@ -1,26 +1,20 @@
-import Foundation
-
 /// What each screen state needs before it's
 /// shown, for UI and snapshot tests.
 extension ScreenID {
-  /// Screens shown with the sample items;
-  /// the rest show an empty app.
-  var isSeeded: Bool {
+  /// The sample accounts the screen shows
+  /// (`SeedData`), or nil for an empty app.
+  /// Each state fits on one phone screen:
+  /// a list draws only the rows in view.
+  var sample: SeedData.Sample? {
     switch self {
-    case .items, .item:
-      true
-    default:
-      false
+    case .overview:
+      .everyKind
+    case .overviewGaps:
+      .gaps
+    case .overviewActivity:
+      .card
+    case .overviewEmpty, .storeError:
+      nil
     }
-  }
-
-  /// Sets `defaults` up for this screen: the
-  /// reminder on for `settingsOn`, off
-  /// otherwise.
-  func prepare(_ defaults: UserDefaults) {
-    let isOn = self == .settingsOn
-    defaults.set(
-      isOn, forKey: Reminder.onKey
-    )
   }
 }

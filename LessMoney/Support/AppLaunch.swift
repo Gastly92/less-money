@@ -1,18 +1,16 @@
 import Foundation
 import SwiftData
+import UserNotifications
 
 /// What the app does at launch: read the
 /// launch arguments, open the data store,
+/// clear 0.0.1's reminder (`LegacyReminder`)
 /// and set UI tests up. Kept out of the
 /// `App` so it can be unit tested.
 @MainActor
 struct AppLaunch {
-  /// The UserDefaults suite UI tests use, so
-  /// every run starts clean.
-  static let testSuite = "uiTesting"
-
   let isUITesting: Bool
-  /// The screen to start on: the item list,
+  /// The screen to start on: the overview,
   /// or in UI tests the one given with
   /// `-showScreen <id>`.
   let screen: ScreenID
@@ -20,11 +18,6 @@ struct AppLaunch {
   /// stopped it from opening.
   let store:
     Result<ModelContainer, any Error>
-  /// Where reminders go. UI tests get none
-  /// (no permission prompt).
-  let notifier: any Notifier
-  /// Where settings are kept.
-  let defaults: UserDefaults
 
   /// Opens the store, in memory or on disk.
   typealias Opener = (_ inMemory: Bool)
@@ -32,15 +25,13 @@ struct AppLaunch {
 
   init(
     arguments args: [String],
-    open: Opener = AppStore.open(inMemory:)
+    open: Opener = AppStore.open(inMemory:),
+    alerts: () -> any Alerts = {
+      UNUserNotificationCenter.current()
+    }
   ) {
     let testing = args.contains("-uiTesting")
     isUITesting = testing
-    if testing {
-      notifier = SilentNotifier()
-    } else {
-      notifier = PhoneNotifier()
-    }
     let id = args
       .drop { $0 != "-showScreen" }
       .dropFirst()
@@ -48,9 +39,7 @@ struct AppLaunch {
     let shown = testing
       ? id.flatMap(ScreenID.init(rawValue:))
       : nil
-    screen = shown ?? .items
-    defaults = testing
-      ? Self.cleanDefaults() : .standard
+    screen = shown ?? .overview
     if shown == .storeError {
       // The store-error screen opens through
       // the real failure path (a full disk).
@@ -61,30 +50,18 @@ struct AppLaunch {
       store = Result { try open(testing) }
     }
     guard testing else {
+      LegacyReminder.clear(from: alerts())
       return
     }
-    screen.prepare(defaults)
-    let flag = "-seedData"
-    let seed = args.contains(flag)
-      || screen.isSeeded
-    guard seed,
+    let asked = args.contains("-seedData")
+      ? SeedData.Sample.everyKind : nil
+    let sample = screen.sample ?? asked
+    guard let sample,
       case .success(let container) = store
     else { return }
     SeedData.insert(
-      into: container.mainContext
+      into: container.mainContext,
+      sample
     )
-  }
-
-  /// UI tests' settings, emptied.
-  private static func cleanDefaults()
-    -> UserDefaults {
-    let suite = testSuite
-    let clean = UserDefaults(
-      suiteName: suite
-    ) ?? .standard
-    clean.removePersistentDomain(
-      forName: suite
-    )
-    return clean
   }
 }

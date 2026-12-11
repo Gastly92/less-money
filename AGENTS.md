@@ -25,9 +25,26 @@ uploading) runs in CI.
   across accounts, a transactions list,
   and a recent-transactions Home Screen
   widget. Plan: `docs/PLAN.md`; the PR
-  order: `docs/ROADMAP.md`. Until roadmap
-  PR 2 replaces it, the app is still the
-  template's sample list.
+  order: `docs/ROADMAP.md`. So far: the
+  overview (balances by kind, totals per
+  currency, recent activity) on sample
+  accounts stored on the phone.
+- Pieces of the template's sample this
+  app removed, to copy back from
+  `Gastly92/ios-template` when needed:
+  notifications (`Notifier`, `Reminder`
+  and their tests), settings
+  (`@AppStorage` with `UserDefaults`
+  passed in by `AppLaunch`, set per
+  screen by `ScreenID.prepare`; add the
+  `CA92.1` privacy reason back), and
+  long-press menus in UI tests
+  (`menuItem`, which presses again on a
+  runner stall, and the test that taps
+  first so that path runs). 0.0.1 could
+  schedule the sample's repeating
+  reminder, so each launch clears it
+  (`LegacyReminder`).
 - Bundle ID `com.gastly92.lessmoney`.
 
 ## Pull requests
@@ -196,8 +213,6 @@ uploading) runs in CI.
     (`Views/Components/ViewHelpers.swift`);
     in UI tests `App.start`,
     `app.text/button/bar(_:)`,
-    `app.menuItem(_:on:ifTapped:)`
-    (long-press; see below),
     `element.appears()`.
   - Long text uses a `"""` literal with
     `\` line breaks (one key, still one
@@ -253,28 +268,18 @@ uploading) runs in CI.
   the app then turns off UIKit animations,
   so a long-press never lands on a screen
   still sliding in (it turns into a tap).
-  No retries or longer waits in UI tests,
-  with one exception: CI's free runners (3
-  cores, no GPU) stall now and then, and a
-  long-press held during a stall reaches
-  the app as a tap. `menuItem` presses
-  again only on that sign (menu missing
-  and the tap's own screen open, given by
-  `ifTapped`, e.g. `app.pushed(title)`),
-  after closing it, up to twice, and logs
-  "Long-press read as a tap" in the CI log
-  each time. Any other miss fails. 100%
-  coverage stays; retries are allowed only
-  like this one: tied to a detected stall
-  sign, never blind.
-  Likewise `run-tests.sh` runs a shard
-  once more only when the UI test runner
-  failed to start and no UI test ran, or
-  the simulator dropped out before any
-  test ran; it adds a warning and a
-  summary line. One UI test taps first on
-  purpose, so the stall path runs every
-  time. `AppStoreShots` draws a poster
+  No retries or longer waits in UI tests:
+  CI's free runners (3 cores, no GPU)
+  stall now and then, so a retry is
+  allowed only when tied to a detected
+  stall sign, never blind (the template's
+  `menuItem` is one).
+  `run-tests.sh` runs a shard once more
+  only when the UI test runner failed to
+  start and no UI test ran, or the
+  simulator dropped out before any test
+  ran; it adds a warning and a summary
+  line. `AppStoreShots` draws a poster
   again only when it comes out all black
   (the renderer stalled on the GPU-less
   runner; a real poster never is), up to
@@ -455,9 +460,11 @@ uploading) runs in CI.
   restructure the code or ask the user.
 - Saved data (SwiftData) must never be
   lost. The models are in
-  `Models/Schema.swift` (`SchemaV1`, used
-  through aliases such as `Item`), frozen
-  from the first release on: never edit a
+  `Models/Schema.swift` (`SchemaV2`, used
+  through the aliases `Account` and
+  `Entry`; `SchemaV1` is the sample item
+  TestFlight 0.0.1 stored), frozen from
+  the first release on: never edit a
   released schema. To change a stored
   model, follow the steps in that file: a
   new schema version, a migration stage,
@@ -469,29 +476,10 @@ uploading) runs in CI.
 - Seed data (`SeedData`) fills the
   screens that need it in UI tests,
   snapshots and App Store screenshots
-  (`ScreenID.isSeeded`, or launching with
-  `-seedData`). Its text stands for
-  what a user typed, so
-  `LocalizationTests` lets it through.
-- Notifications go through a `Notifier`
-  that `AppLaunch` passes in: the phone's
-  notification center normally,
-  `SilentNotifier` in UI tests (no
-  permission prompt, nothing scheduled),
-  and `RecordingNotifier` in unit tests to
-  check what's scheduled. `PhoneNotifier`
-  talks to the center through
-  `NotificationHub`, which unit tests fake:
-  on iOS 27, XCTest can't see or answer
-  the permission prompt (SpringBoard
-  hosts it in another process), so no UI
-  test touches it. What to schedule is
-  decided in `Models/` (e.g. `Reminder`)
-  and unit tested.
-- Settings use `@AppStorage` with the
-  `UserDefaults` `AppLaunch` passes in (an
-  emptied suite in UI tests, set up per
-  screen by `ScreenID.prepare`).
+  (`ScreenID.sample`, or launching with
+  `-seedData`). The empty overview also
+  offers it to people trying the app, so
+  its names are translated.
 - The Xcode project is generated from
   `project.yml` by XcodeGen. Never add a
   `.xcodeproj`; put new source files under

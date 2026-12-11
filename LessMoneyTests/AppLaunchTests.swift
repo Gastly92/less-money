@@ -10,56 +10,85 @@ final class AppLaunchTests: XCTestCase {
       try AppStore.open(inMemory: true)
     }
 
+  /// What launches removed.
+  private let alerts = FakeAlerts()
+
   private func launch(
     _ args: [String]
   ) -> AppLaunch {
-    AppLaunch(arguments: args, open: memory)
+    AppLaunch(
+      arguments: args,
+      open: memory
+    ) { self.alerts }
   }
 
-  func testNormalLaunch() {
-    let normal = launch([])
+  /// How many accounts `launch` stored.
+  private func count(
+    _ launch: AppLaunch
+  ) throws -> Int {
+    try launch.store.get().mainContext
+      .fetchCount(FetchDescriptor<Account>())
+  }
+
+  func testNormalLaunch() throws {
+    let normal = launch([
+      "-showScreen", "overviewGaps",
+    ])
     XCTAssertFalse(normal.isUITesting)
-    XCTAssertEqual(normal.screen, .items)
-    XCTAssertTrue(
-      normal.notifier is PhoneNotifier
+    XCTAssertEqual(normal.screen, .overview)
+    XCTAssertEqual(try count(normal), 0)
+    // Only 0.0.1's reminder goes.
+    XCTAssertEqual(
+      alerts.pending, [["daily"]]
     )
     XCTAssertEqual(
-      normal.defaults, .standard
+      alerts.delivered, [["daily"]]
     )
   }
 
-  func testUITestsPickAScreen() {
+  func testUITestsPickAScreen() throws {
     let shown = launch([
       "-uiTesting",
       "-showScreen",
-      "settingsOn",
+      "overviewEmpty",
     ])
     XCTAssertTrue(shown.isUITesting)
-    XCTAssertEqual(shown.screen, .settingsOn)
-    XCTAssertTrue(
-      shown.notifier is SilentNotifier
+    XCTAssertEqual(
+      shown.screen, .overviewEmpty
     )
-    let isOn = shown.defaults.bool(
-      forKey: Reminder.onKey
-    )
-    XCTAssertTrue(isOn)
+    XCTAssertEqual(try count(shown), 0)
     let unknown = launch([
       "-uiTesting", "-showScreen", "nope",
     ])
-    XCTAssertEqual(unknown.screen, .items)
+    XCTAssertEqual(unknown.screen, .overview)
+    // UI tests leave notifications alone.
+    XCTAssertTrue(alerts.pending.isEmpty)
   }
 
-  func testSeededScreensGetItems()
+  func testSeededScreensGetAccounts()
     throws {
-    let seeded = launch([
-      "-uiTesting", "-showScreen", "item",
+    let counts: [ScreenID: Int] = [
+      .overview: 4,
+      .overviewGaps: 2,
+      .overviewActivity: 1,
+    ]
+    for (screen, expected) in counts {
+      let seeded = launch([
+        "-uiTesting",
+        "-showScreen",
+        screen.rawValue,
+      ])
+      XCTAssertEqual(
+        try count(seeded), expected
+      )
+    }
+    let asked = launch([
+      "-uiTesting",
+      "-showScreen",
+      "overviewEmpty",
+      "-seedData",
     ])
-    let container = try seeded.store.get()
-    let items = try container.mainContext
-      .fetch(FetchDescriptor<Item>())
-    XCTAssertEqual(
-      items.count, SeedData.titles.count
-    )
+    XCTAssertEqual(try count(asked), 4)
   }
 
   func testStoreErrorScreenFails() {
@@ -71,5 +100,23 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertThrowsError(
       try failed.store.get()
     )
+  }
+}
+
+/// Records what a launch removes.
+private final class FakeAlerts: Alerts {
+  private(set) var pending: [[String]] = []
+  private(set) var delivered: [[String]] = []
+
+  func removePendingNotificationRequests(
+    withIdentifiers ids: [String]
+  ) {
+    pending.append(ids)
+  }
+
+  func removeDeliveredNotifications(
+    withIdentifiers ids: [String]
+  ) {
+    delivered.append(ids)
   }
 }

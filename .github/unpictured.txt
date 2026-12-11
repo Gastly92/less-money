@@ -7,22 +7,12 @@
 # with a # comment saying why. Lines of
 # only brackets or quotes are skipped.
 
-# Taps: open an item (pictured as its own
-# screen), add one, and Delete in the
-# long-press menu.
-ItemListView.swift
-  ItemView(item: $0)
-  context.delete(item)
-  context.insert(Item.fresh(at: now))
-
-# Changes: the switch and the time picker
-# schedule the reminder.
-SettingsView.swift
-  schedule()
-  minutes = Reminder.minutes(of: $0)
-  private func schedule() {
-  Task {
-  await reminder.apply(to: notifier)
+# The tap that adds the sample accounts
+# (pictured as the overview; OverviewTests
+# taps it).
+OverviewView.swift
+  private func showSample() {
+  SeedData.insert(into: context, now: now)
 
 # UI tests open the store error through the
 # real failure (AppLaunch); snapshots use

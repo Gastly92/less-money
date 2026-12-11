@@ -1,8 +1,8 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%lld items": {
-      "comment": "How many items are in the list.",
+    "%lld accounts have no balance, so the totals leave them out.": {
+      "comment": "A note under the totals: how many accounts have no balance.",
       "localizations": {
         "en": {
           "variations": {
@@ -10,13 +10,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld item"
+                  "value": "%lld account has no balance, so the totals leave it out."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld items"
+                  "value": "%lld accounts have no balance, so the totals leave them out."
                 }
               }
             }
@@ -24,19 +24,36 @@
         }
       }
     },
-    "A notification each day at this time.": {},
-    "Add": {},
-    "Added": {},
+    "As of %@": {},
+    "Assets": {},
     "Can't open your data": {},
-    "Daily reminder": {},
-    "Delete": {},
-    "Items": {},
-    "New item": {},
-    "No items yet": {},
-    "Settings": {},
-    "Tap + to add one.": {},
-    "Time": {},
-    "Time to check your items.": {},
+    "Checking": {},
+    "City Transit": {},
+    "Coffee Bar": {},
+    "Corner Market": {},
+    "Credit cards": {},
+    "Euro Account": {},
+    "Everyday Checking": {},
+    "Investments": {},
+    "Net": {},
+    "No accounts yet": {},
+    "No balance": {},
+    "Old Brokerage": {},
+    "Out of date": {},
+    "Overview": {},
+    "Owed": {},
+    "Paycheck": {},
+    "Pending": {},
+    "Rainy Day Savings": {},
+    "Recent activity": {},
+    "Retirement Fund": {},
+    "Sample data": {},
+    "Savings": {},
+    "Show sample accounts": {},
+    "Totals are kept per currency, never converted.": {},
+    "Totals in %@": {},
+    "Travel Rewards Card": {},
+    "Try the app with sample accounts. They stay on this iPhone.": {},
     "Your data is safe. Close the app and open it again. If this keeps happening, free up some storage on your iPhone.": {}
   },
   "version": "1.0"
