@@ -84,7 +84,9 @@ final class FeedWriterTests: XCTestCase {
   func testFailureKeepsTheLastFeed() {
     let saver = writer(file)
     let good = feed()
-    saver.save { good }
+    XCTAssertEqual(
+      saver.save { good }, .done
+    )
     let failed = saver.save {
       throw Broken()
     }
