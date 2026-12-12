@@ -1,0 +1,9 @@
+# Every line and branch of the backend runs
+# in tests, as in the app (coverage.sh).
+[run]
+branch = True
+source = lessmoney, function_app
+
+[report]
+fail_under = 100
+show_missing = True
