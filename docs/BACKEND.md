@@ -74,6 +74,9 @@ deploy.
   OIDC token. Azure trusts only tokens for
   this repo's `staging` environment, and
   only `main` may use that environment.
+  The token names the repo by its fixed
+  owner and repo IDs, so a repo re-created
+  under the same name can't deploy.
   No Azure key or password is stored in
   GitHub. PRs and forks can't deploy.
 - The environment's `AZURE_STAGING`
