@@ -317,7 +317,10 @@ uploading) runs in CI.
   `menuItem` is one).
   `run-tests.sh` runs a shard once more
   only when the UI test runner failed to
-  start and no UI test ran, or the
+  start and no UI test ran, the app never
+  launched ("does not have a process ID")
+  before any UI test passed and nothing
+  else failed (`launch-stall.py`), or the
   simulator dropped out before any test
   ran; it adds a warning and a summary
   line. `AppStoreShots` draws a poster
