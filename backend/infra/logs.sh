@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# From Cloud Shell: the staging Function's
-# last day of requests, newest first. Only
-# the route, status and time: no URLs,
-# headers, IPs or bodies.
+# The staging Function's last day of
+# requests, newest first: time, route,
+# status and duration only, no URLs,
+# headers, IPs or bodies. Run it in
+# Safari's Cloud Shell: the Azure app's
+# can't get a token for logs.
 #   logs.sh [count]   (default 20)
 set -euo pipefail
 dir=$(dirname "$0")
@@ -19,11 +21,18 @@ ALLOW_PREVIEW=true
 id=$(az monitor log-analytics workspace \
   show -g "$group" -n "$(output workspace)" \
   --query customerId -o tsv)
+# Narrow enough for a phone: UTC time,
+# route, status, milliseconds.
 az monitor log-analytics query -w "$id" \
-  -o table --analytics-query "
+  -o table --query "[].{Time: Time, \
+Route: Route, Status: Status, Ms: Ms}" \
+  --analytics-query "
 AppRequests
 | where TimeGenerated > ago(1d)
-| project TimeGenerated, Name,
-    ResultCode, DurationMs
 | order by TimeGenerated desc
-| take $count"
+| take $count
+| project
+    Time = format_datetime(
+      TimeGenerated, 'MM-dd HH:mm:ss'),
+    Route = Name, Status = ResultCode,
+    Ms = round(DurationMs)"
