@@ -146,7 +146,7 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
         maximumInstanceCount: 1
         instanceMemoryMB: 512
       }
-      runtime: { name: 'python', version: '3.12' }
+      runtime: { name: 'python', version: '3.13' }
     }
   }
 }

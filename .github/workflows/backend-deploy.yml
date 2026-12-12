@@ -70,7 +70,7 @@ jobs:
 
     - uses: actions/setup-python@v7
       with:
-        python-version: "3.12"
+        python-version: "3.13"
 
     # Built here for Linux, as the Function
     # runs, so Azure needn't build it.

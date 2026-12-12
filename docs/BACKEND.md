@@ -13,7 +13,7 @@ All in the resource group
 (`backend/infra/main.bicep`):
 
 - **Function app** (Flex Consumption,
-  Python 3.12): `GET /api/accounts`
+  Python 3.13): `GET /api/accounts`
   returns made-up accounts and
   transactions marked `"fake": true`. At
   most one instance, the smallest size,
