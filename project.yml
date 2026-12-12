@@ -11,7 +11,7 @@ options:
   usesTabs: false
 settings:
   base:
-    MARKETING_VERSION: "0.2.0"
+    MARKETING_VERSION: "0.3.0"
     CURRENT_PROJECT_VERSION: "1"
     # Swift 6: data races are compile errors
     # in every target, tests included.
@@ -56,6 +56,41 @@ targets:
         # .github/scripts/app-icon.sh.
         ASSETCATALOG_COMPILER_APPICON_NAME:
           AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        # The App Group shared with the
+        # widget (signed in by
+        # testflight.yml).
+        CODE_SIGN_ENTITLEMENTS:
+          LessMoney/LessMoney.entitlements
+    # Embeds the widget in PlugIns/.
+    dependencies:
+      - target: LessMoneyWidget
+  # The Home Screen widget (the template's
+  # docs/WIDGETS.md). Its code is in
+  # LessMoney/Widget/, compiled into the
+  # app too so tests run it; its own folder
+  # holds only what WidgetKit runs
+  # (.github/untested.txt).
+  LessMoneyWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - LessMoneyWidget
+      - path: LessMoney/Widget
+      - path:
+          LessMoney/Localizable.xcstrings
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER:
+          com.gastly92.lessmoney.widget
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE:
+          LessMoneyWidget/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName:
+          Less Money
+        CODE_SIGN_ENTITLEMENTS:
+          LessMoneyWidget/LessMoneyWidget.entitlements
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
   LessMoneyTests:
@@ -107,6 +142,7 @@ schemes:
         TZ: UTC
       coverageTargets:
         - LessMoney
+        - LessMoneyWidget
       targets:
         - LessMoneyTests
         - LessMoneyUITests

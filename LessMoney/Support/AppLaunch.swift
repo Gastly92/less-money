@@ -9,6 +9,10 @@ import UserNotifications
 /// `App` so it can be unit tested.
 @MainActor
 struct AppLaunch {
+  /// The UserDefaults suite UI tests use, so
+  /// every run starts clean.
+  static let testSuite = "uiTesting"
+
   let isUITesting: Bool
   /// The screen to start on: the overview,
   /// or in UI tests the one given with
@@ -18,6 +22,11 @@ struct AppLaunch {
   /// stopped it from opening.
   let store:
     Result<ModelContainer, any Error>
+  /// Where settings are kept.
+  let defaults: UserDefaults
+  /// Where the widget's feed goes: in UI
+  /// tests, a file of their own.
+  let writer: FeedWriter
 
   /// Opens the store, in memory or on disk.
   typealias Opener = (_ inMemory: Bool)
@@ -40,6 +49,13 @@ struct AppLaunch {
       ? id.flatMap(ScreenID.init(rawValue:))
       : nil
     screen = shown ?? .overview
+    defaults = testing
+      ? Self.cleanDefaults() : .standard
+    writer = FeedWriter(
+      store: testing
+        ? shown?.feedFile ?? Self.scratch
+        : FeedFile.shared
+    )
     if shown == .storeError {
       // The store-error screen opens through
       // the real failure path (a full disk).
@@ -53,6 +69,7 @@ struct AppLaunch {
       LegacyReminder.clear(from: alerts())
       return
     }
+    screen.prepare(defaults)
     let asked = args.contains("-seedData")
       ? SeedData.Sample.everyKind : nil
     let sample = screen.sample ?? asked
@@ -63,5 +80,25 @@ struct AppLaunch {
       into: container.mainContext,
       sample
     )
+  }
+
+  /// UI tests' widget feed, apart from the
+  /// phone's.
+  private static let scratch = FeedFile(
+    url: .temporaryDirectory
+      .appending(path: "feed.json")
+  )
+
+  /// UI tests' settings, emptied.
+  private static func cleanDefaults()
+    -> UserDefaults {
+    let suite = testSuite
+    let clean = UserDefaults(
+      suiteName: suite
+    ) ?? .standard
+    clean.removePersistentDomain(
+      forName: suite
+    )
+    return clean
   }
 }

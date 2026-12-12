@@ -13,9 +13,13 @@ final class PrivacyInfoTests: XCTestCase {
     XCTAssertEqual(
       manifest.collectedTypes, 0
     )
-    // No API Apple requires a reason for.
-    // UserDefaults (@AppStorage) would
-    // need CA92.1.
-    XCTAssertTrue(manifest.reasons.isEmpty)
+    // Settings are kept in UserDefaults,
+    // read only by the app itself (CA92.1).
+    let defaults = "NSPrivacyAccessed"
+      + "APICategoryUserDefaults"
+    XCTAssertEqual(
+      manifest.reasons,
+      [defaults: ["CA92.1"]]
+    )
   }
 }

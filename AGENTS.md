@@ -28,20 +28,43 @@ uploading) runs in CI.
   order: `docs/ROADMAP.md`. So far: the
   overview (balances by kind, totals per
   currency, recent activity) on sample
-  accounts stored on the phone.
+  accounts stored on the phone, and the
+  Home Screen widget.
+- The widget (`LessMoneyWidget`, the
+  template's `docs/WIDGETS.md`) reads a
+  narrow feed (`WidgetFeed`: the newest
+  three transactions) that the app saves
+  in the App Group
+  `group.com.gastly92.lessmoney`
+  (`FeedSync`, `FeedWriter`) on launch
+  and after each change, then reloads
+  the widget. It shows nothing until
+  turned on in the overview's Widget
+  screen, which can also hide payees and
+  amounts (settings: `@AppStorage` with
+  the `UserDefaults` `AppLaunch` passes
+  in, set per screen by
+  `ScreenID.prepare`). A failed save
+  keeps the last feed, which the widget
+  marks out of date after a day, unless
+  the change was more private (off, or
+  details hidden): then the last feed is
+  removed, and if that fails too the
+  Widget screen says so and offers Try
+  again (`FeedWriter.Saved`). Its
+  code is in `LessMoney/Widget/`,
+  compiled into the app so tests run it;
+  only `LessMoneyWidget/` is untested
+  (`.github/untested.txt`).
 - Pieces of the template's sample this
   app removed, to copy back from
   `Gastly92/ios-template` when needed:
   notifications (`Notifier`, `Reminder`
-  and their tests), settings
-  (`@AppStorage` with `UserDefaults`
-  passed in by `AppLaunch`, set per
-  screen by `ScreenID.prepare`; add the
-  `CA92.1` privacy reason back), and
-  long-press menus in UI tests
-  (`menuItem`, which presses again on a
-  runner stall, and the test that taps
-  first so that path runs). 0.0.1 could
+  and their tests), and long-press menus
+  in UI tests (`menuItem`, which presses
+  again on a runner stall, and the test
+  that taps first so that path runs).
+  0.0.1 could
   schedule the sample's repeating
   reminder, so each launch clears it
   (`LegacyReminder`).

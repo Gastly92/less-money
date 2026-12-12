@@ -48,6 +48,31 @@ enum SeedData {
     try? context.save()
   }
 
+  /// A made-up purchase at `now`, on the
+  /// first account by name (none if there
+  /// are no accounts), to see the widget
+  /// update.
+  static func purchase(
+    in context: ModelContext,
+    at now: Date
+  ) {
+    var first = FetchDescriptor<Account>(
+      sortBy: [SortDescriptor(\.name)]
+    )
+    first.fetchLimit = 1
+    let id = now.timeIntervalSince1970
+    let entry = Entry(
+      sourceID: "p\(id)",
+      payee: String(localized: "Bakery"),
+      amount: money(-650),
+      date: now
+    )
+    context.insert(entry)
+    entry.account = try? context
+      .fetch(first).first
+    try? context.save()
+  }
+
   private static func insertEveryKind(
     into context: ModelContext,
     now: Date

@@ -13,8 +13,19 @@ struct ScreenHost: View {
 
   let screen: ScreenID
 
-  init(screen: ScreenID) {
+  /// Where settings are kept.
+  let defaults: UserDefaults
+  /// Where the widget's feed goes.
+  let writer: FeedWriter
+
+  init(
+    screen: ScreenID,
+    defaults: UserDefaults,
+    writer: FeedWriter
+  ) {
     self.screen = screen
+    self.defaults = defaults
+    self.writer = writer
   }
 
   var body: some View {
@@ -22,7 +33,19 @@ struct ScreenHost: View {
     case .overview, .overviewEmpty,
       .overviewGaps, .overviewActivity:
       NavigationStack {
-        OverviewView()
+        OverviewView(
+          defaults: defaults,
+          writer: writer
+        )
+      }
+    case .widget, .widgetOn,
+      .widgetHidden, .widgetEmpty,
+      .widgetUnsaved:
+      NavigationStack {
+        WidgetSettingsView(
+          defaults: defaults,
+          writer: writer
+        )
       }
     case .storeError:
       StoreErrorView(details: Self.error)

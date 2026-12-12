@@ -30,6 +30,9 @@ final class AppStoreTests: XCTestCase {
     let gaps = try TestScreens.page(
       .overviewGaps
     )
+    let widget = try TestScreens.page(
+      .widgetOn
+    )
     try AppStoreShots.check(
       [
         Shot(
@@ -43,6 +46,12 @@ final class AppStoreTests: XCTestCase {
           caption: "See what's out of date",
           view: gaps,
           dark: true
+        ),
+        Shot(
+          name: "3-widget",
+          caption:
+            "Recent spending at a glance",
+          view: widget
         ),
       ],
       colors: Self.colors
