@@ -15,3 +15,6 @@ __pycache__/
 .ci/
 # Links to the template's scripts in .ci.
 /.github/scripts
+# The backend's local build and coverage.
+.python_packages/
+.coverage

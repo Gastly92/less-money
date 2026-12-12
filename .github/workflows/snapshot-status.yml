@@ -71,7 +71,7 @@ jobs:
     # /actions/ci@<release>, as in its
     # ios-build.yml; an app copying this
     # file pins it the same way.
-    - uses: Gastly92/ios-template/.github/actions/ci@v2.2.0
+    - uses: Gastly92/ios-template/.github/actions/ci@v2.2.1
 
     - name: Set the Snapshots status
       env:

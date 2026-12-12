@@ -56,6 +56,24 @@ uploading) runs in CI.
   compiled into the app so tests run it;
   only `LessMoneyWidget/` is untested
   (`.github/untested.txt`).
+- The backend (`backend/`,
+  `docs/BACKEND.md`): an Azure Function
+  (Python, Flex Consumption) serving only
+  fake data behind a bearer token whose
+  SHA-256 is its `TOKEN_SHA256` setting.
+  Its unit tests run in CI Gate
+  (`backend.yml`, 100% line and branch
+  coverage); `backend-deploy.yml` deploys
+  `main` to staging over GitHub OIDC (the
+  `staging` environment). The resources
+  are `backend/infra/main.bicep`, which
+  the maintainer applies with `setup.sh`
+  in Azure Cloud Shell; agents never sign
+  in to Azure. Run the tests before
+  pushing backend changes (`pip install
+  -r backend/requirements-test.txt`, then
+  `coverage run -m unittest discover` and
+  `coverage report` in `backend/`).
 - Pieces of the template's sample this
   app removed, to copy back from
   `Gastly92/ios-template` when needed:
@@ -299,7 +317,10 @@ uploading) runs in CI.
   `menuItem` is one).
   `run-tests.sh` runs a shard once more
   only when the UI test runner failed to
-  start and no UI test ran, or the
+  start and no UI test ran, the app never
+  launched ("does not have a process ID")
+  before any UI test passed and nothing
+  else failed (`launch-stall.py`), or the
   simulator dropped out before any test
   ran; it adds a warning and a summary
   line. `AppStoreShots` draws a poster

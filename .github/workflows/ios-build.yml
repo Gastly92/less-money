@@ -38,7 +38,7 @@ jobs:
       actions: write
       pull-requests: write
       statuses: write
-    uses: Gastly92/ios-template/.github/workflows/app-ci.yml@v2.2.0
+    uses: Gastly92/ios-template/.github/workflows/app-ci.yml@v2.2.1
     # Use the default single Mac. Keep
     # record-snapshots.yml in sync.
     with:
@@ -49,12 +49,17 @@ jobs:
       SNAPSHOT_APP_KEY: >-
         ${{ secrets.SNAPSHOT_APP_KEY }}
 
+  # The Azure Function's tests.
+  backend:
+    name: Backend
+    uses: ./.github/workflows/backend.yml
+
   # Not on a run cancelled by a newer push:
   # a failed gate there looked like a real
   # failure. The newer run reports.
   gate:
     name: CI Gate
-    needs: [ios]
+    needs: [ios, backend]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -63,7 +68,7 @@ jobs:
     # .ci: the template's scripts, at the
     # release app-ci.yml is pinned to (in the
     # template, this commit).
-    - uses: Gastly92/ios-template/.github/actions/ci@v2.2.0
+    - uses: Gastly92/ios-template/.github/actions/ci@v2.2.1
 
     - name: Check results
       env:

@@ -164,7 +164,11 @@ Verify only intended fields reach the widget;
 no tokens, account identifiers, or
 real-looking fixture payloads in logs. No
 automatic schedule, public service, or live
-Trial Items in this PR.
+Trial Items in this PR. Before it ships,
+inspect the request telemetry Azure stores
+(full URLs, client details), or redact it
+on the way in, so no token, OAuth return
+parameter or account identifier is kept.
 
 ## 6. Personal live-data pilot
 

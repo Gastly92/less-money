@@ -1,0 +1,36 @@
+name: Backend tests
+
+# The Azure Function's unit tests, with
+# every line and branch covered. ios-build
+# runs it for CI Gate; backend-deploy.yml
+# before each deploy.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+    - uses: actions/checkout@v7
+
+    # The Function runs Python 3.13
+    # (infra/main.bicep).
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+
+    - name: Install
+      run: >-
+        pip install -r requirements-test.txt
+
+    - name: Test
+      run: |
+        coverage run -m unittest discover -v
+        coverage report

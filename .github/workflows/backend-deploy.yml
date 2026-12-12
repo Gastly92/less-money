@@ -1,0 +1,106 @@
+name: Backend deploy
+
+# Deploys backend/ to the staging Function
+# after its tests pass: on a push to main
+# that changes it, or by hand. Signs in to
+# Azure with GitHub's short-lived OIDC
+# token, which only the `staging`
+# environment can get (docs/BACKEND.md);
+# no Azure key is stored anywhere. PRs
+# never reach this.
+on:
+  push:
+    branches: [main]
+    paths:
+    - backend/**
+    - .github/workflows/backend*.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    uses: ./.github/workflows/backend.yml
+
+  deploy:
+    name: Deploy
+    needs: test
+    runs-on: ubuntu-latest
+    # Only main can use the environment (its
+    # deployment branch rule), and Azure
+    # trusts only this environment's token.
+    environment:
+      name: staging
+      url: ${{ steps.az.outputs.url }}
+    # One deploy at a time; a newer one
+    # waits rather than cancelling.
+    concurrency: backend-staging
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+    - uses: actions/checkout@v7
+
+    # AZURE_STAGING: the JSON setup.sh
+    # prints (IDs and names, nothing
+    # secret), an environment variable.
+    - name: Read the Azure settings
+      id: az
+      env:
+        STAGING: ${{ vars.AZURE_STAGING }}
+      run: |
+        if [ -z "$STAGING" ]; then
+          echo "::error::Set the staging" \
+            "environment's AZURE_STAGING" \
+            "variable (docs/BACKEND.md)."
+          exit 1
+        fi
+        for key in client tenant sub \
+          app url; do
+          value=$(jq -er ".$key" \
+            <<< "$STAGING")
+          echo "$key=$value" \
+            >> "$GITHUB_OUTPUT"
+        done
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+
+    # Built here for Linux, as the Function
+    # runs, so Azure needn't build it.
+    - name: Package
+      run: >-
+        pip install -r requirements.txt
+        --target
+        .python_packages/lib/site-packages
+
+    - uses: azure/login@v3
+      with:
+        client-id: >-
+          ${{ steps.az.outputs.client }}
+        tenant-id: >-
+          ${{ steps.az.outputs.tenant }}
+        subscription-id: >-
+          ${{ steps.az.outputs.sub }}
+
+    - uses: Azure/functions-action@v1
+      with:
+        app-name: >-
+          ${{ steps.az.outputs.app }}
+        package: backend
+        sku: flexconsumption
+        respect-funcignore: true
+
+    # Anonymous and wrong-token requests get
+    # 401 and nothing cacheable. The right
+    # token stays in Cloud Shell (check.sh).
+    - name: Check it refuses strangers
+      env:
+        URL: ${{ steps.az.outputs.url }}
+      run: infra/probe.sh "$URL"
