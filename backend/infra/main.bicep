@@ -38,9 +38,11 @@ var roles = {
   websiteContributor: 'de139f84-1756-47ae-9be6-808fbbe84772'
 }
 
-// Logs: 30 days kept, at most 0.1 GB a
-// day ingested, so a flood of requests
-// can't run up the bill.
+// Logs: 30 days kept. The 0.1 GB daily
+// cap is a brake, not a ceiling: Azure
+// stops ingesting late and bills what
+// overshoots, and it doesn't limit
+// executions or storage transactions.
 resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   name: 'log-lessmoney-${suffix}'
   location: location
@@ -136,7 +138,7 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
       deployment: {
         storage: {
           type: 'blobContainer'
-          value: '${storage.properties.primaryEndpoints.blob}${container}'
+          value: '${storage.properties.primaryEndpoints.blob}${packages.name}'
           authentication: {
             type: 'SystemAssignedIdentity'
           }

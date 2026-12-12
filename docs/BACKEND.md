@@ -23,7 +23,8 @@ All in the resource group
   keys: only Entra identities get in.
 - **Log Analytics and Application
   Insights**: request logs, 30 days kept,
-  0.1 GB a day at most.
+  with a 0.1 GB daily cap (a brake, not a
+  ceiling: see the costs below).
 - **Deploy identity**
   (`id-lessmoney-deploy`): what GitHub
   signs in as. It may change only the
@@ -47,7 +48,17 @@ All in the resource group
   app setting isn't a secret.
 - The token goes only in a header, never
   the URL, so request logs can't hold it.
-  Logs keep the route, status and time.
+  Keep it that way: no credential ever
+  goes in a URL.
+- What `logs.sh` prints (route, status,
+  time, duration) is not all Azure keeps.
+  Application Insights stores each
+  request's full URL, query string
+  included, and client details (location
+  from the IP). Fine for fake
+  data. Before any bank data (roadmap PR
+  5), inspect what's stored, or redact it
+  on the way in.
 - HTTPS only (TLS 1.2+), and every
   response says `Cache-Control: no-store`.
 
@@ -77,8 +88,9 @@ deploy.
 Claude walks you through this in the chat,
 one step at a time. In short:
 
-1. In the Azure app, open Cloud Shell
-   (Bash) and clone the repo.
+1. Open Cloud Shell (Bash) and clone the
+   repo. The first time, use Safari
+   (see the phone notes).
 2. Run `backend/infra/setup.sh <region>
    <email>`. It registers what Azure
    needs, deploys `main.bicep` and prints
@@ -128,8 +140,37 @@ Analytics' first 5 GB a month is free.
 Expect a few cents a month, not zero; the
 budget alert says if that changes.
 
+None of this is a hard limit. The logs'
+daily cap stops ingesting only after it's
+passed, so a day can overshoot, and the
+overshoot is billed. It doesn't limit
+executions or storage transactions either:
+a request flood still costs per request.
+One instance at most bounds how fast that
+grows, and the budget emails when it
+does; teardown stops it.
+
 ## Phone notes
 
-What needed a workaround on the iPhone,
-and charges seen: recorded here after the
-first setup.
+What needed a workaround on the iPhone
+(first setup, December 2026):
+
+- The Azure app's Cloud Shell couldn't
+  create its storage on first use
+  (`UserSettingsNetworkTypeInvalid`).
+  Safari at `shell.azure.com` could;
+  after that, the app's Cloud Shell
+  connects fine.
+- A new subscription needs
+  `az provider register -n
+  Microsoft.CloudShell` once, or Cloud
+  Shell warns on every start.
+- Pasting in Safari's Cloud Shell: a
+  long-press shows no menu; a triple tap
+  does.
+- Cloud Shell drops when you switch apps.
+  Stay on it while `setup.sh` runs; if it
+  drops, reconnect and run it again.
+
+Charges seen: recorded here once the
+first bill shows.
