@@ -35,7 +35,7 @@ var container = 'app-package'
 var roles = {
   blobOwner: 'b7e6dc6d-f1e8-4753-8033-0f276bb0955b'
   metricsPublisher: '3913510d-42f4-4e42-8a64-420c390055eb'
-  websiteContributor: 'de139f84-1107-4d0c-af08-9fe6386f2b5e'
+  websiteContributor: 'de139f84-1756-47ae-9be6-808fbbe84772'
 }
 
 // Logs: 30 days kept, at most 0.1 GB a
