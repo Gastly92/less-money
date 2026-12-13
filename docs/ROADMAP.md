@@ -141,6 +141,10 @@ phone-only workflow is blocked, pause and
 resolve that before implementing live sync.
 No real accounts or tokens.
 
+Status: deployed (#6, #7). Left: the
+phone status check and the first charges;
+see [STATUS.md](STATUS.md).
+
 ## 5. Plaid Sandbox end to end
 
 Put private browser linking behind

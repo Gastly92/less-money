@@ -25,7 +25,10 @@ uploading) runs in CI.
   across accounts, a transactions list,
   and a recent-transactions Home Screen
   widget. Plan: `docs/PLAN.md`; the PR
-  order: `docs/ROADMAP.md`. So far: the
+  order: `docs/ROADMAP.md`; what's left
+  and open follow-ups:
+  `docs/STATUS.md` (read it first, keep
+  it current). So far: the
   overview (balances by kind, totals per
   currency, recent activity) on sample
   accounts stored on the phone, and the
