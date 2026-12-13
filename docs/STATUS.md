@@ -57,27 +57,34 @@ Then mark roadmap 4 done.
 
 ### Minute-long waits before requests
 
-Some requests to the staging app hang for
-about 60 s before they reach the code;
-the retry 15 s later answers at once. It
+Some requests to the staging app time out
+after 60 s with no response; the retry
+15 s later answers at once. It
 happened between each of `check.sh`'s
 three requests, from this container, and
 in the deploy's probe.
 
-- Evidence: `logs.sh` on 2026-12-12 shows
-  the requests that arrived running in
-  4–7 ms warm and 330–440 ms cold
-  (17:50:20, 17:51:36, 17:52:51 UTC). The
-  timed-out ones never appear, so the
-  wait is in Azure's front end or
-  instance start, not in our code.
-- Guess, untested: Flex Consumption's
-  allocation with `maximumInstanceCount:
-  1` (`main.bicep`).
-- Next: time requests with `curl -w
-  '%{time_total}'`, try a second
-  instance or the HTTP concurrency
-  setting, and see whether the waits go.
+- Observed: `logs.sh` on 2026-12-12
+  shows the requests that got answers
+  running in 4–7 ms warm and 330–440 ms
+  cold (17:50:20, 17:51:36, 17:52:51
+  UTC). The timed-out requests have no
+  `AppRequests` row.
+- Cause unknown. A missing row doesn't
+  say where a request stalled: before
+  Azure, in Azure before the code, or
+  with its telemetry lost (request
+  sampling is already off in
+  `host.json`).
+- Next: compare DNS, connect, TLS and
+  time-to-first-byte timings (`curl -w`
+  with `time_namelookup`,
+  `time_connect`, `time_appconnect`,
+  `time_starttransfer`) from more than
+  one client, such as Cloud Shell, CI and
+  this container. Only then try changes
+  such as instance count or HTTP
+  concurrency (`main.bicep`).
 - Fix before roadmap 5: the phone will
   call this backend, and `probe.sh`'s
   retries only hide the wait.
@@ -131,13 +138,21 @@ costs 10–15 s and is a chance to stall.
 
 `logs.sh` works only in Safari's Cloud
 Shell (`docs/BACKEND.md`, phone notes).
-One option, the maintainer's call: a
-GitHub workflow that queries the logs
-with a separate read-only identity
-(Log Analytics Reader only), so the logs
-show in a run on the phone and an agent
-can read them without signing in to
-Azure. Agents never sign in to Azure.
+Agents never sign in to Azure.
+
+Keep request-level rows out of GitHub
+Actions: this repo is public, and anyone
+can download its workflow logs. A
+read-only identity limits what a
+workflow can query, not who reads the
+output. Request-level rows stay behind
+authenticated, private access (Cloud
+Shell, the portal). A public workflow,
+if still useful, may show only a
+sanitized aggregate or pass/fail (say,
+"N requests, M errors, last 24 h"),
+above all before live financial sync.
+The maintainer decides.
 
 ## Lessons from the first deploy
 
