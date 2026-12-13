@@ -73,12 +73,18 @@ jobs:
         python-version: "3.13"
 
     # Built here for Linux, as the Function
-    # runs, so Azure needn't build it.
+    # runs, so Azure needn't build it. In
+    # its own folder: the deploy action can
+    # delete files from the folder it
+    # uploads (once infra/, the checks).
     - name: Package
-      run: >-
-        pip install -r requirements.txt
-        --target
-        .python_packages/lib/site-packages
+      run: |
+        mkdir ../app
+        cp -r function_app.py host.json \
+          requirements.txt lessmoney ../app
+        pip install -r requirements.txt \
+          --target \
+          ../app/.python_packages/lib/site-packages
 
     - uses: azure/login@v3
       with:
@@ -93,9 +99,8 @@ jobs:
       with:
         app-name: >-
           ${{ steps.az.outputs.app }}
-        package: backend
+        package: app
         sku: flexconsumption
-        respect-funcignore: true
 
     # Anonymous and wrong-token requests get
     # 401 and nothing cacheable. The right

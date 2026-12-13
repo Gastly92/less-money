@@ -74,6 +74,9 @@ deploy.
   OIDC token. Azure trusts only tokens for
   this repo's `staging` environment, and
   only `main` may use that environment.
+  The token names the repo by its fixed
+  owner and repo IDs, so a repo re-created
+  under the same name can't deploy.
   No Azure key or password is stored in
   GitHub. PRs and forks can't deploy.
 - The environment's `AZURE_STAGING`
@@ -115,7 +118,8 @@ budget.
   page, or the environment's deployments
   in GitHub.
 - **Logs**: `backend/infra/logs.sh` in
-  Cloud Shell (the last day's requests).
+  Safari's Cloud Shell (the last day's
+  requests: time, route, status, ms).
 - **Costs**: Cost Management in the Azure
   app, for the resource group. The budget
   emails before it's used up, but it's an
@@ -168,6 +172,11 @@ What needed a workaround on the iPhone
 - Pasting in Safari's Cloud Shell: a
   long-press shows no menu; a triple tap
   does.
+- `logs.sh` works only in Safari's Cloud
+  Shell. The Azure app's fails with
+  "Timeout waiting for token from
+  portal" (audience
+  `api.loganalytics.io`).
 - Cloud Shell drops when you switch apps.
   Stay on it while `setup.sh` runs; if it
   drops, reconnect and run it again.

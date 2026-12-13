@@ -23,8 +23,12 @@ param budgetStart string = utcNow('yyyy-MM-01')
 
 param location string = resourceGroup().location
 
-@description('GitHub repo and environment that may deploy.')
-param repo string = 'Gastly92/less-money'
+// GitHub's OIDC subject names the repo by
+// owner and repo name with their fixed
+// IDs, so a renamed or re-created repo
+// of the same name can't deploy.
+@description('GitHub repo (owner@id/name@id) and environment that may deploy.')
+param repo string = 'Gastly92@262681076/less-money@1491552998'
 param githubEnv string = 'staging'
 
 var suffix = uniqueString(resourceGroup().id)

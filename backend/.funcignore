@@ -1,5 +1,0 @@
-tests/
-infra/
-.coveragerc
-requirements-test.txt
-README.md
