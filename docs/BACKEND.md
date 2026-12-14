@@ -181,5 +181,8 @@ What needed a workaround on the iPhone
   Stay on it while `setup.sh` runs; if it
   drops, reconnect and run it again.
 
-Charges seen: recorded here once the
-first bill shows.
+Charges seen: on 2026-12-14, Cost
+Management for `rg-lessmoney-staging`
+showed under $0.01 for December 2026,
+and the `lessmoney-monthly` budget at
+0% of its 5 USD.
