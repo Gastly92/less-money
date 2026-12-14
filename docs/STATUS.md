@@ -7,7 +7,8 @@ each with the evidence behind it. Update
 it when an item closes or a new one
 opens; delete what's done.
 
-Last updated 2026-12-13, after PR #7.
+Last updated 2026-12-14, when roadmap 4
+was done.
 
 ## Shipped
 
@@ -25,33 +26,18 @@ Last updated 2026-12-13, after PR #7.
   a wrong token get 401, the right token
   gets the fake data), and `logs.sh`
   showed the requests.
+- Roadmap 4 is done. On 2026-12-14 the
+  maintainer checked from the phone:
+  the function app shows Running,
+  `check.sh` passed again, `logs.sh`
+  (#7) printed time, route, status and
+  ms newest first in Safari's Cloud
+  Shell, and charges were under $0.01
+  ("Charges seen" in `docs/BACKEND.md`).
 - `MARKETING_VERSION` is 0.4.0 (bumped in
   #6). No 0.4.0 build has gone to
   TestFlight: the app itself didn't
   change, so ship one only when asked.
-
-## Roadmap 4: what's left
-
-Two acceptance items need the maintainer:
-
-1. Status on the phone: in the Azure app,
-   Resource groups, then
-   `rg-lessmoney-staging`, then the
-   function app: it should say Running.
-   Deploys also show at the repo's
-   Deployments page.
-2. Charges: a day or two after setup,
-   Cost Management for the resource
-   group in the Azure app. Record what it
-   shows under "Charges seen" in
-   `docs/BACKEND.md`.
-
-Also check that the new `logs.sh` columns
-(time, route, status, ms; #7) print as
-intended. Nobody has run that version:
-run it in Safari's Cloud Shell.
-
-Then mark roadmap 4 done.
 
 ## Open follow-ups
 
@@ -70,6 +56,9 @@ in the deploy's probe.
   cold (17:50:20, 17:51:36, 17:52:51
   UTC). The timed-out requests have no
   `AppRequests` row.
+- Again on 2026-12-14: `check.sh` from
+  Cloud Shell waited twice ("Got 000;
+  waiting for the app") before passing.
 - Cause unknown. A missing row doesn't
   say where a request stalled: before
   Azure, in Azure before the code, or
