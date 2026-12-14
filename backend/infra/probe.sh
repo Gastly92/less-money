@@ -13,35 +13,59 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
 
-# Prints the status; headers and body go to
-# $work. A cold start or a restart after a
-# deploy answers 000, 404 or 5xx for a
-# while, so wait out only those, up to 3
-# minutes.
+# Sets $code to the status and $took to
+# the seconds it took; headers and
+# body go to $work. A cold start or a
+# restart after a deploy answers 000, 404
+# or 5xx for a while, so wait out only
+# those, up to 3 minutes. Once the app has
+# answered, a wait is a stall: counted,
+# and fails the run (docs/STATUS.md). Each
+# wait says how far the request got, to
+# show where it stalled.
+code=
+took=
+answered=0
+stalls=0
 fetch() {
-  local code tries=0
+  local out tries=0
   while :; do
-    code=$(curl -s -m 60 \
+    out=$(curl -s -m 60 \
       -D "$work/head" -o "$work/body" \
-      -w '%{http_code}' "$@" "$url" \
+      -w "$timings" "$@" "$url" \
       || true)
+    code=${out%% *}
     case $code in
       000|404|5??) ;;
       *) break ;;
     esac
+    [ "$answered" = 0 ] \
+      || [ "$tries" -gt 0 ] \
+      || stalls=$((stalls + 1))
     tries=$((tries + 1))
     [ "$tries" -lt 12 ] || break
-    echo "Got $code; waiting for the" \
+    echo "Got $code (seconds to:" \
+      "${out#* }); waiting for the" \
       "app..." >&2
     sleep 15
   done
-  echo "$code"
+  answered=1
+  took=$(printf '%.2f' "${out##* }")
 }
 
+# Seconds to connect, finish TLS, get the
+# first byte, and in all; 0 for a step
+# that never happened.
+timings='%{http_code} connect'
+timings+=' %{time_connect}, TLS'
+timings+=' %{time_appconnect}, first'
+timings+=' byte %{time_starttransfer},'
+timings+=' all %{time_total}'
+
 expect() {
-  local name=$1 want=$2 code
+  local name=$1 want=$2
   shift 2
-  code=$(fetch "$@")
+  fetch "$@"
   if [ "$code" != "$want" ]; then
     echo "FAIL $name: $code, not $want."
     failed=1
@@ -51,7 +75,7 @@ expect() {
     echo "FAIL $name: cacheable."
     failed=1
   else
-    echo "ok   $name: $code"
+    echo "ok   $name: $code in $took s"
   fi
 }
 
@@ -72,6 +96,12 @@ if [ -n "${TOKEN_FILE:-}" ]; then
     echo "FAIL right token: not fake data."
     failed=1
   fi
+fi
+
+if [ "$stalls" -gt 0 ]; then
+  echo "FAIL $stalls request(s) stalled" \
+    "after the app had answered."
+  failed=1
 fi
 
 exit "$failed"

@@ -17,7 +17,10 @@ All in the resource group
   returns made-up accounts and
   transactions marked `"fake": true`. At
   most one instance, the smallest size,
-  none kept running.
+  none kept running. That instance takes
+  up to 16 requests at once (Python's
+  default of one left requests waiting a
+  minute: `docs/STATUS.md`).
 - **Storage account** for the Functions
   host and deploy packages. No account
   keys: only Entra identities get in.
@@ -83,8 +86,10 @@ deploy.
   variable holds the IDs and names
   `setup.sh` prints. None are secret.
 - After deploying, it checks anonymous
-  and wrong-token requests get `401` and
-  nothing cacheable (`infra/probe.sh`).
+  and wrong-token requests get `401`,
+  nothing cacheable, and no stall once
+  the app has answered
+  (`infra/probe.sh`).
 
 ## One-time setup (from the iPhone)
 
@@ -106,7 +111,10 @@ one step at a time. In short:
 5. In Cloud Shell, run
    `backend/infra/check.sh`: no token and
    a wrong token are refused, the right
-   one gets the fake data.
+   one gets the fake data. Once the app
+   has answered, any later wait fails it
+   as a stall, with how far the request
+   got (connect, TLS, first byte).
 
 Running `setup.sh` again updates the
 resources and keeps the token and the
