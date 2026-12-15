@@ -33,6 +33,12 @@ RECONNECT = "ITEM_LOGIN_REQUIRED"
 RESTART = (
     "TRANSACTIONS_SYNC_MUTATION_DURING"
     "_PAGINATION")
+# Plaid's answers when an Item is already
+# gone: removing it again is done.
+GONE = (
+    "ITEM_NOT_FOUND",
+    "INVALID_ACCESS_TOKEN",
+)
 
 
 def cors(req: func.HttpRequest) -> dict:
@@ -197,26 +203,41 @@ def exchange(body: dict) -> tuple:
     return 200, {"item": item}
 
 
-def saved(item: str, access: str) -> bool:
+def saved(item: str,
+          access: str) -> bool | None:
     """Whether Key Vault holds this exact
-    token; False if it can't tell."""
+    token: None if it can't be read."""
     try:
         return vault.item_token(
             item) == access
     except vault.VaultError:
-        return False
+        log.warning(
+            "Unsaved Item unreadable")
+        return None
+
+
+def ended(access: str) -> bool:
+    """Ends the Item at Plaid: True once
+    Plaid confirms it's gone."""
+    try:
+        plaid.remove(access)
+    except plaid.PlaidError as err:
+        return err.code in GONE
+    return True
 
 
 def undo(item: str, access: str) -> None:
     """Ends an Item that couldn't be
-    stored: at Plaid, then any partial
-    copy in Key Vault. Best effort: the
-    caller reports the first failure."""
-    try:
-        plaid.remove(access)
-    except plaid.PlaidError:
+    stored: at Plaid, then any copy in
+    Key Vault. The copy goes only once
+    Plaid confirms the Item is gone, so
+    a live Item never loses its only
+    token. Best effort: the caller
+    reports the first failure."""
+    if not ended(access):
         log.warning(
             "Unsaved Item left at Plaid")
+        return
     try:
         vault.forget_item(item)
     except vault.VaultError:
@@ -260,10 +281,7 @@ def remove(body: dict) -> tuple:
     except plaid.PlaidError as err:
         # Already gone at Plaid: still
         # delete our copy.
-        if err.code not in (
-            "ITEM_NOT_FOUND",
-            "INVALID_ACCESS_TOKEN",
-        ):
+        if err.code not in GONE:
             raise
     vault.forget_item(item)
     return 200, {"removed": item}

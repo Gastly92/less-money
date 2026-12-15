@@ -273,7 +273,7 @@ class Linking(Base):
         self.patch(
             "lessmoney.plaid.remove",
             side_effect=plaid.PlaidError(
-                "UNREACHABLE"))
+                "ITEM_NOT_FOUND"))
         self.patch(
             "lessmoney.vault.forget_item",
             side_effect=vault.VaultError(
@@ -286,6 +286,37 @@ class Linking(Base):
                 {"public_token": "pub"})
         self.assertEqual(
             res.status_code, 503)
+        self.assertEqual(
+            len(logs.output), 2)
+        self.assertNotIn(
+            "secret", "".join(logs.output))
+
+    def test_live_item_keeps_token(self):
+        # Key Vault took the write, then
+        # couldn't be read; Plaid couldn't
+        # end the Item. Key Vault's copy
+        # stays even though deleting it
+        # would work.
+        self.store_fails("secret")
+        self.patch(
+            "lessmoney.vault.item_token",
+            side_effect=vault.VaultError(
+                "get: 500"))
+        self.patch(
+            "lessmoney.plaid.remove",
+            side_effect=plaid.PlaidError(
+                "UNREACHABLE"))
+        forget = self.patch(
+            "lessmoney.vault.forget_item")
+        with self.assertLogs(
+            "lessmoney.api",
+        ) as logs:
+            res, body = call(
+                api.exchange,
+                {"public_token": "pub"})
+        self.assertEqual(
+            res.status_code, 503)
+        forget.assert_not_called()
         self.assertEqual(
             len(logs.output), 2)
         self.assertNotIn(
