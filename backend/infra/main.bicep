@@ -108,6 +108,12 @@ resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
 // running (no always-ready), on the
 // smallest size: it costs nothing while
 // idle, and abuse can't scale it out.
+// That instance takes up to 16 requests
+// at once. Python apps default to one,
+// and one at a time on one instance left
+// a request soon after another waiting
+// about a minute (docs/STATUS.md). More
+// at once costs nothing: same instance.
 resource app 'Microsoft.Web/sites@2024-04-01' = {
   name: appName
   location: location
@@ -151,6 +157,9 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
       scaleAndConcurrency: {
         maximumInstanceCount: 1
         instanceMemoryMB: 512
+        triggers: {
+          http: { perInstanceConcurrency: 16 }
+        }
       }
       runtime: { name: 'python', version: '3.13' }
     }

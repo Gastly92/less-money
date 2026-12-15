@@ -7,8 +7,8 @@ each with the evidence behind it. Update
 it when an item closes or a new one
 opens; delete what's done.
 
-Last updated 2026-12-14, when roadmap 4
-was done.
+Last updated 2026-12-14, with the fix
+for the minute-long waits (#10).
 
 ## Shipped
 
@@ -43,40 +43,50 @@ was done.
 
 ### Minute-long waits before requests
 
-Some requests to the staging app time out
-after 60 s with no response; the retry
-15 s later answers at once. It
+Some requests to the staging app timed
+out after 60 s with no response; the
+retry 15 s later answered at once. It
 happened between each of `check.sh`'s
-three requests, from this container, and
-in the deploy's probe.
+three requests, from Cloud Shell, this
+container, and the deploy's probe.
 
-- Observed: `logs.sh` on 2026-12-12
-  shows the requests that got answers
-  running in 4–7 ms warm and 330–440 ms
-  cold (17:50:20, 17:51:36, 17:52:51
-  UTC). The timed-out requests have no
-  `AppRequests` row.
-- Again on 2026-12-14: `check.sh` from
-  Cloud Shell waited twice ("Got 000;
-  waiting for the app") before passing.
-- Cause unknown. A missing row doesn't
-  say where a request stalled: before
-  Azure, in Azure before the code, or
-  with its telemetry lost (request
-  sampling is already off in
-  `host.json`).
-- Next: compare DNS, connect, TLS and
-  time-to-first-byte timings (`curl -w`
-  with `time_namelookup`,
-  `time_connect`, `time_appconnect`,
-  `time_starttransfer`) from more than
-  one client, such as Cloud Shell, CI and
-  this container. Only then try changes
-  such as instance count or HTTP
-  concurrency (`main.bicep`).
-- Fix before roadmap 5: the phone will
-  call this backend, and `probe.sh`'s
-  retries only hide the wait.
+- Observed: answered requests came 75 s
+  apart (a 60 s timeout plus the 15 s
+  sleep) and ran in 4–7 ms warm, 230–440
+  ms cold (`logs.sh`, 2026-12-12 and
+  2026-12-14). The timed-out ones have no
+  `AppRequests` row: they never reached
+  the code.
+- Likely cause (inferred, not seen in
+  Azure's own logs): Flex Consumption
+  gives Python apps an HTTP concurrency
+  of one per instance by default, and
+  `main.bicep` caps the app at one
+  instance. The whole app took one
+  request at a time, so a request
+  arriving just after another waited in
+  Azure's front end for a free slot.
+  Microsoft's concurrency docs give the
+  default; the front end's queueing is
+  from others' reports.
+- Fix (#10): `main.bicep` sets
+  `perInstanceConcurrency` to 16. Still
+  one instance, so it costs nothing more.
+  `probe.sh` now fails on a stall after
+  the app has answered and prints how far
+  a waiting request got (connect, TLS,
+  first byte), so the deploy and
+  `check.sh` stop hiding it.
+- To close: the maintainer runs
+  `setup.sh` from the PR's branch (it
+  applies `main.bicep`), then `check.sh`
+  twice with no "waiting" line. Merge
+  after: the deploy's probe would fail
+  on the old setting. If it still
+  stalls, the timings say where; next
+  try a bigger instance size or one
+  always-ready instance (that one
+  costs money: ask first).
 
 ### Template: order-aware launch retry
 
