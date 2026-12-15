@@ -13,12 +13,15 @@ preflights for that one origin
 POST with a JSON body: nothing about an
 account ever goes in a URL."""
 import json
+import logging
 import os
 
 import azure.functions as func
 
 from . import auth, fake, feed, plaid
 from . import vault
+
+log = logging.getLogger(__name__)
 
 PRIVATE = {"Cache-Control": "no-store"}
 ORIGIN = "LINK_ORIGIN"
@@ -176,8 +179,49 @@ def exchange(body: dict) -> tuple:
     if not isinstance(name, str):
         name = None
     item, access = plaid.exchange(public)
-    vault.save_item(item, access, name)
+    try:
+        vault.save_item(item, access, name)
+    except vault.VaultError:
+        # Plaid has used up the public
+        # token, so this is our only copy
+        # of the access token. A write
+        # Key Vault took but didn't
+        # confirm still counts; otherwise
+        # end the Item at Plaid, so none
+        # is left that the page can't
+        # list or remove.
+        if saved(item, access):
+            return 200, {"item": item}
+        undo(item, access)
+        raise
     return 200, {"item": item}
+
+
+def saved(item: str, access: str) -> bool:
+    """Whether Key Vault holds this exact
+    token; False if it can't tell."""
+    try:
+        return vault.item_token(
+            item) == access
+    except vault.VaultError:
+        return False
+
+
+def undo(item: str, access: str) -> None:
+    """Ends an Item that couldn't be
+    stored: at Plaid, then any partial
+    copy in Key Vault. Best effort: the
+    caller reports the first failure."""
+    try:
+        plaid.remove(access)
+    except plaid.PlaidError:
+        log.warning(
+            "Unsaved Item left at Plaid")
+    try:
+        vault.forget_item(item)
+    except vault.VaultError:
+        log.warning(
+            "Unsaved Item's copy kept")
 
 
 @route

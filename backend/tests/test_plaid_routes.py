@@ -228,6 +228,69 @@ class Linking(Base):
         saved.assert_called_once_with(
             "C3", "s", None)
 
+    def store_fails(self, stored):
+        self.patch(
+            "lessmoney.plaid.exchange",
+            return_value=("C3", "secret"))
+        self.patch(
+            "lessmoney.vault.save_item",
+            side_effect=vault.VaultError(
+                "put: 500"))
+        self.tokens["C3"] = stored
+
+    def test_store_failed_but_took(self):
+        self.store_fails("secret")
+        gone = self.patch(
+            "lessmoney.plaid.remove")
+        res, body = call(api.exchange, {
+            "public_token": "pub"})
+        self.assertEqual(
+            body, {"item": "C3"})
+        gone.assert_not_called()
+
+    def test_store_failed_ends_item(self):
+        self.store_fails(None)
+        gone = self.patch(
+            "lessmoney.plaid.remove")
+        forget = self.patch(
+            "lessmoney.vault.forget_item")
+        res, body = call(api.exchange, {
+            "public_token": "pub"})
+        self.assertEqual(
+            res.status_code, 503)
+        self.assertEqual(
+            body, {"error": "vault"})
+        gone.assert_called_once_with(
+            "secret")
+        forget.assert_called_once_with("C3")
+
+    def test_store_and_cleanup_fail(self):
+        self.store_fails(None)
+        self.patch(
+            "lessmoney.vault.item_token",
+            side_effect=vault.VaultError(
+                "get: 500"))
+        self.patch(
+            "lessmoney.plaid.remove",
+            side_effect=plaid.PlaidError(
+                "UNREACHABLE"))
+        self.patch(
+            "lessmoney.vault.forget_item",
+            side_effect=vault.VaultError(
+                "delete: 500"))
+        with self.assertLogs(
+            "lessmoney.api",
+        ) as logs:
+            res, body = call(
+                api.exchange,
+                {"public_token": "pub"})
+        self.assertEqual(
+            res.status_code, 503)
+        self.assertEqual(
+            len(logs.output), 2)
+        self.assertNotIn(
+            "secret", "".join(logs.output))
+
     def test_exchange_needs_token(self):
         for body in ({}, {"public_token": 3},
                      {"public_token": ""}):
