@@ -23,18 +23,27 @@ failed=0
 # and fails the run (docs/STATUS.md). Each
 # wait says how far the request got, to
 # show where it stalled.
+# Tests shorten the 60 s limit per try
+# and the 15 s pause between tries.
+limit=${PROBE_LIMIT:-60}
+pause=${PROBE_PAUSE:-15}
 code=
 took=
 answered=0
 stalls=0
 fetch() {
-  local out tries=0
+  local out rc tries=0
   while :; do
-    out=$(curl -s -m 60 \
+    rc=0
+    out=$(curl -s -m "$limit" \
       -D "$work/head" -o "$work/body" \
-      -w "$timings" "$@" "$url" \
-      || true)
+      -w "$timings" "$@" "$url") \
+      || rc=$?
     code=${out%% *}
+    # A transfer that failed after the
+    # status arrived (curl timed out on the
+    # body) is no answer, whatever the code.
+    [ "$rc" = 0 ] || code=000
     case $code in
       000|404|5??) ;;
       *) break ;;
@@ -44,10 +53,10 @@ fetch() {
       || stalls=$((stalls + 1))
     tries=$((tries + 1))
     [ "$tries" -lt 12 ] || break
-    echo "Got $code (seconds to:" \
-      "${out#* }); waiting for the" \
-      "app..." >&2
-    sleep 15
+    echo "Got ${out%% *}, curl exit $rc" \
+      "(seconds to: ${out#* });" \
+      "waiting for the app..." >&2
+    sleep "$pause"
   done
   answered=1
   took=$(printf '%.2f' "${out##* }")
