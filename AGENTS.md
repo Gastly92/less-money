@@ -61,9 +61,14 @@ uploading) runs in CI.
   (`.github/untested.txt`).
 - The backend (`backend/`,
   `docs/BACKEND.md`): an Azure Function
-  (Python, Flex Consumption) serving only
-  fake data behind a bearer token whose
-  SHA-256 is its `TOKEN_SHA256` setting.
+  (Python, Flex Consumption) behind a
+  bearer token whose SHA-256 is its
+  `TOKEN_SHA256` setting: fake data, and
+  Plaid Sandbox (keys and access tokens
+  in Key Vault, the Safari setup page in
+  `site/link.html`). Only the standard
+  library talks to Plaid and Key Vault
+  (`lessmoney/web.py`), faked in tests.
   Its unit tests run in CI Gate
   (`backend.yml`, 100% line and branch
   coverage); `backend-deploy.yml` deploys

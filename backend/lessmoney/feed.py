@@ -1,0 +1,105 @@
+"""Plaid's accounts and transactions in the
+shape the app reads (the same as the fake
+`/api/accounts`), with only the fields it
+shows: no account numbers or masks, no
+locations, no categories.
+
+Signs follow the app, not Plaid: a
+transaction's amount is negative for money
+out. A balance is what the source reports:
+held for a bank account, owed for a card
+or loan. Amounts are strings, so no
+cents are lost to floats."""
+from decimal import Decimal
+
+SAVINGS = {
+    "savings", "money market", "cd",
+    "hsa", "cash management",
+}
+
+
+def kind(account: dict) -> str:
+    """checking, savings, credit,
+    investment, loan or other."""
+    group = account.get("type")
+    sub = account.get("subtype")
+    if group == "depository":
+        return "savings" if sub in SAVINGS \
+            else "checking"
+    if group in ("credit", "loan"):
+        return group
+    if group in ("investment",
+                 "brokerage"):
+        return "investment"
+    return "other"
+
+
+def money(value) -> str | None:
+    if value is None:
+        return None
+    return str(Decimal(str(value)))
+
+
+def currency(entry: dict) -> str | None:
+    return entry.get(
+        "iso_currency_code") or entry.get(
+        "unofficial_currency_code")
+
+
+def account(raw: dict) -> dict:
+    balances = raw.get("balances") or {}
+    return {
+        "id": raw["account_id"],
+        "name": raw.get("name") or "",
+        "kind": kind(raw),
+        "balance": money(
+            balances.get("current")),
+        "currency": currency(balances),
+    }
+
+
+def transaction(raw: dict) -> dict:
+    # 0 - x, not -x: no "-0".
+    out = Decimal(0) - Decimal(
+        str(raw["amount"]))
+    return {
+        "id": raw["transaction_id"],
+        "account": raw["account_id"],
+        "payee": raw.get("merchant_name")
+            or raw.get("name") or "",
+        "amount": str(out),
+        "currency": currency(raw),
+        "date": raw.get("authorized_date")
+            or raw["date"],
+        "pending": bool(
+            raw.get("pending")),
+        # The pending transaction this
+        # posted one replaces, if any.
+        "replaces": raw.get(
+            "pending_transaction_id"),
+    }
+
+
+def page(raw: dict) -> dict:
+    """One /transactions/sync page.
+    `cursor` is empty while Plaid is
+    still preparing the Item: send no
+    cursor next time."""
+    return {
+        "accounts": [
+            account(a) for a in
+            raw.get("accounts", [])],
+        "added": [
+            transaction(t) for t in
+            raw.get("added", [])],
+        "modified": [
+            transaction(t) for t in
+            raw.get("modified", [])],
+        "removed": [
+            t["transaction_id"] for t in
+            raw.get("removed", [])],
+        "cursor": raw.get(
+            "next_cursor", ""),
+        "more": bool(
+            raw.get("has_more")),
+    }

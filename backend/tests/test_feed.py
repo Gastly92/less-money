@@ -1,0 +1,168 @@
+"""Plaid's data in the app's shape: signs,
+kinds, currencies, and only the fields
+the app shows."""
+import unittest
+from decimal import Decimal
+
+from lessmoney import feed
+
+
+def acct(group, sub=None, **more):
+    return {"account_id": "a",
+            "type": group,
+            "subtype": sub} | more
+
+
+class Kinds(unittest.TestCase):
+    def test_kinds(self):
+        cases = {
+            ("depository", "checking"):
+                "checking",
+            ("depository", "paypal"):
+                "checking",
+            ("depository", "savings"):
+                "savings",
+            ("depository", "cd"): "savings",
+            ("credit", "credit card"):
+                "credit",
+            ("loan", "student"): "loan",
+            ("investment", "401k"):
+                "investment",
+            ("brokerage", None):
+                "investment",
+            ("other", None): "other",
+        }
+        for (group, sub), want in \
+                cases.items():
+            self.assertEqual(
+                feed.kind(acct(group, sub)),
+                want, (group, sub))
+
+
+class Accounts(unittest.TestCase):
+    def test_only_shown_fields(self):
+        raw = acct(
+            "credit", "credit card",
+            name="Plaid Credit Card",
+            mask="3333",
+            official_name="Official",
+            balances={
+                "current": Decimal("410"),
+                "available": Decimal("2"),
+                "iso_currency_code": "USD",
+            })
+        self.assertEqual(feed.account(raw), {
+            "id": "a",
+            "name": "Plaid Credit Card",
+            "kind": "credit",
+            "balance": "410",
+            "currency": "USD",
+        })
+
+    def test_missing_balance(self):
+        out = feed.account(acct(
+            "depository", "checking",
+            balances={
+                "current": None,
+                "iso_currency_code": None,
+                "unofficial_currency_code":
+                    "BTC"}))
+        self.assertIsNone(out["balance"])
+        self.assertEqual(
+            out["currency"], "BTC")
+        self.assertEqual(out["name"], "")
+
+    def test_no_balances(self):
+        out = feed.account(acct("other"))
+        self.assertIsNone(out["balance"])
+        self.assertIsNone(out["currency"])
+
+
+def txn(**more):
+    return {
+        "transaction_id": "t",
+        "account_id": "a",
+        "amount": Decimal("12.5"),
+        "iso_currency_code": "USD",
+        "date": "2026-12-10",
+        "pending": False,
+        "location": {"city": "X"},
+    } | more
+
+
+class Transactions(unittest.TestCase):
+    def test_money_out_is_negative(self):
+        out = feed.transaction(txn(
+            merchant_name="Cafe",
+            name="CAFE 123",
+            authorized_date="2026-12-09",
+            pending_transaction_id="p"))
+        self.assertEqual(out, {
+            "id": "t",
+            "account": "a",
+            "payee": "Cafe",
+            "amount": "-12.5",
+            "currency": "USD",
+            "date": "2026-12-09",
+            "pending": False,
+            "replaces": "p",
+        })
+
+    def test_money_in_and_zero(self):
+        refund = feed.transaction(
+            txn(amount=Decimal("-3.10")))
+        self.assertEqual(
+            refund["amount"], "3.10")
+        zero = feed.transaction(
+            txn(amount=0))
+        self.assertEqual(
+            zero["amount"], "0")
+
+    def test_payee_falls_back(self):
+        named = feed.transaction(
+            txn(merchant_name=None,
+                name="Transfer"))
+        self.assertEqual(
+            named["payee"], "Transfer")
+        self.assertEqual(
+            feed.transaction(txn())["payee"],
+            "")
+        self.assertEqual(
+            feed.transaction(txn())["date"],
+            "2026-12-10")
+        self.assertIsNone(
+            feed.transaction(
+                txn())["replaces"])
+
+
+class Pages(unittest.TestCase):
+    def test_page(self):
+        out = feed.page({
+            "accounts": [acct("credit")],
+            "added": [txn()],
+            "modified": [txn(pending=True)],
+            "removed": [{
+                "transaction_id": "gone",
+                "account_id": "a"}],
+            "next_cursor": "c2",
+            "has_more": True,
+        })
+        self.assertEqual(
+            out["removed"], ["gone"])
+        self.assertTrue(
+            out["modified"][0]["pending"])
+        self.assertEqual(out["cursor"], "c2")
+        self.assertTrue(out["more"])
+        self.assertEqual(
+            len(out["accounts"]), 1)
+
+    def test_empty_page(self):
+        self.assertEqual(feed.page({}), {
+            "accounts": [], "added": [],
+            "modified": [], "removed": [],
+            "cursor": "", "more": False,
+        })
+
+
+if __name__ == "__main__":
+    unittest.main()

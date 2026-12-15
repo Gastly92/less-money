@@ -1,10 +1,12 @@
 # Backend (staging)
 
-Roadmap PR 4: a small Azure Function in
-`backend/` that serves **fake data only**,
-deployed from GitHub, to prove hosting,
-deploys, sign-in, logs and costs work from
-an iPhone before any bank data (PR 5).
+A small Azure Function in `backend/`,
+deployed from GitHub. Roadmap PR 4 proved
+hosting, deploys, sign-in, logs and costs
+work from an iPhone with fake data. PR 5
+adds Plaid **Sandbox**: test banks and
+made-up transactions, never a real
+account ([Plaid Sandbox](#plaid-sandbox)).
 
 ## What runs
 
@@ -15,7 +17,8 @@ All in the resource group
 - **Function app** (Flex Consumption,
   Python 3.13): `GET /api/accounts`
   returns made-up accounts and
-  transactions marked `"fake": true`. At
+  transactions marked `"fake": true`;
+  the Plaid routes are below. At
   most one instance, the smallest size,
   none kept running. That instance takes
   up to 16 requests at once (Python's
@@ -28,6 +31,12 @@ All in the resource group
   Insights**: request logs, 30 days kept,
   with a 0.1 GB daily cap (a brake, not a
   ceiling: see the costs below).
+- **Key Vault** (`kv-lessmoney-…`):
+  Plaid's Sandbox keys and each linked
+  bank's access token. Only the app's
+  own identity and the maintainer (who
+  ran `setup.sh`) get in, by Entra role.
+  Billed per operation: cents a month.
 - **Deploy identity**
   (`id-lessmoney-deploy`): what GitHub
   signs in as. It may change only the
@@ -58,12 +67,98 @@ All in the resource group
   Application Insights stores each
   request's full URL, query string
   included, and client details (location
-  from the IP). Fine for fake
-  data. Before any bank data (roadmap PR
-  5), inspect what's stored, or redact it
-  on the way in.
+  from the IP). No route takes anything
+  in its URL, and Plaid's OAuth return
+  goes to GitHub Pages, so neither holds
+  a token, an OAuth parameter or an
+  account. The app logs only Plaid's
+  error codes and request IDs. Check
+  this again before live data (roadmap
+  PR 6).
 - HTTPS only (TLS 1.2+), and every
   response says `Cache-Control: no-store`.
+
+## Plaid Sandbox
+
+Roadmap PR 5, part 1: link a test bank in
+Safari and read its transactions through
+the backend. The app reading them is
+part 2. Sandbox only: the Plaid address
+is fixed in `lessmoney/plaid.py`, so no
+setting can reach live data.
+
+The routes, all `POST` with a JSON body
+and the app token, never data in a URL:
+
+- `link/token`: a Plaid Link token for a
+  new bank, or `{"item": id}` to sign in
+  to that one again (update mode).
+- `link/exchange`: swaps Link's public
+  token for an access token, kept in Key
+  Vault. Access tokens never leave the
+  server.
+- `items`: linked banks, and which need
+  signing in again.
+- `items/remove`: ends the bank's link at
+  Plaid and deletes its token.
+- `items/reset`: Sandbox only; makes a
+  bank ask for its sign-in again, to try
+  reconnecting.
+- `sync`: one page of changes per bank,
+  in the app's shape (`lessmoney/feed.py`:
+  money out is negative; no account
+  numbers, locations or categories). The
+  app keeps each bank's cursor and sends
+  it back only after storing that page,
+  so the server never skips a change.
+
+### The setup page
+
+`site/link.html`, published with the
+support pages at
+`https://gastly92.github.io/less-money/link.html`.
+It asks for the app's address and token,
+keeps them in that Safari tab only
+(`sessionStorage`), and lists, links,
+reconnects and removes banks. It calls
+the app from another origin, so the app
+answers CORS for that origin alone
+(`LINK_ORIGIN`).
+
+Why GitHub Pages: a bank's own sign-in
+(OAuth) sends Safari back to the page
+with its state in the query string.
+Azure's request logs keep full URLs, so
+that return lands where Azure doesn't
+log it. The page clears it from the
+address at once. Every GitHub Pages site
+of the same owner shares the origin, so
+the token stays in one tab, not in
+storage that outlives it.
+
+### Setting it up (from the iPhone)
+
+Claude walks you through it in the chat.
+In short:
+
+1. Make a free Plaid account at
+   `dashboard.plaid.com` and copy the
+   client ID and Sandbox secret
+   (Developers, Keys).
+2. In Plaid's dashboard, add the setup
+   page's address above to Allowed
+   redirect URIs (Developers, API).
+3. In Cloud Shell, run `setup.sh` again:
+   it adds the Key Vault and the app's
+   new settings.
+4. Run `backend/infra/plaid.sh`: it asks
+   for the client ID and the secret
+   (hidden) and stores them in Key Vault.
+5. Open the setup page in Safari, enter
+   the app's address and token, and link
+   a test bank (`user_good`,
+   `pass_good`). Try Cancel, Test
+   reconnecting and Remove too.
 
 ## How GitHub deploys
 
@@ -132,14 +227,19 @@ budget.
   app, for the resource group. The budget
   emails before it's used up, but it's an
   alert, not a cap.
+- **New Plaid keys**: run `plaid.sh`
+  again; it restarts the app.
 - **New token**: in Cloud Shell,
   `rm ~/.lessmoney/staging-token` and run
   `setup.sh` again. The old token stops
   working.
-- **Tear down**: `backend/infra/teardown.sh`
-  deletes the resource group (everything
-  above) and the token. Then delete the
-  `staging` environment in GitHub.
+- **Tear down**: remove each bank on the
+  setup page first, then
+  `backend/infra/teardown.sh` deletes the
+  resource group (everything above),
+  purges the Key Vault and deletes the
+  token. Then delete the `staging`
+  environment in GitHub.
 
 ## What it costs
 

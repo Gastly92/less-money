@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# From Cloud Shell, after setup.sh: stores
+# Plaid's Sandbox client ID and secret in
+# the app's Key Vault, then restarts the
+# app so it reads them. The secret isn't
+# shown, and is kept nowhere else. Run it
+# again to change either.
+#   backend/infra/plaid.sh
+set -euo pipefail
+dir=$(dirname "$0")
+# shellcheck source=backend/infra/common.sh
+. "$dir/common.sh"
+
+vault=$(output vault)
+read -r -p "Plaid client ID: " cid
+read -r -s -p "Plaid Sandbox secret: " \
+  secret
+echo
+if [ -z "$cid" ] || [ -z "$secret" ]; then
+  echo "Both are needed." >&2
+  exit 1
+fi
+
+# The secret goes through a private file,
+# never a command's arguments.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+(umask 077
+  printf %s "$secret" > "$work/secret")
+
+# Right after setup.sh, Azure can take a
+# few minutes to let you in: "Forbidden"
+# means wait, then run this again.
+az keyvault secret set \
+  --vault-name "$vault" \
+  -n plaid-client-id --value "$cid" \
+  -o none
+az keyvault secret set \
+  --vault-name "$vault" \
+  -n plaid-secret \
+  --file "$work/secret" -o none
+
+az functionapp restart -g "$group" \
+  -n "$(output appName)" -o none
+echo "Stored, and the app restarted."

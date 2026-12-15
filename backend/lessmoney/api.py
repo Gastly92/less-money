@@ -3,15 +3,47 @@ the bearer token first; a refusal says
 nothing about why, and no response may be
 cached. The token is read only from the
 Authorization header, never the URL, so
-it can't reach request logs."""
+it can't reach request logs.
+
+The setup page (site/link.html, on GitHub
+Pages) calls the Plaid routes from
+another origin, so they answer CORS
+preflights for that one origin
+(LINK_ORIGIN). Every Plaid route is a
+POST with a JSON body: nothing about an
+account ever goes in a URL."""
 import json
 import os
 
 import azure.functions as func
 
-from . import auth, fake
+from . import auth, fake, feed, plaid
+from . import vault
 
 PRIVATE = {"Cache-Control": "no-store"}
+ORIGIN = "LINK_ORIGIN"
+REDIRECT = "LINK_REDIRECT"
+# What the setup page sends.
+ALLOWED = "Authorization, Content-Type"
+# Per-Item sync errors the app acts on.
+RECONNECT = "ITEM_LOGIN_REQUIRED"
+RESTART = (
+    "TRANSACTIONS_SYNC_MUTATION_DURING"
+    "_PAGINATION")
+
+
+def cors(req: func.HttpRequest) -> dict:
+    """CORS headers when the request
+    comes from the setup page's origin."""
+    origin = req.headers.get("Origin")
+    allowed = os.environ.get(ORIGIN)
+    if not allowed or origin != allowed:
+        return {}
+    return {
+        "Access-Control-Allow-Origin":
+            allowed,
+        "Vary": "Origin",
+    }
 
 
 def respond(status: int,
@@ -37,13 +69,216 @@ def refused() -> func.HttpResponse:
     )
 
 
+def signed_in(req: func.HttpRequest,
+              ) -> bool:
+    header = req.headers.get("Authorization")
+    expected = os.environ.get(auth.SETTING)
+    return auth.allowed(header, expected)
+
+
 def accounts(
     req: func.HttpRequest,
 ) -> func.HttpResponse:
     """GET /api/accounts: the fake summary,
     for a request with the right token."""
-    header = req.headers.get("Authorization")
-    expected = os.environ.get(auth.SETTING)
-    if not auth.allowed(header, expected):
+    if not signed_in(req):
         return refused()
     return respond(200, fake.summary())
+
+
+def preflight(
+    req: func.HttpRequest,
+) -> func.HttpResponse:
+    """OPTIONS: lets the setup page send
+    its token and JSON. Other origins get
+    no CORS headers, so browsers refuse
+    them."""
+    head = cors(req)
+    if head:
+        head |= {
+            "Access-Control-Allow-Methods":
+                "POST",
+            "Access-Control-Allow-Headers":
+                ALLOWED,
+            "Access-Control-Max-Age": "600",
+        }
+    return func.HttpResponse(
+        status_code=204,
+        headers=PRIVATE | head)
+
+
+def route(handler):
+    """Wraps a Plaid route: CORS, the
+    token, a JSON object body, and
+    refusals from Plaid or Key Vault as
+    JSON errors."""
+    def wrapped(
+        req: func.HttpRequest,
+    ) -> func.HttpResponse:
+        if req.method == "OPTIONS":
+            return preflight(req)
+        head = cors(req)
+        if not signed_in(req):
+            res = refused()
+            res.headers.update(head)
+            return res
+        try:
+            body = req.get_json()
+        except ValueError:
+            body = None
+        if not isinstance(body, dict):
+            return respond(
+                400, {"error": "json"}, head)
+        try:
+            status, out = handler(body)
+        except plaid.PlaidError as err:
+            status, out = 502, {
+                "error": err.code}
+        except vault.VaultError:
+            status, out = 503, {
+                "error": "vault"}
+        return respond(status, out, head)
+    wrapped.__name__ = handler.__name__
+    return wrapped
+
+
+def unknown() -> tuple:
+    return 404, {"error": "unknown item"}
+
+
+@route
+def link_token(body: dict) -> tuple:
+    """POST /api/link/token: a Link token
+    for a new Item, or {"item": id} to
+    reconnect that one."""
+    redirect = os.environ.get(REDIRECT, "")
+    item = body.get("item")
+    access = None
+    if item is not None:
+        access = vault.item_token(item)
+        if not access:
+            return unknown()
+    token = plaid.link_token(
+        redirect, access)
+    return 200, {"link_token": token}
+
+
+@route
+def exchange(body: dict) -> tuple:
+    """POST /api/link/exchange: stores the
+    new Item's access token in Key Vault.
+    The token never leaves the server."""
+    public = body.get("public_token")
+    if not isinstance(public, str) or \
+            not public:
+        return 400, {"error": "public_token"}
+    name = body.get("institution")
+    if not isinstance(name, str):
+        name = None
+    item, access = plaid.exchange(public)
+    vault.save_item(item, access, name)
+    return 200, {"item": item}
+
+
+@route
+def items(body: dict) -> tuple:
+    """POST /api/items: linked Items, and
+    which need reconnecting."""
+    out = []
+    for item, tags in sorted(
+            vault.items().items()):
+        entry = {
+            "item": item,
+            "institution":
+                tags.get("institution"),
+        }
+        try:
+            code = plaid.item_error(
+                vault.item_token(item))
+            entry["reconnect"] = (
+                code == RECONNECT)
+        except plaid.PlaidError:
+            entry["error"] = "unavailable"
+        out.append(entry)
+    return 200, {"items": out}
+
+
+@route
+def remove(body: dict) -> tuple:
+    """POST /api/items/remove: ends the
+    Item at Plaid and deletes its token."""
+    item = body.get("item")
+    access = vault.item_token(item)
+    if not access:
+        return unknown()
+    try:
+        plaid.remove(access)
+    except plaid.PlaidError as err:
+        # Already gone at Plaid: still
+        # delete our copy.
+        if err.code not in (
+            "ITEM_NOT_FOUND",
+            "INVALID_ACCESS_TOKEN",
+        ):
+            raise
+    vault.forget_item(item)
+    return 200, {"removed": item}
+
+
+@route
+def reset(body: dict) -> tuple:
+    """POST /api/items/reset: Sandbox's
+    way to make an Item need
+    reconnecting."""
+    item = body.get("item")
+    access = vault.item_token(item)
+    if not access:
+        return unknown()
+    plaid.reset_login(access)
+    return 200, {"reset": item}
+
+
+def sync_one(item: str,
+             cursor: str | None) -> dict:
+    access = vault.item_token(item)
+    if not access:
+        return {"item": item,
+                "error": "unavailable"}
+    try:
+        page = feed.page(
+            plaid.sync(access, cursor))
+    except plaid.PlaidError as err:
+        page = {"error": {
+            RECONNECT: "reconnect",
+            RESTART: "restart",
+        }.get(err.code, "unavailable")}
+    return {"item": item} | page
+
+
+@route
+def sync(body: dict) -> tuple:
+    """POST /api/sync: one page of changes
+    for every linked Item.
+
+    The app sends {"cursors": {item:
+    cursor}} and keeps the cursors: it
+    stores a page's changes before it
+    sends that page's cursor back, so no
+    change is skipped if it stops midway.
+    An Item it doesn't name starts from
+    the beginning. Per Item, `more` asks
+    for another call; `error` is
+    `reconnect` (link it again in
+    Safari), `restart` (start this round
+    again from the cursor it began with)
+    or `unavailable` (try later)."""
+    cursors = body.get("cursors") or {}
+    if not isinstance(cursors, dict):
+        return 400, {"error": "cursors"}
+    out = []
+    for item in sorted(vault.items()):
+        cursor = cursors.get(item)
+        if not isinstance(cursor, str):
+            cursor = None
+        out.append(sync_one(item, cursor))
+    return 200, {"items": out}
