@@ -10,8 +10,6 @@ final class SyncingTests: XCTestCase,
   SyncTesting {
   private typealias Pages = SyncPages
 
-  var store: ModelContainer?
-
   /// A first page, with an account that
   /// has no balance or currency.
   @discardableResult

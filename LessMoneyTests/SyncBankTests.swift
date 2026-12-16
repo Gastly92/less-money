@@ -9,8 +9,6 @@ final class SyncBankTests: XCTestCase,
   SyncTesting {
   private typealias Pages = SyncPages
 
-  var store: ModelContainer?
-
   /// A bank the backend no longer lists
   /// goes with its accounts and
   /// transactions; sample accounts stay,

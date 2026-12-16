@@ -6,10 +6,14 @@ import XCTest
 /// applied on a fixed day in UTC, and
 /// what's stored, by source ID.
 @MainActor
-protocol SyncTesting: AnyObject {
-  /// Kept for the test's length: a context
-  /// whose container was freed crashes.
-  var store: ModelContainer? { get set }
+protocol SyncTesting {}
+
+/// Every sync test's store, kept for the
+/// whole run: a context whose container
+/// was freed crashes.
+@MainActor
+private enum SyncStores {
+  static var kept: [ModelContainer] = []
 }
 
 extension SyncTesting {
@@ -27,7 +31,7 @@ extension SyncTesting {
     let opened = try AppStore.open(
       inMemory: true
     )
-    store = opened
+    SyncStores.kept.append(opened)
     return opened.mainContext
   }
 
