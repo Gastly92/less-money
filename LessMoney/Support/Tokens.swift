@@ -75,7 +75,7 @@ struct Keychain: TokenStore {
       return nil
     }
     return String(
-      decoding: data, as: UTF8.self
+      bytes: data, encoding: .utf8
     )
   }
 

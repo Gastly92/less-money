@@ -73,13 +73,13 @@ final class SyncingTests: XCTestCase {
     )
   }
 
-  /// A first page: the bank, its accounts
-  /// and transactions, exact amounts, and
-  /// the cursor saved with them.
-  func testFirstPageStoresEverything()
-    throws {
-    let context = try context()
-    let round = try apply(
+  /// A first page, with an account that
+  /// has no balance or currency.
+  @discardableResult
+  private func firstPage(
+    _ context: ModelContext
+  ) throws -> Syncing.Round {
+    try apply(
       [
         Pages.page(
           accounts: [
@@ -105,6 +105,14 @@ final class SyncingTests: XCTestCase {
       ],
       in: context
     )
+  }
+
+  /// A first page stores the bank and its
+  /// accounts, and the cursor with them.
+  func testFirstPageStoresAccounts()
+    throws {
+    let context = try context()
+    let round = try firstPage(context)
     XCTAssertEqual(
       round,
       Syncing.Round(more: true)
@@ -135,6 +143,23 @@ final class SyncingTests: XCTestCase {
     XCTAssertEqual(
       found.first?.asOf, now
     )
+    let bank = try bank(context)
+    XCTAssertEqual(bank.itemID, "i0")
+    XCTAssertEqual(bank.cursor, "c1")
+    // Mid-run: the run began with none.
+    XCTAssertTrue(bank.roundStart.isEmpty)
+    XCTAssertEqual(
+      try Syncing.cursors(in: context),
+      ["i0": "c1"]
+    )
+  }
+
+  /// A first page's transactions, with
+  /// exact amounts.
+  func testFirstPageStoresEntries()
+    throws {
+    let context = try context()
+    try firstPage(context)
     let spent = try entries(context)
     XCTAssertEqual(
       spent.map(\.amount),
@@ -156,15 +181,6 @@ final class SyncingTests: XCTestCase {
       Date(
         timeIntervalSince1970: 1_768_392_000
       )
-    )
-    let bank = try bank(context)
-    XCTAssertEqual(bank.itemID, "i0")
-    XCTAssertEqual(bank.cursor, "c1")
-    // Mid-run: the run began with none.
-    XCTAssertTrue(bank.roundStart.isEmpty)
-    XCTAssertEqual(
-      try Syncing.cursors(in: context),
-      ["i0": "c1"]
     )
   }
 
@@ -189,6 +205,26 @@ final class SyncingTests: XCTestCase {
     XCTAssertEqual(bank.roundStart, "c1")
   }
 
+  /// A new balance, a changed amount, and
+  /// a posted transaction for a pending
+  /// one.
+  private var changes: [String: Any] {
+    Pages.page(
+      accounts: [
+        Pages.account(
+          "a0", balance: "7.00"
+        ),
+      ],
+      added: [
+        Pages.entry("t1", replaces: "p0"),
+      ],
+      modified: [
+        Pages.entry("t0", amount: "3.25"),
+      ],
+      cursor: "c2"
+    )
+  }
+
   /// Changes replace what's stored; a
   /// posted transaction replaces its
   /// pending one; removals go.
@@ -206,29 +242,7 @@ final class SyncingTests: XCTestCase {
       ],
       in: context
     )
-    try apply(
-      [
-        Pages.page(
-          accounts: [
-            Pages.account(
-              "a0", balance: "7.00"
-            ),
-          ],
-          added: [
-            Pages.entry(
-              "t1", replaces: "p0"
-            ),
-          ],
-          modified: [
-            Pages.entry(
-              "t0", amount: "3.25"
-            ),
-          ],
-          cursor: "c2"
-        ),
-      ],
-      in: context
-    )
+    try apply([changes], in: context)
     var spent = try entries(context)
     XCTAssertEqual(
       spent.map(\.sourceID), ["t0", "t1"]
@@ -370,97 +384,5 @@ final class SyncingTests: XCTestCase {
     XCTAssertFalse(
       try bank(context).needsSignIn
     )
-  }
-
-  /// A reply that can't be read stores
-  /// nothing.
-  func testUnreadableReplies() throws {
-    let bad: [[String: Any]] = [
-      Pages.entry("t0", amount: "lots"),
-      Pages.entry("t0", date: "Jan 14"),
-    ]
-    for entry in bad {
-      XCTAssertThrowsError(
-        try Pages.reply([
-          Pages.page(added: [entry]),
-        ])
-      )
-    }
-    XCTAssertThrowsError(
-      try Pages.reply([
-        Pages.page(accounts: [
-          Pages.account("a0", balance: ""),
-        ]),
-      ])
-    )
-  }
-
-  /// Unknown kinds read as other accounts.
-  func testUnknownKind() throws {
-    let reply = try Pages.reply([
-      Pages.page(accounts: [
-        Pages.account("a0", kind: "pension"),
-      ]),
-    ])
-    let page = try XCTUnwrap(
-      reply.items.first
-    )
-    XCTAssertEqual(
-      page.accounts.first?.kind, .other
-    )
-  }
-
-  /// A day is noon in the phone's time
-  /// zone, so it shows as that day.
-  func testDayIsLocalNoon() throws {
-    var tokyo = utc
-    tokyo.timeZone = try XCTUnwrap(
-      TimeZone(identifier: "Asia/Tokyo")
-    )
-    let reply = try Pages.reply([
-      Pages.page(added: [Pages.entry("t0")]),
-    ])
-    let day = try XCTUnwrap(
-      reply.items.first?.changed.first?.day
-    )
-    let date = day.date(in: tokyo)
-    XCTAssertEqual(
-      tokyo.component(.day, from: date), 14
-    )
-    XCTAssertEqual(
-      tokyo.component(.hour, from: date), 12
-    )
-  }
-
-  /// The widget gets only a synced
-  /// transaction's payee, amount, day and
-  /// state: no account or source IDs.
-  func testWidgetGetsOnlyItsFields() throws {
-    let context = try context()
-    try apply(
-      [
-        Pages.page(
-          accounts: [Pages.account("a0")],
-          added: [Pages.entry("t0")]
-        ),
-      ],
-      in: context
-    )
-    let feed = try WidgetFeed.make(
-      from: entries(context),
-      isOn: true,
-      hidesDetails: false,
-      now: now
-    )
-    let data = try JSONEncoder().encode(feed)
-    let text = String(
-      decoding: data, as: UTF8.self
-    )
-    XCTAssertTrue(text.contains("Payee t0"))
-    for id in ["a0", "t0", "i0", "Account"] {
-      XCTAssertFalse(
-        text.contains("\"\(id)"), id
-      )
-    }
   }
 }

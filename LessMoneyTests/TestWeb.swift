@@ -1,5 +1,4 @@
 @testable import LessMoney
-import Foundation
 import XCTest
 
 /// A backend for tests: answers each request
@@ -56,7 +55,8 @@ actor TestWeb: Transport {
       withJSONObject: ["items": pages]
     )
     return try reply(
-      String(decoding: data, as: UTF8.self)
+      String(bytes: data, encoding: .utf8)
+        ?? ""
     )
   }
 }

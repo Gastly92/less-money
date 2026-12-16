@@ -61,13 +61,7 @@ struct AppLaunch {
         : FeedFile.shared
     )
     refresher = testing
-      ? Refresher(
-        tokens: MemoryTokens(
-          screen.isLinked ? "ui-test" : nil
-        ),
-        defaults: defaults,
-        transport: NoNetwork()
-      )
+      ? Self.offline(screen, defaults)
       : Refresher(
         tokens: Keychain(),
         defaults: .standard,
@@ -96,6 +90,21 @@ struct AppLaunch {
     SeedData.insert(
       into: container.mainContext,
       sample
+    )
+  }
+
+  /// UI tests' refresher: no network, and
+  /// a token in memory for linked screens.
+  private static func offline(
+    _ screen: ScreenID,
+    _ defaults: UserDefaults
+  ) -> Refresher {
+    Refresher(
+      tokens: MemoryTokens(
+        screen.isLinked ? "ui-test" : nil
+      ),
+      defaults: defaults,
+      transport: NoNetwork()
     )
   }
 

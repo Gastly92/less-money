@@ -102,6 +102,37 @@ final class StoreTests: XCTestCase {
   /// no bank is linked.
   func testVersion2StoreOpens() throws {
     defer { removeStore() }
+    try writeVersion2()
+    let store = try AppStore.open(
+      ModelConfiguration(url: url)
+    )
+    let context = store.mainContext
+    let accounts = try context.fetch(
+      FetchDescriptor<Account>()
+    )
+    let card = try XCTUnwrap(accounts.first)
+    XCTAssertEqual(accounts.count, 1)
+    XCTAssertEqual(
+      card.balance,
+      Decimal(string: "12.34")
+    )
+    XCTAssertEqual(card.kind, .credit)
+    XCTAssertTrue(card.sourceID.isEmpty)
+    XCTAssertTrue(card.bankID.isEmpty)
+    XCTAssertEqual(
+      card.entries?.map(\.payee), ["Shop"]
+    )
+    XCTAssertEqual(
+      try context.fetchCount(
+        FetchDescriptor<Bank>()
+      ),
+      0
+    )
+  }
+
+  /// A card with one transaction, stored
+  /// as TestFlight 0.4 did.
+  private func writeVersion2() throws {
     try autoreleasepool {
       let old = try ModelContainer(
         for: Schema(
@@ -129,32 +160,6 @@ final class StoreTests: XCTestCase {
       entry.account = card
       try context.save()
     }
-
-    let store = try AppStore.open(
-      ModelConfiguration(url: url)
-    )
-    let context = store.mainContext
-    let accounts = try context.fetch(
-      FetchDescriptor<Account>()
-    )
-    let card = try XCTUnwrap(accounts.first)
-    XCTAssertEqual(accounts.count, 1)
-    XCTAssertEqual(
-      card.balance,
-      Decimal(string: "12.34")
-    )
-    XCTAssertEqual(card.kind, .credit)
-    XCTAssertTrue(card.sourceID.isEmpty)
-    XCTAssertTrue(card.bankID.isEmpty)
-    XCTAssertEqual(
-      card.entries?.map(\.payee), ["Shop"]
-    )
-    XCTAssertEqual(
-      try context.fetchCount(
-        FetchDescriptor<Bank>()
-      ),
-      0
-    )
   }
 
   /// Each version, and a step between each

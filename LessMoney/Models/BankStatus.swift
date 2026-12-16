@@ -116,9 +116,9 @@ struct BankStatus {
   /// ended.
   var lastRefresh: String? {
     syncedAt.map {
-      let time = $0.formatted(Self.time)
+      let when = $0.formatted(Self.time)
       return String(
-        localized: "Last refreshed \(time)"
+        localized: "Last refreshed \(when)"
       )
     }
   }

@@ -82,22 +82,18 @@ private final class Linked {
     self.context = context
     self.now = now
     self.calendar = calendar
-    let banks = try context.fetch(
+    let stored = try context.fetch(
       FetchDescriptor<Bank>()
     )
-    let accounts = try context.fetch(
+    let plaid = try context.fetch(
       FetchDescriptor<Account>()
     )
     .filter { $0.source == .plaid }
-    let entries = accounts.flatMap {
-      $0.entries ?? []
-    }
-    self.banks = Self.byID(banks, \.itemID)
-    self.accounts = Self.byID(
-      accounts, \.sourceID
-    )
-    self.entries = Self.byID(
-      entries, \.sourceID
+    banks = Self.byID(stored, \.itemID)
+    accounts = Self.byID(plaid, \.sourceID)
+    entries = Self.byID(
+      plaid.flatMap { $0.entries ?? [] },
+      \.sourceID
     )
   }
 

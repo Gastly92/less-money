@@ -7,7 +7,7 @@ import SwiftData
 /// names are translated, as someone trying
 /// the app reads them.
 enum SeedData {
-  private static let hour: TimeInterval =
+  static let hour: TimeInterval =
     3600
 
   /// Which sample accounts to add.
@@ -228,92 +228,8 @@ enum SeedData {
     )
   }
 
-  /// A linked bank's checking account,
-  /// card and loan, as of an hour ago.
-  private static func insertLinked(
-    into context: ModelContext,
-    now: Date,
-    signIn: Bool
-  ) {
-    let bank = Bank(itemID: "b0")
-    bank.needsSignIn = signIn
-    context.insert(bank)
-    let made = [
-      linked(
-        "a0",
-        String(
-          localized: "Sandbox Checking"
-        ),
-        .checking,
-        money(125_040)
-      ),
-      linked(
-        "a1",
-        String(
-          localized: "Sandbox Card"
-        ),
-        .credit,
-        money(41_280)
-      ),
-      linked(
-        "a2",
-        String(
-          localized: "Student Loan"
-        ),
-        .loan,
-        money(652_620)
-      ),
-    ]
-    for account in made {
-      account.asOf = now - hour
-      context.insert(account)
-    }
-    add(
-      [
-        Entry(
-          sourceID: "t1",
-          payee: String(
-            localized: "Coffee Bar"
-          ),
-          amount: money(-475),
-          date: now - 3 * hour,
-          isPending: true
-        ),
-        Entry(
-          sourceID: "t0",
-          payee: String(
-            localized: "Paycheck"
-          ),
-          amount: money(215_000),
-          date: now - 24 * hour
-        ),
-      ],
-      to: made[0],
-      in: context
-    )
-  }
-
-  /// One of the linked bank's accounts.
-  private static func linked(
-    _ id: String,
-    _ name: String,
-    _ kind: AccountKind,
-    _ balance: Decimal
-  ) -> Account {
-    let account = Account(
-      name: name,
-      kind: kind,
-      balance: balance,
-      asOf: nil,
-      source: .plaid
-    )
-    account.sourceID = id
-    account.bankID = "b0"
-    return account
-  }
-
   /// `entries`, on `account`.
-  private static func add(
+  static func add(
     _ entries: [Entry],
     to account: Account,
     in context: ModelContext
@@ -327,7 +243,7 @@ enum SeedData {
   /// An exact amount from cents (a decimal
   /// literal would go through a binary
   /// double and come out a hair off).
-  private static func money(
+  static func money(
     _ cents: Int
   ) -> Decimal {
     Decimal(cents) / 100

@@ -49,34 +49,13 @@ struct OverviewView: View {
     )
     List {
       if let alert = status.alert {
-        Section {
-          NavigationLink(
-            destination: bank
-          ) {
-            Label(
-              alert,
-              systemImage:
-                "exclamationmark.triangle"
-            )
-            .foregroundStyle(.orange)
-          }
-        }
+        flag(alert)
       }
       ForEach(overview.totals) { total in
         totals(total)
       }
       if !overview.notes.isEmpty {
-        Section {
-          ForEach(
-            overview.notes, id: \.self
-          ) { note in
-            Label(
-              note,
-              systemImage: "info.circle"
-            )
-            .font(.footnote)
-          }
-        }
+        notes(overview.notes)
       }
       ForEach(overview.groups) { group in
         Section(group.kind.title) {
@@ -116,6 +95,39 @@ struct OverviewView: View {
           "Widget",
           systemImage: "rectangle.3.group"
         )
+      }
+    }
+  }
+
+  /// A bank that wants its sign-in, or a
+  /// failed refresh, opening the Bank
+  /// screen.
+  private func flag(
+    _ alert: String
+  ) -> some View {
+    Section {
+      NavigationLink(destination: bank) {
+        Label(
+          alert,
+          systemImage:
+            "exclamationmark.triangle"
+        )
+        .foregroundStyle(.orange)
+      }
+    }
+  }
+
+  /// What the totals leave out.
+  private func notes(
+    _ notes: [String]
+  ) -> some View {
+    Section {
+      ForEach(notes, id: \.self) { note in
+        Label(
+          note,
+          systemImage: "info.circle"
+        )
+        .font(.footnote)
       }
     }
   }

@@ -101,10 +101,9 @@ final class BankStatusTests: XCTestCase {
       syncedAt: now
         .timeIntervalSinceReferenceDate
     )
-    let time = now.formatted(
-      .dateTime.month().day().hour()
-        .minute()
-    )
+    let style: Date.FormatStyle = .dateTime
+      .month().day().hour().minute()
+    let time = now.formatted(style)
     XCTAssertEqual(
       done.lastRefresh,
       "Last refreshed \(time)"

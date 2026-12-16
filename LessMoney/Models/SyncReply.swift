@@ -111,10 +111,10 @@ struct SyncedAccount: Decodable {
     name = try box.decode(
       String.self, forKey: .name
     )
-    let kind = try box.decode(
+    let raw = try box.decode(
       String.self, forKey: .kind
     )
-    self.kind = AccountKind(rawValue: kind)
+    kind = AccountKind(rawValue: raw)
       ?? .other
     balance = try box.decodeIfPresent(
       String.self, forKey: .balance
@@ -204,7 +204,7 @@ struct Day: Equatable {
         .dataCorruptedError(
           forKey: key,
           in: box,
-          debugDescription: "Not a day"
+          debugDescription: text
         )
     }
     year = parts[0]
@@ -255,7 +255,7 @@ extension KeyedDecodingContainer {
         .dataCorruptedError(
           forKey: key,
           in: self,
-          debugDescription: "Not an amount"
+          debugDescription: text
         )
     }
     return value
