@@ -1,0 +1,76 @@
+@testable import LessMoney
+import SwiftData
+import XCTest
+
+/// Sync tests' store and helpers: pages
+/// applied on a fixed day in UTC, and
+/// what's stored, by source ID.
+@MainActor
+protocol SyncTesting: AnyObject {
+  /// Kept for the test's length: a context
+  /// whose container was freed crashes.
+  var store: ModelContainer? { get set }
+}
+
+extension SyncTesting {
+  var now: Date { TestScreens.now }
+
+  var utc: Calendar {
+    var calendar = Calendar(
+      identifier: .gregorian
+    )
+    calendar.timeZone = .gmt
+    return calendar
+  }
+
+  func context() throws -> ModelContext {
+    let opened = try AppStore.open(
+      inMemory: true
+    )
+    store = opened
+    return opened.mainContext
+  }
+
+  @discardableResult
+  func apply(
+    _ pages: [[String: Any]],
+    in context: ModelContext
+  ) throws -> Syncing.Round {
+    try Syncing.apply(
+      SyncPages.reply(pages),
+      in: context,
+      now: now,
+      calendar: utc
+    )
+  }
+
+  func accounts(
+    _ context: ModelContext
+  ) throws -> [Account] {
+    try context.fetch(
+      FetchDescriptor<Account>(
+        sortBy: [SortDescriptor(\.sourceID)]
+      )
+    )
+  }
+
+  func entries(
+    _ context: ModelContext
+  ) throws -> [Entry] {
+    try context.fetch(
+      FetchDescriptor<Entry>(
+        sortBy: [SortDescriptor(\.sourceID)]
+      )
+    )
+  }
+
+  func bank(
+    _ context: ModelContext
+  ) throws -> Bank {
+    try XCTUnwrap(
+      context.fetch(
+        FetchDescriptor<Bank>()
+      ).first
+    )
+  }
+}

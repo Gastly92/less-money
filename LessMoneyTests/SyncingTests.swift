@@ -3,75 +3,14 @@ import SwiftData
 import XCTest
 
 /// Storing sync pages: additions, changes,
-/// removals, repeated pages, pending to
-/// posted, banks that fail or go, and
-/// replies that can't be read.
+/// removals, repeated pages and pending to
+/// posted.
 @MainActor
-final class SyncingTests: XCTestCase {
+final class SyncingTests: XCTestCase,
+  SyncTesting {
   private typealias Pages = SyncPages
 
-  private let now = TestScreens.now
-  private var store: ModelContainer?
-
-  private var utc: Calendar {
-    var calendar = Calendar(
-      identifier: .gregorian
-    )
-    calendar.timeZone = .gmt
-    return calendar
-  }
-
-  private func context() throws
-    -> ModelContext {
-    let opened = try AppStore.open(
-      inMemory: true
-    )
-    store = opened
-    return opened.mainContext
-  }
-
-  @discardableResult
-  private func apply(
-    _ pages: [[String: Any]],
-    in context: ModelContext
-  ) throws -> Syncing.Round {
-    try Syncing.apply(
-      Pages.reply(pages),
-      in: context,
-      now: now,
-      calendar: utc
-    )
-  }
-
-  private func accounts(
-    _ context: ModelContext
-  ) throws -> [Account] {
-    try context.fetch(
-      FetchDescriptor<Account>(
-        sortBy: [SortDescriptor(\.sourceID)]
-      )
-    )
-  }
-
-  private func entries(
-    _ context: ModelContext
-  ) throws -> [Entry] {
-    try context.fetch(
-      FetchDescriptor<Entry>(
-        sortBy: [SortDescriptor(\.sourceID)]
-      )
-    )
-  }
-
-  private func bank(
-    _ context: ModelContext
-  ) throws -> Bank {
-    try XCTUnwrap(
-      context.fetch(
-        FetchDescriptor<Bank>()
-      ).first
-    )
-  }
+  var store: ModelContainer?
 
   /// A first page, with an account that
   /// has no balance or currency.
@@ -289,100 +228,6 @@ final class SyncingTests: XCTestCase {
     )
     XCTAssertTrue(
       try entries(context).isEmpty
-    )
-  }
-
-  /// A bank the backend no longer lists
-  /// goes with its accounts and
-  /// transactions; sample accounts stay,
-  /// even with the same IDs.
-  func testRemovedBankGoes() throws {
-    let context = try context()
-    SeedData.insert(
-      into: context, now: now, .card
-    )
-    try apply(
-      [
-        Pages.page(
-          "i0",
-          accounts: [Pages.account("a0")],
-          added: [Pages.entry("c0")]
-        ),
-        Pages.page(
-          "i1",
-          accounts: [Pages.account("a1")],
-          added: [
-            Pages.entry("t1", account: "a1"),
-          ]
-        ),
-      ],
-      in: context
-    )
-    try apply(
-      [Pages.page("i1")], in: context
-    )
-    let left = try accounts(context)
-    XCTAssertEqual(
-      left.map(\.sourceID).sorted(),
-      ["", "a1"]
-    )
-    XCTAssertEqual(
-      try entries(context).map(\.sourceID),
-      ["c0", "c1", "c2", "t1"]
-    )
-    let banks = try context.fetch(
-      FetchDescriptor<Bank>()
-    )
-    XCTAssertEqual(
-      banks.map(\.itemID), ["i1"]
-    )
-  }
-
-  /// Errors: a sign-in flags the bank (a
-  /// page that works clears it), a restart
-  /// starts the run again, and an
-  /// unreachable bank is noted.
-  func testBankErrors() throws {
-    let context = try context()
-    try apply(
-      [Pages.page(cursor: "c1", more: true)],
-      in: context
-    )
-    try apply(
-      [Pages.page(cursor: "c2", more: true)],
-      in: context
-    )
-    var round = try apply(
-      [Pages.failed("i0", "restart")],
-      in: context
-    )
-    XCTAssertEqual(
-      round, Syncing.Round(more: true)
-    )
-    XCTAssertTrue(
-      try bank(context).cursor.isEmpty
-    )
-    round = try apply(
-      [Pages.failed("i0", "reconnect")],
-      in: context
-    )
-    XCTAssertEqual(round, Syncing.Round())
-    XCTAssertTrue(
-      try bank(context).needsSignIn
-    )
-    round = try apply(
-      [Pages.failed("i0", "unavailable")],
-      in: context
-    )
-    XCTAssertEqual(
-      round, Syncing.Round(missed: true)
-    )
-    XCTAssertTrue(
-      try bank(context).needsSignIn
-    )
-    try apply([Pages.page()], in: context)
-    XCTAssertFalse(
-      try bank(context).needsSignIn
     )
   }
 }
