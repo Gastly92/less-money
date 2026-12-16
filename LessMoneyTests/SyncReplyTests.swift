@@ -6,10 +6,9 @@ import XCTest
 /// read, unknown kinds, days, and what
 /// reaches the widget.
 @MainActor
-final class SyncReplyTests: XCTestCase {
+final class SyncReplyTests: XCTestCase,
+  SyncTesting {
   private typealias Pages = SyncPages
-
-  private var store: ModelContainer?
 
   /// A reply that can't be read stores
   /// nothing.
@@ -77,28 +76,21 @@ final class SyncReplyTests: XCTestCase {
   /// transaction's payee, amount, day and
   /// state: no account or source IDs.
   func testWidgetGetsOnlyItsFields() throws {
-    let opened = try AppStore.open(
-      inMemory: true
-    )
-    store = opened
-    let context = opened.mainContext
-    _ = try Syncing.apply(
-      Pages.reply([
+    let context = try context()
+    try apply(
+      [
         Pages.page(
           accounts: [Pages.account("a0")],
           added: [Pages.entry("t0")]
         ),
-      ]),
-      in: context,
-      now: TestScreens.now
+      ],
+      in: context
     )
     let feed = try WidgetFeed.make(
-      from: context.fetch(
-        FetchDescriptor<Entry>()
-      ),
+      from: entries(context),
       isOn: true,
       hidesDetails: false,
-      now: TestScreens.now
+      now: now
     )
     let data = try JSONEncoder().encode(feed)
     let text = try XCTUnwrap(

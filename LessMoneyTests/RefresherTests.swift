@@ -7,23 +7,13 @@ import XCTest
 /// until done, and how each kind of
 /// failure is recorded.
 @MainActor
-final class RefresherTests: XCTestCase {
-  private let now = TestScreens.now
-  private var store: ModelContainer?
+final class RefresherTests: XCTestCase,
+  SyncTesting {
   /// Settings of this test's own, so each
   /// starts empty.
   private let defaults = UserDefaults(
     suiteName: "refresher.\(UUID())"
   ) ?? .standard
-
-  private func context() throws
-    -> ModelContext {
-    let opened = try AppStore.open(
-      inMemory: true
-    )
-    store = opened
-    return opened.mainContext
-  }
 
   private func refresher(
     _ web: TestWeb,
