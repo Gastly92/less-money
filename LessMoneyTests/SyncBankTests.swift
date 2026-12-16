@@ -56,30 +56,11 @@ final class SyncBankTests: XCTestCase,
   }
 
   /// Errors: a sign-in flags the bank (a
-  /// page that works clears it), a restart
-  /// starts the run again, and an
+  /// page that works clears it), and an
   /// unreachable bank is noted.
   func testBankErrors() throws {
     let context = try context()
-    try apply(
-      [Pages.page(cursor: "c1", more: true)],
-      in: context
-    )
-    try apply(
-      [Pages.page(cursor: "c2", more: true)],
-      in: context
-    )
     var round = try apply(
-      [Pages.failed("i0", "restart")],
-      in: context
-    )
-    XCTAssertEqual(
-      round, Syncing.Round(more: true)
-    )
-    XCTAssertTrue(
-      try bank(context).cursor.isEmpty
-    )
-    round = try apply(
       [Pages.failed("i0", "reconnect")],
       in: context
     )

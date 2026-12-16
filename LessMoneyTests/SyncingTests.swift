@@ -36,8 +36,7 @@ final class SyncingTests: XCTestCase,
               currency: nil
             ),
           ],
-          cursor: "c1",
-          more: true
+          cursor: "c1"
         ),
       ],
       in: context
@@ -50,10 +49,7 @@ final class SyncingTests: XCTestCase,
     throws {
     let context = try context()
     let round = try firstPage(context)
-    XCTAssertEqual(
-      round,
-      Syncing.Round(more: true)
-    )
+    XCTAssertEqual(round, Syncing.Round())
     let found = try accounts(context)
     XCTAssertEqual(
       found.map(\.name),
@@ -83,8 +79,6 @@ final class SyncingTests: XCTestCase,
     let bank = try bank(context)
     XCTAssertEqual(bank.itemID, "i0")
     XCTAssertEqual(bank.cursor, "c1")
-    // Mid-run: the run began with none.
-    XCTAssertTrue(bank.roundStart.isEmpty)
     XCTAssertEqual(
       try Syncing.cursors(in: context),
       ["i0": "c1"]
@@ -138,8 +132,9 @@ final class SyncingTests: XCTestCase,
     XCTAssertEqual(
       try entries(context).count, 1
     )
-    let bank = try bank(context)
-    XCTAssertEqual(bank.roundStart, "c1")
+    XCTAssertEqual(
+      try bank(context).cursor, "c1"
+    )
   }
 
   /// A new balance, a changed amount, and

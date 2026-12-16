@@ -2,7 +2,9 @@ import SwiftData
 import SwiftUI
 
 /// Linking banks: the backend's address and
-/// the app token (kept in the Keychain), a
+/// the app token, saved together (the token
+/// in the Keychain) and changed only by
+/// removing the token, a
 /// link to the setup page in Safari where
 /// banks are linked, banks that want their
 /// sign-in again, and a refresh on demand.
@@ -17,7 +19,8 @@ struct BankView: View {
   @AppStorage private var address: String
   @AppStorage private var result: String
   @AppStorage private var syncedAt: Double
-  /// The token being typed.
+  /// The address and token being typed.
+  @State private var draft: String
   @State private var token = ""
   @State private var hasToken: Bool
   private let refresher: Refresher
@@ -39,6 +42,11 @@ struct BankView: View {
       wrappedValue: 0,
       SyncResult.timeKey,
       store: defaults
+    )
+    _draft = State(
+      initialValue: defaults.string(
+        forKey: BankStatus.addressKey
+      ) ?? ""
     )
     _hasToken = State(
       initialValue: refresher.hasToken
@@ -84,20 +92,21 @@ struct BankView: View {
 
   private var backend: some View {
     Section {
-      TextField(
-        "Backend address",
-        text: $address
-      )
-      .keyboardType(.URL)
-      .textInputAutocapitalization(.never)
-      .autocorrectionDisabled()
       if hasToken {
+        Text("Token saved for \(address)")
         Button(
           "Remove token",
           role: .destructive,
           action: removeToken
         )
       } else {
+        TextField(
+          "Backend address",
+          text: $draft
+        )
+        .keyboardType(.URL)
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled()
         SecureField(
           "App token",
           text: $token
@@ -106,7 +115,11 @@ struct BankView: View {
           "Save token",
           action: saveToken
         )
-        .disabled(token.isEmpty)
+        .disabled(
+          !BankStatus.canSave(
+            token, for: draft
+          )
+        )
       }
       if let page = BankStatus.setupPage {
         Link(
@@ -119,8 +132,11 @@ struct BankView: View {
     } footer: {
       Text("""
         The token stays in this iPhone's \
-        Keychain. Banks are linked and \
-        removed on the setup page.
+        Keychain and goes only to the \
+        address it was saved for. To change \
+        the address, remove the token. Banks \
+        are linked and removed on the setup \
+        page.
         """)
     }
   }
@@ -151,7 +167,9 @@ struct BankView: View {
   }
 
   private func saveToken() {
-    hasToken = refresher.save(token: token)
+    hasToken = refresher.save(
+      token: token, address: draft
+    )
     if hasToken {
       token = ""
       refresh()

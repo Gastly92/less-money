@@ -61,6 +61,53 @@ actor TestWeb: Transport {
   }
 }
 
+/// A backend for tests whose answers wait
+/// until a test gives them, so requests can
+/// finish in any order, or after the token
+/// changed.
+actor HeldWeb: Transport {
+  private(set) var sent: [URLRequest] = []
+  private var held: [
+    CheckedContinuation<TestWeb.Reply, Never>
+  ] = []
+  private var watchers: [
+    CheckedContinuation<Void, Never>
+  ] = []
+
+  func send(
+    _ request: URLRequest
+  ) async throws -> (Data, URLResponse) {
+    sent.append(request)
+    let reply: TestWeb.Reply =
+      await withCheckedContinuation {
+        held.append($0)
+        for watcher in watchers {
+          watcher.resume()
+        }
+        watchers = []
+      }
+    return try reply.get()
+  }
+
+  /// Waits until `count` requests came.
+  func wait(for count: Int) async {
+    while held.count < count {
+      await withCheckedContinuation {
+        watchers.append($0)
+      }
+    }
+  }
+
+  /// Answers request `index` (counted from
+  /// 0, in the order sent).
+  func answer(
+    _ index: Int,
+    with reply: TestWeb.Reply
+  ) {
+    held[index].resume(returning: reply)
+  }
+}
+
 /// Bank pages as the backend sends them,
 /// with made-up IDs.
 enum SyncPages {

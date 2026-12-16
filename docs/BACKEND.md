@@ -139,22 +139,30 @@ storage that outlives it.
 ### The app
 
 The overview's Bank screen keeps the
-backend's address (a setting) and the app
-token (the Keychain, this iPhone only).
-Each time the app opens or comes back,
-and on Refresh now, `Refresher` asks
-`sync` for pages until no bank has more
-(at most 20 replies) and `Syncing`
-stores each page with its cursor in one
-save. A bank the reply no longer lists is
-removed with its accounts and
-transactions. If the backend can't be
-reached or says a bank is unavailable,
-what's saved stays and the screen says
-the refresh failed; a bank that wants its
-sign-in again is flagged on the overview.
-Linking and removing banks stays on the
-setup page.
+app token (the Keychain, this iPhone
+only) with the backend address it was
+saved for (a setting): the token goes
+only there, and changing the address
+means removing the token and saving it
+again. Each time the app opens or comes
+back, and on Refresh now, `Refresher`
+asks `sync` for pages until no bank has
+more (at most 100 replies). One refresh
+runs at a time, and one begun before the
+token was saved or removed stores
+nothing. `Syncing` keeps a bank's pages
+until its last one comes, then stores
+them with that cursor in one save, as
+Plaid asks: a run Plaid starts again, or
+one cut short, stores nothing. A bank
+the reply no longer lists is removed
+with its accounts and transactions. If
+the backend can't be reached or says a
+bank is unavailable, what's saved stays
+and the screen says the refresh failed;
+a bank that wants its sign-in again is
+flagged on the overview. Linking and
+removing banks stays on the setup page.
 
 ### Setting it up (from the iPhone)
 

@@ -93,6 +93,15 @@ struct BankStatus {
     return url
   }
 
+  /// Whether `token` can be saved with
+  /// the typed `address`.
+  static func canSave(
+    _ token: String,
+    for address: String
+  ) -> Bool {
+    !token.isEmpty && url(address) != nil
+  }
+
   /// What went wrong in the last refresh,
   /// if anything.
   var problem: String? {

@@ -66,16 +66,20 @@ has reached Plaid yet.
   Sandbox bank from the iPhone. An OAuth
   test bank (Platypus OAuth Bank) checks
   Safari's return.
-- Part 2 (this branch, built on #12;
+- Part 2 (this branch;
   `docs/BACKEND.md`, "The app"): the
-  Bank screen (backend address, app
-  token in the Keychain, refresh now),
-  a refresh each time the app opens
-  (`Refresher`, `Syncing`), and
-  `SchemaV3` (`Bank`, accounts' source
-  IDs). Each page and its cursor are
-  saved together; pending to posted,
-  removals, restarts, a bank that wants
+  Bank screen (app token in the
+  Keychain, bound to the backend
+  address it was saved for; refresh
+  now), a refresh each time the app
+  opens, one at a time (`Refresher`,
+  `Syncing`), and `SchemaV3` (`Bank`,
+  accounts' source IDs). A bank's run of
+  pages is stored with its last cursor
+  in one save, never in part; pending
+  to posted, removals, restarts, a
+  token changed mid-refresh, a bank
+  that wants
   its sign-in again (flagged on the
   overview and the Bank screen) and a
   backend that's down (the saved data

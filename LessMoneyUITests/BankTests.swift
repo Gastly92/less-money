@@ -1,7 +1,8 @@
 import XCTest
 
 /// The Bank screen: reached from the
-/// overview, a token saved and removed, and
+/// overview, a token saved with its address
+/// and removed, and
 /// a refresh that can't reach the backend
 /// (UI tests have no network).
 final class BankTests: XCTestCase {
@@ -35,6 +36,12 @@ final class BankTests: XCTestCase {
         + "Showing what's saved."
     )
     XCTAssertTrue(failed.appears())
+    XCTAssertTrue(
+      app.text(
+        "Token saved for https://x.example"
+      ).appears()
+    )
+    XCTAssertFalse(address.exists)
     let refresh = app.button("Refresh now")
     XCTAssertTrue(refresh.isEnabled)
     refresh.tap()
@@ -42,6 +49,12 @@ final class BankTests: XCTestCase {
     app.button("Remove token").tap()
     XCTAssertTrue(
       app.button("Save token").appears()
+    )
+    // The address waits to be paired with
+    // a new token.
+    XCTAssertEqual(
+      address.value as? String,
+      "https://x.example"
     )
     XCTAssertFalse(refresh.isEnabled)
   }

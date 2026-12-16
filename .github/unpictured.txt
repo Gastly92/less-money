@@ -39,7 +39,8 @@ Now.swift
 # taps them).
 BankView.swift
   private func saveToken() {
-  hasToken = refresher.save(token: token)
+  hasToken = refresher.save(
+  token: token, address: draft
   if hasToken {
   token = ""
   refresh()

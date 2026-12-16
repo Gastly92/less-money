@@ -247,14 +247,10 @@ extension SchemaV3 {
   final class Bank {
     /// Plaid's ID for the Item.
     var itemID: String = ""
-    /// Where the next sync starts: sent
-    /// back only once the changes before
-    /// it are stored.
+    /// Where the next sync starts: stored
+    /// only with the run of pages that
+    /// ends there.
     var cursor: String = ""
-    /// Where the current run of pages
-    /// began, to start again from if the
-    /// data changes midway.
-    var roundStart: String = ""
     /// The bank wants its sign-in again.
     var needsSignIn = false
 

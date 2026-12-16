@@ -4,8 +4,8 @@ import XCTest
 
 /// Refreshing: nothing until the address
 /// and token are set, page after page
-/// until done, and how each kind of
-/// failure is recorded.
+/// until done, how each kind of failure is
+/// recorded, and how the token is kept.
 @MainActor
 final class RefresherTests: XCTestCase,
   SyncTesting {
@@ -16,7 +16,7 @@ final class RefresherTests: XCTestCase,
   ) ?? .standard
 
   private func refresher(
-    _ web: TestWeb,
+    _ web: any Transport,
     token: String? = "t0",
     address: String = "https://x.example"
   ) -> Refresher {
@@ -83,12 +83,17 @@ final class RefresherTests: XCTestCase,
     )
   }
 
-  /// A bank that always has more stops
-  /// after `rounds` replies.
+  /// A run of pages still going after
+  /// `rounds` replies is dropped, and the
+  /// refresh fails.
   func testStopsAfterRounds() async throws {
     let context = try context()
     let page = try TestWeb.sync([
-      SyncPages.page(more: true),
+      SyncPages.page(
+        accounts: [SyncPages.account("a0")],
+        added: [SyncPages.entry("t0")],
+        more: true
+      ),
     ])
     let web = TestWeb(
       Array(
@@ -103,7 +108,13 @@ final class RefresherTests: XCTestCase,
     XCTAssertEqual(
       sent.count, Refresher.rounds
     )
-    XCTAssertEqual(result, "done")
+    XCTAssertEqual(result, "failed")
+    XCTAssertTrue(
+      try accounts(context).isEmpty
+    )
+    XCTAssertTrue(
+      try entries(context).isEmpty
+    )
   }
 
   /// Nothing is sent without an https
@@ -163,9 +174,11 @@ final class RefresherTests: XCTestCase,
     )
   }
 
-  /// A token is trimmed, an empty one
-  /// isn't kept, and removing it forgets
-  /// the last result too.
+  /// A token is kept trimmed, with the
+  /// https address it's for; an empty one
+  /// or a bad address keeps nothing, and
+  /// removing it forgets the last result
+  /// too.
   func testToken() {
     defaults.set(
       "failed", forKey: SyncResult.key
@@ -177,16 +190,36 @@ final class RefresherTests: XCTestCase,
       transport: NoNetwork()
     )
     XCTAssertFalse(
-      refresher.save(token: " ")
+      refresher.save(
+        token: " ", address: "https://x.example"
+      )
+    )
+    XCTAssertFalse(
+      refresher.save(
+        token: "t0", address: "http://x.example"
+      )
     )
     XCTAssertFalse(refresher.hasToken)
+    XCTAssertNil(address)
     XCTAssertTrue(
-      refresher.save(token: " t0\n")
+      refresher.save(
+        token: " t0\n",
+        address: " https://y.example "
+      )
     )
     XCTAssertEqual(tokens.read(), "t0")
+    XCTAssertEqual(
+      address, "https://y.example"
+    )
     XCTAssertTrue(refresher.hasToken)
     refresher.removeToken()
     XCTAssertFalse(refresher.hasToken)
     XCTAssertNil(result)
+  }
+
+  private var address: String? {
+    defaults.string(
+      forKey: BankStatus.addressKey
+    )
   }
 }

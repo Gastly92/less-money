@@ -3,29 +3,41 @@ import SwiftData
 
 /// Stores sync replies (`SyncReply`): each
 /// linked bank's accounts and transactions,
-/// and where its next sync starts. A page's
-/// changes and its cursor are saved
-/// together, so a cursor never gets ahead
-/// of what's stored. Changes are matched by
-/// the source's IDs, only among Plaid's
-/// accounts, so a page stored twice adds
-/// nothing twice.
+/// and where its next sync starts. Plaid's
+/// changes count only once a run of pages
+/// ends, so a run's pages wait in `Staged`
+/// and are stored with the run's last
+/// cursor in one save: a run cut short or
+/// started again leaves nothing behind.
+/// Changes are matched by the source's IDs,
+/// only among Plaid's accounts, so a page
+/// stored twice adds nothing twice.
 @MainActor
 enum Syncing {
   /// What storing a reply found.
   struct Round: Equatable {
-    /// A bank has more pages, or must start
-    /// its run of pages again.
+    /// A bank's run of pages isn't over:
+    /// it has more pages, or must start
+    /// again.
     var more = false
     /// A bank couldn't be reached.
     var missed = false
   }
 
-  /// Each bank's cursor to send back. A
-  /// bank with none starts from the
+  /// The pages of runs not over yet, by
+  /// Plaid Item, kept for one refresh.
+  struct Staged {
+    fileprivate var pages:
+      [String: [BankPage]] = [:]
+  }
+
+  /// Each bank's cursor to send back: a
+  /// staged run's newest, else the stored
+  /// one. A bank with none starts from the
   /// beginning, so it's left out.
   static func cursors(
-    in context: ModelContext
+    in context: ModelContext,
+    staged: Staged = Staged()
   ) throws -> [String: String] {
     let banks = try context.fetch(
       FetchDescriptor<Bank>()
@@ -35,15 +47,21 @@ enum Syncing {
     where !bank.cursor.isEmpty {
       found[bank.itemID] = bank.cursor
     }
+    for (item, pages) in staged.pages {
+      found[item] = pages.last?.cursor
+    }
     return found
   }
 
-  /// Stores `reply`, and deletes banks it
-  /// no longer lists (removed on the setup
-  /// page) with their accounts. Days are
-  /// placed in `calendar`.
+  /// Stores the runs `reply` ends, stages
+  /// the pages of runs it doesn't, and
+  /// deletes banks it no longer lists
+  /// (removed on the setup page) with
+  /// their accounts. Days are placed in
+  /// `calendar`.
   static func apply(
     _ reply: SyncReply,
+    staged: inout Staged,
     in context: ModelContext,
     now: Date,
     calendar: Calendar = .current
@@ -53,10 +71,16 @@ enum Syncing {
       now: now,
       calendar: calendar
     )
-    linked.keep(Set(reply.items.map(\.item)))
+    let listed = Set(reply.items.map(\.item))
+    linked.keep(listed)
+    staged.pages = staged.pages.filter {
+      listed.contains($0.key)
+    }
     var round = Round()
     for page in reply.items {
-      linked.take(page, into: &round)
+      linked.take(
+        page, staged: &staged, into: &round
+      )
     }
     try context.save()
     return round
@@ -127,36 +151,45 @@ private final class Linked {
     }
   }
 
-  /// Stores one bank's page, noting in
+  /// Takes one bank's page: stages it if
+  /// its run goes on, or stores the run
+  /// with it. A run that must start again,
+  /// or can't go on, is dropped. Notes in
   /// `round` what's left to do.
   func take(
     _ page: BankPage,
+    staged: inout Syncing.Staged,
     into round: inout Syncing.Round
   ) {
-    let bank = findBank(page.item)
+    let run = staged.pages.removeValue(
+      forKey: page.item
+    ) ?? []
     switch page.outcome {
+    case .changes where page.more:
+      staged.pages[page.item] = run + [page]
+      round.more = true
     case .changes:
-      store(page, in: bank)
-      round.more = round.more || page.more
+      let bank = findBank(page.item)
+      for part in run + [page] {
+        store(part)
+      }
+      bank.cursor = page.cursor
+      bank.needsSignIn = false
     case .signIn:
-      bank.needsSignIn = true
+      findBank(page.item).needsSignIn = true
     case .restart:
-      bank.cursor = bank.roundStart
       round.more = true
     case .unavailable:
       round.missed = true
     }
   }
 
-  private func store(
-    _ page: BankPage,
-    in bank: Bank
-  ) {
+  private func store(_ page: BankPage) {
     for remote in page.accounts {
       update(
         findAccount(remote.id),
         from: remote,
-        bank: bank.itemID
+        bank: page.item
       )
     }
     for remote in page.changed {
@@ -174,11 +207,6 @@ private final class Linked {
         context.delete(gone)
       }
     }
-    bank.cursor = page.cursor
-    if !page.more {
-      bank.roundStart = page.cursor
-    }
-    bank.needsSignIn = false
   }
 
   private func update(

@@ -127,7 +127,16 @@ final class BankStatusTests: XCTestCase {
     ]
     for text in bad {
       XCTAssertNil(BankStatus.url(text))
+      XCTAssertFalse(
+        BankStatus.canSave("t0", for: text)
+      )
     }
+    XCTAssertTrue(
+      BankStatus.canSave("t0", for: good[0])
+    )
+    XCTAssertFalse(
+      BankStatus.canSave("", for: good[0])
+    )
     XCTAssertEqual(
       BankStatus.setupPage?.absoluteString,
       "https://gastly92.github.io"
