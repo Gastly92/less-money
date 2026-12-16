@@ -17,26 +17,36 @@ struct ScreenHost: View {
   let defaults: UserDefaults
   /// Where the widget's feed goes.
   let writer: FeedWriter
+  /// Refreshes linked banks.
+  let refresher: Refresher
 
   init(
     screen: ScreenID,
     defaults: UserDefaults,
-    writer: FeedWriter
+    writer: FeedWriter,
+    refresher: Refresher
   ) {
     self.screen = screen
     self.defaults = defaults
     self.writer = writer
+    self.refresher = refresher
   }
 
   var body: some View {
     switch screen {
     case .overview, .overviewEmpty,
-      .overviewGaps, .overviewActivity:
+      .overviewGaps, .overviewActivity,
+      .overviewLinked:
       NavigationStack {
         OverviewView(
           defaults: defaults,
-          writer: writer
+          writer: writer,
+          refresher: refresher
         )
+      }
+    case .bank, .bankLinked, .bankProblems:
+      NavigationStack {
+        BankView(refresher: refresher)
       }
     case .widget, .widgetOn,
       .widgetHidden, .widgetEmpty,

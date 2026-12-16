@@ -34,3 +34,19 @@ ScreenHost.swift
 # day.
 Now.swift
   set { self[NowKey.self] = newValue }
+
+# The Bank screen's buttons (BankTests
+# taps them).
+BankView.swift
+  private func saveToken() {
+  hasToken = refresher.save(token: token)
+  if hasToken {
+  token = ""
+  refresh()
+  private func removeToken() {
+  refresher.removeToken()
+  hasToken = false
+  private func refresh() {
+  Task {
+  await refresher.run(
+  in: context, now: now

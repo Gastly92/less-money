@@ -95,18 +95,80 @@ final class StoreTests: XCTestCase {
     XCTAssertEqual(accounts.count, 6)
   }
 
+  /// A store TestFlight 0.4 wrote
+  /// (`SchemaV2`) opens in this version
+  /// with its accounts and transactions;
+  /// they get no source ID or bank, and
+  /// no bank is linked.
+  func testVersion2StoreOpens() throws {
+    defer { removeStore() }
+    try autoreleasepool {
+      let old = try ModelContainer(
+        for: Schema(
+          versionedSchema: SchemaV2.self
+        ),
+        configurations: ModelConfiguration(
+          url: url
+        )
+      )
+      let context = old.mainContext
+      let card = SchemaV2.Account(
+        name: "Card",
+        kind: .credit,
+        balance: Decimal(string: "12.34"),
+        asOf: nil
+      )
+      let entry = SchemaV2.Entry(
+        sourceID: "e0",
+        payee: "Shop",
+        amount: -5,
+        date: .distantPast
+      )
+      context.insert(card)
+      context.insert(entry)
+      entry.account = card
+      try context.save()
+    }
+
+    let store = try AppStore.open(
+      ModelConfiguration(url: url)
+    )
+    let context = store.mainContext
+    let accounts = try context.fetch(
+      FetchDescriptor<Account>()
+    )
+    let card = try XCTUnwrap(accounts.first)
+    XCTAssertEqual(accounts.count, 1)
+    XCTAssertEqual(
+      card.balance,
+      Decimal(string: "12.34")
+    )
+    XCTAssertEqual(card.kind, .credit)
+    XCTAssertTrue(card.sourceID.isEmpty)
+    XCTAssertTrue(card.bankID.isEmpty)
+    XCTAssertEqual(
+      card.entries?.map(\.payee), ["Shop"]
+    )
+    XCTAssertEqual(
+      try context.fetchCount(
+        FetchDescriptor<Bank>()
+      ),
+      0
+    )
+  }
+
   /// Each version, and a step between each
   /// two.
   func testPlanHasEachVersion() {
     XCTAssertEqual(
-      SchemaV2.versionIdentifier,
-      Schema.Version(2, 0, 0)
+      SchemaV3.versionIdentifier,
+      Schema.Version(3, 0, 0)
     )
     XCTAssertEqual(
-      Migrations.schemas.count, 2
+      Migrations.schemas.count, 3
     )
     XCTAssertEqual(
-      Migrations.stages.count, 1
+      Migrations.stages.count, 2
     )
   }
 

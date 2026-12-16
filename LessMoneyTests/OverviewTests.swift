@@ -157,12 +157,30 @@ final class OverviewTests: XCTestCase {
       [
         "Checking", "Savings",
         "Credit cards", "Investments",
+        "Loans", "Other accounts",
       ]
     )
     XCTAssertEqual(
       AccountSource.sample.label,
       "Sample data"
     )
+    XCTAssertEqual(
+      AccountSource.plaid.label,
+      "Plaid Sandbox"
+    )
+  }
+
+  /// A loan is owed, like a card; other
+  /// accounts are held.
+  func testLoansAreOwed() {
+    let overview = Overview(accounts: [
+      account(.other, 40),
+      account(.loan, 100),
+    ])
+    let total = overview.totals.first
+    XCTAssertEqual(total?.assets, 40)
+    XCTAssertEqual(total?.owed, 100)
+    XCTAssertEqual(total?.net, -60)
   }
 
   /// Raw values a later version might

@@ -31,8 +31,12 @@ uploading) runs in CI.
   it current). So far: the
   overview (balances by kind, totals per
   currency, recent activity) on sample
-  accounts stored on the phone, and the
-  Home Screen widget.
+  accounts stored on the phone, the
+  Home Screen widget, and Plaid Sandbox
+  banks synced from the backend (the
+  Bank screen; `Refresher`, `Syncing`,
+  token in the Keychain via `Tokens`;
+  `docs/BACKEND.md`, "The app").
 - The widget (`LessMoneyWidget`, the
   template's `docs/WIDGETS.md`) reads a
   narrow feed (`WidgetFeed`: the newest

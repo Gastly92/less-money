@@ -40,6 +40,12 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertEqual(
       normal.defaults, .standard
     )
+    XCTAssertTrue(
+      normal.refresher.tokens is Keychain
+    )
+    XCTAssertEqual(
+      normal.refresher.defaults, .standard
+    )
     let phone = normal.writer.store
       as? FeedFile
     XCTAssertNotNil(phone)
@@ -69,6 +75,10 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertNotEqual(
       shown.defaults, .standard
     )
+    XCTAssertTrue(
+      shown.refresher.tokens is MemoryTokens
+    )
+    XCTAssertFalse(shown.refresher.hasToken)
     let file = shown.writer.store
       as? FeedFile
     XCTAssertNotNil(file?.url)
@@ -91,6 +101,10 @@ final class AppLaunchTests: XCTestCase {
       .overviewActivity: 1,
       .widget: 1,
       .widgetEmpty: 0,
+      .overviewLinked: 3,
+      .bankLinked: 3,
+      .bankProblems: 3,
+      .bank: 0,
     ]
     for (screen, expected) in counts {
       let seeded = launch([
@@ -147,6 +161,43 @@ final class AppLaunchTests: XCTestCase {
       as? FeedFile
     XCTAssertNotNil(file)
     XCTAssertNil(file?.url)
+  }
+
+  /// Linked screens get a token and the
+  /// backend's address, and say how the
+  /// last refresh went.
+  func testLinkedScreensSetUp() {
+    let expected: [ScreenID: String?] = [
+      .bank: nil,
+      .bankLinked: "done",
+      .bankProblems: "failed",
+      .overviewLinked: "failed",
+    ]
+    for (screen, result) in expected {
+      let shown = launch([
+        "-uiTesting",
+        "-showScreen",
+        screen.rawValue,
+      ])
+      let defaults = shown.defaults
+      XCTAssertEqual(
+        defaults.string(
+          forKey: SyncResult.key
+        ),
+        result,
+        "\(screen)"
+      )
+      XCTAssertEqual(
+        shown.refresher.hasToken,
+        result != nil
+      )
+      XCTAssertEqual(
+        defaults.string(
+          forKey: BankStatus.addressKey
+        ) != nil,
+        result != nil
+      )
+    }
   }
 
   func testStoreErrorScreenFails() {

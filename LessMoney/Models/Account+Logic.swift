@@ -4,6 +4,7 @@ import Foundation
 /// groups accounts in this order.
 enum AccountKind: String, CaseIterable {
   case checking, savings, credit, investment
+  case loan, other
 
   /// The group's heading.
   var title: String {
@@ -16,13 +17,18 @@ enum AccountKind: String, CaseIterable {
       String(localized: "Credit cards")
     case .investment:
       String(localized: "Investments")
+    case .loan:
+      String(localized: "Loans")
+    case .other:
+      String(localized: "Other accounts")
     }
   }
 
   /// Whether its balance is money owed (a
-  /// credit card's) rather than held.
+  /// credit card's or a loan's) rather
+  /// than held.
   var isOwed: Bool {
-    self == .credit
+    self == .credit || self == .loan
   }
 }
 
@@ -30,10 +36,18 @@ enum AccountKind: String, CaseIterable {
 enum AccountSource: String {
   /// Made-up accounts to try the app with.
   case sample
+  /// A bank linked through Plaid's test
+  /// environment.
+  case plaid
 
   /// Shown under the account.
   var label: String {
-    String(localized: "Sample data")
+    switch self {
+    case .sample:
+      String(localized: "Sample data")
+    case .plaid:
+      String(localized: "Plaid Sandbox")
+    }
   }
 }
 

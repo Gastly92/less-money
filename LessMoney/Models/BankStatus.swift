@@ -1,0 +1,137 @@
+import Foundation
+
+/// How the last refresh went, kept in
+/// settings for the screens to show.
+enum SyncResult: String {
+  /// Every reachable bank is up to date.
+  case done
+  /// The backend or a bank couldn't be
+  /// reached.
+  case failed
+  /// The backend didn't accept the token.
+  case refused
+
+  /// The setting with the last result.
+  static let key = "syncResult"
+  /// The setting with when the last
+  /// refresh that worked ended (seconds
+  /// since 2001; 0 for never).
+  static let timeKey = "syncedAt"
+}
+
+/// Where linked banks stand, for the Bank
+/// screen and the overview: a refresh that
+/// failed, and banks that want their
+/// sign-in again.
+struct BankStatus {
+  /// The setting with the backend's
+  /// address.
+  static let addressKey = "backendAddress"
+  /// The setup page, where banks are linked
+  /// in Safari (`site/link.html`).
+  static let setupPage = URL(
+    string: """
+      https://gastly92.github.io\
+      /less-money/link.html
+      """
+  )
+
+  private static let time:
+    Date.FormatStyle = .dateTime
+      .month().day().hour().minute()
+
+  /// The names of linked accounts whose
+  /// bank wants its sign-in again, A to Z.
+  let signIn: [String]
+  /// A bank wants its sign-in again.
+  let needsSignIn: Bool
+  private let result: SyncResult?
+  /// When the last refresh that worked
+  /// ended, if one has.
+  private let syncedAt: Date?
+
+  /// From the stored banks and accounts,
+  /// and the settings `SyncResult` names.
+  init(
+    banks: [Bank],
+    accounts: [Account],
+    result: String,
+    syncedAt: Double = 0
+  ) {
+    let stuck = Set(
+      banks.filter(\.needsSignIn)
+        .map(\.itemID)
+    )
+    signIn = accounts
+      .filter { stuck.contains($0.bankID) }
+      .map(\.name)
+      .sorted()
+    needsSignIn = !stuck.isEmpty
+    self.result = SyncResult(
+      rawValue: result
+    )
+    self.syncedAt = syncedAt > 0
+      ? Date(
+        timeIntervalSinceReferenceDate:
+          syncedAt
+      )
+      : nil
+  }
+
+  /// The backend's address from what was
+  /// typed: https only, with a host.
+  static func url(_ text: String) -> URL? {
+    let trimmed = text.trimmingCharacters(
+      in: .whitespacesAndNewlines
+    )
+    guard let url = URL(string: trimmed),
+      url.scheme == "https",
+      url.host() != nil
+    else {
+      return nil
+    }
+    return url
+  }
+
+  /// What went wrong in the last refresh,
+  /// if anything.
+  var problem: String? {
+    switch result {
+    case .failed:
+      String(localized: """
+        Couldn't refresh. Showing what's \
+        saved.
+        """)
+    case .refused:
+      String(localized: """
+        The backend didn't accept the \
+        token. Save it again.
+        """)
+    case .done, nil:
+      nil
+    }
+  }
+
+  /// When the last refresh that worked
+  /// ended.
+  var lastRefresh: String? {
+    syncedAt.map {
+      let time = $0.formatted(Self.time)
+      return String(
+        localized: "Last refreshed \(time)"
+      )
+    }
+  }
+
+  /// What the overview flags: a bank that
+  /// wants its sign-in, else a failed
+  /// refresh.
+  var alert: String? {
+    needsSignIn
+      ? String(localized: """
+        A linked bank wants you to sign in \
+        again.
+        """)
+      : problem
+  }
+}

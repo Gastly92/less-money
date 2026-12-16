@@ -45,13 +45,21 @@ enum TestScreens {
     defaults.removePersistentDomain(
       forName: suite
     )
-    screen.prepare(defaults)
+    screen.prepare(defaults, now: now)
     return ScreenHost(
       screen: screen,
       defaults: defaults,
       // Snapshots save nothing.
       writer: FeedWriter(
         store: FeedFile(url: nil)
+      ),
+      // Nor fetch anything.
+      refresher: Refresher(
+        tokens: MemoryTokens(
+          screen.isLinked ? "t0" : nil
+        ),
+        defaults: defaults,
+        transport: NoNetwork()
       )
     )
     .modelContainer(store)

@@ -21,6 +21,12 @@ enum SeedData {
     /// The credit card and its
     /// transactions, one still pending.
     case card
+    /// A bank linked through Plaid: its
+    /// accounts and transactions.
+    case linked
+    /// The same bank, wanting its sign-in
+    /// again.
+    case signIn
   }
 
   /// Adds `sample`, as of a few hours
@@ -40,6 +46,12 @@ enum SeedData {
       insertGaps(into: context, now: now)
     case .card:
       insertCard(into: context, now: now)
+    case .linked, .signIn:
+      insertLinked(
+        into: context,
+        now: now,
+        signIn: sample == .signIn
+      )
     }
     // Saving links each transaction into
     // its account's list (the other side of
@@ -214,6 +226,90 @@ enum SeedData {
         asOf: nil
       )
     )
+  }
+
+  /// A linked bank's checking account,
+  /// card and loan, as of an hour ago.
+  private static func insertLinked(
+    into context: ModelContext,
+    now: Date,
+    signIn: Bool
+  ) {
+    let bank = Bank(itemID: "b0")
+    bank.needsSignIn = signIn
+    context.insert(bank)
+    let made = [
+      linked(
+        "a0",
+        String(
+          localized: "Sandbox Checking"
+        ),
+        .checking,
+        money(125_040)
+      ),
+      linked(
+        "a1",
+        String(
+          localized: "Sandbox Card"
+        ),
+        .credit,
+        money(41_280)
+      ),
+      linked(
+        "a2",
+        String(
+          localized: "Student Loan"
+        ),
+        .loan,
+        money(652_620)
+      ),
+    ]
+    for account in made {
+      account.asOf = now - hour
+      context.insert(account)
+    }
+    add(
+      [
+        Entry(
+          sourceID: "t1",
+          payee: String(
+            localized: "Coffee Bar"
+          ),
+          amount: money(-475),
+          date: now - 3 * hour,
+          isPending: true
+        ),
+        Entry(
+          sourceID: "t0",
+          payee: String(
+            localized: "Paycheck"
+          ),
+          amount: money(215_000),
+          date: now - 24 * hour
+        ),
+      ],
+      to: made[0],
+      in: context
+    )
+  }
+
+  /// One of the linked bank's accounts.
+  private static func linked(
+    _ id: String,
+    _ name: String,
+    _ kind: AccountKind,
+    _ balance: Decimal
+  ) -> Account {
+    let account = Account(
+      name: name,
+      kind: kind,
+      balance: balance,
+      asOf: nil,
+      source: .plaid
+    )
+    account.sourceID = id
+    account.bankID = "b0"
+    return account
   }
 
   /// `entries`, on `account`.
