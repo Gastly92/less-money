@@ -217,6 +217,27 @@ final class RefresherTests: XCTestCase,
     XCTAssertNil(result)
   }
 
+  /// A token the Keychain won't keep
+  /// leaves the address as it was.
+  func testUnkeptToken() {
+    let refresher = Refresher(
+      tokens: Keychain(
+        add: { _, _ in errSecNotAvailable },
+        copy: { _, _ in errSecItemNotFound },
+        remove: { _ in errSecSuccess }
+      ),
+      defaults: defaults,
+      transport: NoNetwork()
+    )
+    XCTAssertFalse(
+      refresher.save(
+        token: "t0",
+        address: "https://y.example"
+      )
+    )
+    XCTAssertNil(address)
+  }
+
   private var address: String? {
     defaults.string(
       forKey: BankStatus.addressKey
