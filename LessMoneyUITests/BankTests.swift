@@ -36,11 +36,10 @@ final class BankTests: XCTestCase {
         + "Showing what's saved."
     )
     XCTAssertTrue(failed.appears())
-    XCTAssertTrue(
-      app.text(
-        "Token saved for https://x.example"
-      ).appears()
+    let saved = app.text(
+      "Token saved for https://x.example"
     )
+    XCTAssertTrue(saved.appears())
     XCTAssertFalse(address.exists)
     let refresh = app.button("Refresh now")
     XCTAssertTrue(refresh.isEnabled)

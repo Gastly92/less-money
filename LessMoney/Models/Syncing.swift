@@ -27,8 +27,7 @@ enum Syncing {
   /// The pages of runs not over yet, by
   /// Plaid Item, kept for one refresh.
   struct Staged {
-    fileprivate var pages:
-      [String: [BankPage]] = [:]
+    var pages: [String: [BankPage]] = [:]
   }
 
   /// Each bank's cursor to send back: a

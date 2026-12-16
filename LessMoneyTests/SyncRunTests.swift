@@ -10,6 +10,20 @@ final class SyncRunTests: XCTestCase,
   SyncTesting {
   private typealias Pages = SyncPages
 
+  /// A run's first page: an account, a
+  /// transaction and a pending one.
+  private var opening: [String: Any] {
+    Pages.page(
+      accounts: [Pages.account("a0")],
+      added: [
+        Pages.entry("t0"),
+        Pages.entry("p0", pending: true),
+      ],
+      cursor: "c1",
+      more: true
+    )
+  }
+
   /// A run's pages are stored together, in
   /// order, once its last page comes; the
   /// cursor sent meanwhile is the newest.
@@ -17,19 +31,7 @@ final class SyncRunTests: XCTestCase,
     let context = try context()
     var staged = Syncing.Staged()
     let round = try apply(
-      [
-        Pages.page(
-          accounts: [Pages.account("a0")],
-          added: [
-            Pages.entry("t0"),
-            Pages.entry("p0", pending: true),
-          ],
-          cursor: "c1",
-          more: true
-        ),
-      ],
-      in: context,
-      staged: &staged
+      [opening], in: context, staged: &staged
     )
     XCTAssertEqual(
       round, Syncing.Round(more: true)

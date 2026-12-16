@@ -100,26 +100,7 @@ struct BankView: View {
           action: removeToken
         )
       } else {
-        TextField(
-          "Backend address",
-          text: $draft
-        )
-        .keyboardType(.URL)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        SecureField(
-          "App token",
-          text: $token
-        )
-        Button(
-          "Save token",
-          action: saveToken
-        )
-        .disabled(
-          !BankStatus.canSave(
-            token, for: draft
-          )
-        )
+        pairing
       }
       if let page = BankStatus.setupPage {
         Link(
@@ -133,12 +114,38 @@ struct BankView: View {
       Text("""
         The token stays in this iPhone's \
         Keychain and goes only to the \
-        address it was saved for. To change \
-        the address, remove the token. Banks \
-        are linked and removed on the setup \
-        page.
+        address it was saved for. To \
+        change the address, remove the \
+        token. Banks are linked and removed \
+        on the setup page.
         """)
     }
+  }
+
+  /// The address and token to save
+  /// together.
+  @ViewBuilder
+  private var pairing: some View {
+    TextField(
+      "Backend address",
+      text: $draft
+    )
+    .keyboardType(.URL)
+    .textInputAutocapitalization(.never)
+    .autocorrectionDisabled()
+    SecureField(
+      "App token",
+      text: $token
+    )
+    Button(
+      "Save token",
+      action: saveToken
+    )
+    .disabled(
+      !BankStatus.canSave(
+        token, for: draft
+      )
+    )
   }
 
   private func refreshing(
