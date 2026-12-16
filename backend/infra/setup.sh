@@ -31,6 +31,7 @@ for ns in Microsoft.Web Microsoft.Storage \
   Microsoft.OperationalInsights \
   Microsoft.Insights \
   Microsoft.ManagedIdentity \
+  Microsoft.KeyVault \
   Microsoft.Consumption; do
   az provider register -n "$ns" --wait
 done
@@ -62,6 +63,11 @@ if az rest --method get \
   create=false
 fi
 
+# Who's signed in to Cloud Shell: may set
+# the Plaid keys in Key Vault (plaid.sh).
+admin=$(az ad signed-in-user show \
+  --query id -o tsv)
+
 echo "Deploying (a few minutes)..."
 az deployment group create \
   -g "$group" -n "$deployment" \
@@ -69,6 +75,7 @@ az deployment group create \
   -p tokenHash="$hash" \
     alertEmail="$email" \
     createBudget="$create" \
+    adminId="$admin" \
   -o none
 
 echo

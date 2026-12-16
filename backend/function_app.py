@@ -13,3 +13,20 @@ app = func.FunctionApp(
 app.route(
     route="accounts", methods=["GET"],
 )(api.accounts)
+
+# Plaid Sandbox (docs/BACKEND.md): POST,
+# and OPTIONS for the setup page's CORS
+# preflight.
+PLAID = {
+    "link/token": api.link_token,
+    "link/exchange": api.exchange,
+    "items": api.items,
+    "items/remove": api.remove,
+    "items/reset": api.reset,
+    "sync": api.sync,
+}
+for path, handler in PLAID.items():
+    app.route(
+        route=path,
+        methods=["POST", "OPTIONS"],
+    )(handler)

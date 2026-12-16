@@ -1,0 +1,506 @@
+"""The Plaid routes: who gets in, CORS for
+the setup page, and what each sends back.
+Plaid and Key Vault are faked."""
+import json
+import os
+import unittest
+from unittest import mock
+
+import azure.functions as func
+
+from lessmoney import api, auth, plaid
+from lessmoney import vault
+
+TOKEN = "fake-token-for-tests"
+PAGE = "https://owner.github.io"
+GOOD = {
+    "Authorization": f"Bearer {TOKEN}",
+    "Origin": PAGE,
+}
+ENV = {
+    auth.SETTING: auth.digest(TOKEN),
+    api.ORIGIN: PAGE,
+    api.REDIRECT: PAGE + "/x/link.html",
+}
+
+
+def call(handler, body=None,
+         headers=None, method="POST",
+         raw=None):
+    if raw is None:
+        raw = json.dumps(
+            {} if body is None else body
+        ).encode()
+    res = handler(func.HttpRequest(
+        method, "https://x.test/api/x",
+        headers=GOOD if headers is None
+        else headers,
+        body=raw))
+    out = res.get_body()
+    return res, json.loads(out) \
+        if out else None
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        env = mock.patch.dict(
+            os.environ, ENV, clear=True)
+        env.start()
+        self.addCleanup(env.stop)
+        self.tokens = {
+            "A1": "access-a",
+            "B2": "access-b",
+        }
+        self.tags = {
+            "A1": {"institution": "Bank A"},
+            "B2": {},
+        }
+        self.patch(
+            "lessmoney.vault.item_token",
+            side_effect=self.tokens.get)
+        self.patch(
+            "lessmoney.vault.items",
+            side_effect=lambda: self.tags)
+
+    def patch(self, target, **kw):
+        p = mock.patch(target, **kw)
+        found = p.start()
+        self.addCleanup(p.stop)
+        return found
+
+
+class Cors(Base):
+    def test_preflight_for_the_page(self):
+        res, _ = call(
+            api.sync, method="OPTIONS",
+            headers={"Origin": PAGE})
+        self.assertEqual(
+            res.status_code, 204)
+        head = res.headers
+        self.assertEqual(
+            head["Access-Control-Allow-"
+                 "Origin"], PAGE)
+        self.assertIn(
+            "Authorization",
+            head["Access-Control-Allow-"
+                 "Headers"])
+        self.assertEqual(
+            head["Cache-Control"],
+            "no-store")
+
+    def test_other_origins_get_none(self):
+        for headers in (
+            {"Origin": "https://evil.test"},
+            {},
+        ):
+            res, _ = call(
+                api.sync, method="OPTIONS",
+                headers=headers)
+            self.assertNotIn(
+                "Access-Control-Allow-"
+                "Origin", res.headers)
+
+    def test_no_origin_configured(self):
+        del os.environ[api.ORIGIN]
+        res, _ = call(
+            api.sync, method="OPTIONS",
+            headers={"Origin": PAGE})
+        self.assertNotIn(
+            "Access-Control-Allow-Origin",
+            res.headers)
+
+    def test_answers_carry_cors(self):
+        res, _ = call(api.items)
+        self.assertEqual(
+            res.headers["Access-Control-"
+                        "Allow-Origin"],
+            PAGE)
+
+
+class Refusals(Base):
+    def test_every_route_needs_token(self):
+        routes = [
+            api.link_token, api.exchange,
+            api.items, api.remove,
+            api.reset, api.sync,
+        ]
+        for route in routes:
+            res, body = call(
+                route,
+                headers={"Origin": PAGE})
+            self.assertEqual(
+                res.status_code, 401)
+            self.assertEqual(
+                body,
+                {"error": "unauthorized"})
+            self.assertEqual(
+                res.headers["Access-Control-"
+                            "Allow-Origin"],
+                PAGE)
+
+    def test_body_must_be_an_object(self):
+        for raw in (b"nope", b"[1]"):
+            res, body = call(
+                api.items, raw=raw)
+            self.assertEqual(
+                res.status_code, 400)
+            self.assertEqual(
+                body, {"error": "json"})
+
+    def test_plaid_refusal(self):
+        self.patch(
+            "lessmoney.plaid.link_token",
+            side_effect=plaid.PlaidError(
+                "INVALID_FIELD"))
+        res, body = call(api.link_token)
+        self.assertEqual(
+            res.status_code, 502)
+        self.assertEqual(
+            body, {"error": "INVALID_FIELD"})
+
+    def test_vault_refusal(self):
+        self.patch(
+            "lessmoney.vault.items",
+            side_effect=vault.VaultError(
+                "list: 403"))
+        res, body = call(api.items)
+        self.assertEqual(
+            res.status_code, 503)
+        self.assertEqual(
+            body, {"error": "vault"})
+
+
+class Linking(Base):
+    def test_new_link_token(self):
+        made = self.patch(
+            "lessmoney.plaid.link_token",
+            return_value="lt")
+        res, body = call(api.link_token)
+        self.assertEqual(
+            body, {"link_token": "lt"})
+        made.assert_called_once_with(
+            PAGE + "/x/link.html", None)
+
+    def test_reconnect_link_token(self):
+        made = self.patch(
+            "lessmoney.plaid.link_token",
+            return_value="lt")
+        call(api.link_token, {"item": "A1"})
+        made.assert_called_once_with(
+            PAGE + "/x/link.html",
+            "access-a")
+
+    def test_unknown_item(self):
+        for route in (
+            api.link_token, api.remove,
+            api.reset,
+        ):
+            res, body = call(
+                route, {"item": "Z9"})
+            self.assertEqual(
+                res.status_code, 404)
+
+    def test_exchange_stores_token(self):
+        self.patch(
+            "lessmoney.plaid.exchange",
+            return_value=("C3", "secret"))
+        saved = self.patch(
+            "lessmoney.vault.save_item")
+        res, body = call(api.exchange, {
+            "public_token": "pub",
+            "institution": "Bank C"})
+        self.assertEqual(
+            body, {"item": "C3"})
+        self.assertNotIn(
+            b"secret", res.get_body())
+        saved.assert_called_once_with(
+            "C3", "secret", "Bank C")
+
+    def test_exchange_odd_institution(self):
+        self.patch(
+            "lessmoney.plaid.exchange",
+            return_value=("C3", "s"))
+        saved = self.patch(
+            "lessmoney.vault.save_item")
+        call(api.exchange, {
+            "public_token": "pub",
+            "institution": {"x": 1}})
+        saved.assert_called_once_with(
+            "C3", "s", None)
+
+    def store_fails(self, stored):
+        self.patch(
+            "lessmoney.plaid.exchange",
+            return_value=("C3", "secret"))
+        self.patch(
+            "lessmoney.vault.save_item",
+            side_effect=vault.VaultError(
+                "put: 500"))
+        self.tokens["C3"] = stored
+
+    def test_store_failed_but_took(self):
+        self.store_fails("secret")
+        gone = self.patch(
+            "lessmoney.plaid.remove")
+        res, body = call(api.exchange, {
+            "public_token": "pub"})
+        self.assertEqual(
+            body, {"item": "C3"})
+        gone.assert_not_called()
+
+    def test_store_failed_ends_item(self):
+        self.store_fails(None)
+        gone = self.patch(
+            "lessmoney.plaid.remove")
+        forget = self.patch(
+            "lessmoney.vault.forget_item")
+        res, body = call(api.exchange, {
+            "public_token": "pub"})
+        self.assertEqual(
+            res.status_code, 503)
+        self.assertEqual(
+            body, {"error": "vault"})
+        gone.assert_called_once_with(
+            "secret")
+        forget.assert_called_once_with("C3")
+
+    def test_store_and_cleanup_fail(self):
+        self.store_fails(None)
+        self.patch(
+            "lessmoney.vault.item_token",
+            side_effect=vault.VaultError(
+                "get: 500"))
+        self.patch(
+            "lessmoney.plaid.remove",
+            side_effect=plaid.PlaidError(
+                "ITEM_NOT_FOUND"))
+        self.patch(
+            "lessmoney.vault.forget_item",
+            side_effect=vault.VaultError(
+                "delete: 500"))
+        with self.assertLogs(
+            "lessmoney.api",
+        ) as logs:
+            res, body = call(
+                api.exchange,
+                {"public_token": "pub"})
+        self.assertEqual(
+            res.status_code, 503)
+        self.assertEqual(
+            len(logs.output), 2)
+        self.assertNotIn(
+            "secret", "".join(logs.output))
+
+    def test_live_item_keeps_token(self):
+        # Key Vault took the write, then
+        # couldn't be read; Plaid couldn't
+        # end the Item. Key Vault's copy
+        # stays even though deleting it
+        # would work.
+        self.store_fails("secret")
+        self.patch(
+            "lessmoney.vault.item_token",
+            side_effect=vault.VaultError(
+                "get: 500"))
+        self.patch(
+            "lessmoney.plaid.remove",
+            side_effect=plaid.PlaidError(
+                "UNREACHABLE"))
+        forget = self.patch(
+            "lessmoney.vault.forget_item")
+        with self.assertLogs(
+            "lessmoney.api",
+        ) as logs:
+            res, body = call(
+                api.exchange,
+                {"public_token": "pub"})
+        self.assertEqual(
+            res.status_code, 503)
+        forget.assert_not_called()
+        self.assertEqual(
+            len(logs.output), 2)
+        self.assertNotIn(
+            "secret", "".join(logs.output))
+
+    def test_exchange_needs_token(self):
+        for body in ({}, {"public_token": 3},
+                     {"public_token": ""}):
+            res, out = call(
+                api.exchange, body)
+            self.assertEqual(
+                res.status_code, 400)
+
+
+class Items(Base):
+    def test_items_and_reconnect(self):
+        codes = {
+            "access-a": None,
+            "access-b":
+                "ITEM_LOGIN_REQUIRED",
+        }
+        self.patch(
+            "lessmoney.plaid.item_error",
+            side_effect=codes.get)
+        _, body = call(api.items)
+        self.assertEqual(body["items"], [
+            {"item": "A1",
+             "institution": "Bank A",
+             "reconnect": False},
+            {"item": "B2",
+             "institution": None,
+             "reconnect": True},
+        ])
+
+    def test_item_status_unavailable(self):
+        self.patch(
+            "lessmoney.plaid.item_error",
+            side_effect=plaid.PlaidError(
+                "UNREACHABLE"))
+        _, body = call(api.items)
+        self.assertEqual(
+            body["items"][0]["error"],
+            "unavailable")
+
+    def test_remove(self):
+        gone = self.patch(
+            "lessmoney.plaid.remove")
+        forget = self.patch(
+            "lessmoney.vault.forget_item")
+        _, body = call(
+            api.remove, {"item": "A1"})
+        self.assertEqual(
+            body, {"removed": "A1"})
+        gone.assert_called_once_with(
+            "access-a")
+        forget.assert_called_once_with("A1")
+
+    def test_remove_gone_at_plaid(self):
+        self.patch(
+            "lessmoney.plaid.remove",
+            side_effect=plaid.PlaidError(
+                "ITEM_NOT_FOUND"))
+        forget = self.patch(
+            "lessmoney.vault.forget_item")
+        res, _ = call(
+            api.remove, {"item": "A1"})
+        self.assertEqual(
+            res.status_code, 200)
+        forget.assert_called_once_with("A1")
+
+    def test_remove_keeps_on_failure(self):
+        self.patch(
+            "lessmoney.plaid.remove",
+            side_effect=plaid.PlaidError(
+                "UNREACHABLE"))
+        forget = self.patch(
+            "lessmoney.vault.forget_item")
+        res, _ = call(
+            api.remove, {"item": "A1"})
+        self.assertEqual(
+            res.status_code, 502)
+        forget.assert_not_called()
+
+    def test_reset(self):
+        reset = self.patch(
+            "lessmoney.plaid.reset_login")
+        _, body = call(
+            api.reset, {"item": "B2"})
+        self.assertEqual(
+            body, {"reset": "B2"})
+        reset.assert_called_once_with(
+            "access-b")
+
+
+PAGE_A = {
+    "added": [{
+        "transaction_id": "t1",
+        "account_id": "acc",
+        "amount": 4,
+        "date": "2026-12-10",
+    }],
+    "next_cursor": "a2",
+    "has_more": True,
+}
+
+
+class Sync(Base):
+    def test_one_page_per_item(self):
+        pages = {
+            "access-a": PAGE_A,
+            "access-b": {"next_cursor": ""},
+        }
+        got = self.patch(
+            "lessmoney.plaid.sync",
+            side_effect=lambda a, c:
+                pages[a])
+        _, body = call(api.sync, {
+            "cursors": {
+                "A1": "a1", "B2": 7,
+                "Old": "x"}})
+        a, b = body["items"]
+        self.assertEqual(a["item"], "A1")
+        self.assertEqual(a["cursor"], "a2")
+        self.assertTrue(a["more"])
+        self.assertEqual(
+            a["added"][0]["amount"], "-4")
+        self.assertEqual(b["cursor"], "")
+        self.assertEqual(
+            got.call_args_list, [
+                mock.call("access-a", "a1"),
+                mock.call("access-b", None),
+            ])
+
+    def test_no_cursors_starts_all(self):
+        got = self.patch(
+            "lessmoney.plaid.sync",
+            return_value={})
+        call(api.sync, {})
+        self.assertEqual(
+            [c.args[1] for c in
+             got.call_args_list],
+            [None, None])
+
+    def test_bad_cursors(self):
+        res, body = call(
+            api.sync, {"cursors": [1]})
+        self.assertEqual(
+            res.status_code, 400)
+
+    def test_item_errors(self):
+        errors = {
+            "access-a":
+                "ITEM_LOGIN_REQUIRED",
+            "access-b":
+                "TRANSACTIONS_SYNC_MUTATION"
+                "_DURING_PAGINATION",
+        }
+
+        def fail(access, cursor):
+            raise plaid.PlaidError(
+                errors[access])
+        self.patch(
+            "lessmoney.plaid.sync",
+            side_effect=fail)
+        _, body = call(api.sync, {})
+        self.assertEqual(body["items"], [
+            {"item": "A1",
+             "error": "reconnect"},
+            {"item": "B2",
+             "error": "restart"},
+        ])
+
+    def test_other_errors_unavailable(self):
+        self.patch(
+            "lessmoney.plaid.sync",
+            side_effect=plaid.PlaidError(
+                "UNREACHABLE"))
+        del self.tokens["B2"]
+        _, body = call(api.sync, {})
+        self.assertEqual(
+            [i["error"] for i in
+             body["items"]],
+            ["unavailable", "unavailable"])
+
+
+if __name__ == "__main__":
+    unittest.main()

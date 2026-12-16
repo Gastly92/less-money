@@ -1,0 +1,32 @@
+/* The setup page's form and list. */
+label {
+  display: block;
+  margin: 1rem 0;
+  font-weight: 600;
+}
+input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.6rem;
+  font: inherit;
+}
+button {
+  margin: 0.3rem 0.4rem 0.3rem 0;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  color: white;
+  background: var(--accent);
+  border: 0;
+  border-radius: 0.6rem;
+}
+button.quiet {
+  color: var(--accent);
+  background: none;
+  padding-left: 0;
+}
+ul { padding: 0; list-style: none; }
+li { margin: 1rem 0; }
+.note, .state { color: var(--muted); }
+#status { font-weight: 600; }

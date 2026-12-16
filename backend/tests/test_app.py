@@ -21,10 +21,21 @@ def triggers():
 
 
 class Routes(unittest.TestCase):
-    def test_only_get_accounts(self):
-        self.assertEqual(list(triggers()), [(
+    def test_only_known_routes(self):
+        plaid = [
+            "link/token", "link/exchange",
+            "items", "items/remove",
+            "items/reset", "sync",
+        ]
+        want = [(
             "accounts", ["GET"], "ANONYMOUS",
-        )])
+        )] + [
+            (r, ["POST", "OPTIONS"],
+             "ANONYMOUS")
+            for r in plaid
+        ]
+        self.assertEqual(
+            list(triggers()), want)
 
 
 if __name__ == "__main__":

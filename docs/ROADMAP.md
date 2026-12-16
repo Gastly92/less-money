@@ -175,6 +175,11 @@ inspect the request telemetry Azure stores
 on the way in, so no token, OAuth return
 parameter or account identifier is kept.
 
+Status: in two parts. Part 1, the
+backend and the Safari setup page, is in
+review; part 2 is the app
+([STATUS.md](STATUS.md)).
+
 ## 6. Personal live-data pilot
 
 Recheck Plaid eligibility, Azure costs, and

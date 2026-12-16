@@ -7,8 +7,8 @@ each with the evidence behind it. Update
 it when an item closes or a new one
 opens; delete what's done.
 
-Last updated 2026-12-14, with the fix
-for the minute-long waits (#10).
+Last updated 2026-12-15, starting
+roadmap 5 (Plaid Sandbox, part 1).
 
 ## Shipped
 
@@ -34,59 +34,48 @@ for the minute-long waits (#10).
   ms newest first in Safari's Cloud
   Shell, and charges were under $0.01
   ("Charges seen" in `docs/BACKEND.md`).
+- The minute-long waits before staging
+  requests (#10): Python's default of one
+  request at a time per instance, on a
+  one-instance app. `perInstanceConcurrency`
+  is now 16; the maintainer applied it on
+  2026-12-14, `check.sh` passed with no
+  waits, and the deploy after the merge
+  answered in about 0.2 s.
 - `MARKETING_VERSION` is 0.4.0 (bumped in
   #6). No 0.4.0 build has gone to
   TestFlight: the app itself didn't
   change, so ship one only when asked.
 
+## Now: roadmap 5, Plaid Sandbox
+
+Part 1 (this branch, `docs/BACKEND.md`,
+"Plaid Sandbox"): the backend's Plaid
+routes, Key Vault for the keys and each
+bank's access token, and the Safari
+setup page (`site/link.html`). Tested
+with Plaid and Key Vault faked; nothing
+has reached Plaid yet.
+
+- To close part 1: the maintainer makes
+  a Plaid account, registers the setup
+  page as a redirect URI, runs
+  `setup.sh` then `plaid.sh`, and links,
+  cancels, reconnects and removes a
+  Sandbox bank from the iPhone. An OAuth
+  test bank (Platypus OAuth Bank) checks
+  Safari's return.
+- Part 2, the app: keep the app token
+  in Keychain, sync on launch and on
+  demand (store each page, then its
+  cursor), pending to posted, removals,
+  a reconnect prompt, the widget from
+  the synced data, and the app still
+  usable when the backend is down. A new
+  schema version (`SchemaV3`) for the
+  synced accounts' source IDs.
+
 ## Open follow-ups
-
-### Minute-long waits before requests
-
-Some requests to the staging app timed
-out after 60 s with no response; the
-retry 15 s later answered at once. It
-happened between each of `check.sh`'s
-three requests, from Cloud Shell, this
-container, and the deploy's probe.
-
-- Observed: answered requests came 75 s
-  apart (a 60 s timeout plus the 15 s
-  sleep) and ran in 4–7 ms warm, 230–440
-  ms cold (`logs.sh`, 2026-12-12 and
-  2026-12-14). The timed-out ones have no
-  `AppRequests` row: they never reached
-  the code.
-- Likely cause (inferred, not seen in
-  Azure's own logs): Flex Consumption
-  gives Python apps an HTTP concurrency
-  of one per instance by default, and
-  `main.bicep` caps the app at one
-  instance. The whole app took one
-  request at a time, so a request
-  arriving just after another waited in
-  Azure's front end for a free slot.
-  Microsoft's concurrency docs give the
-  default; the front end's queueing is
-  from others' reports.
-- Fix (#10): `main.bicep` sets
-  `perInstanceConcurrency` to 16. Still
-  one instance, so it costs nothing more.
-  `probe.sh` now fails on a stall after
-  the app has answered and prints how far
-  a waiting request got (connect, TLS,
-  first byte), so the deploy and
-  `check.sh` stop hiding it.
-- To close: the maintainer runs
-  `setup.sh` from the PR's branch (it
-  applies `main.bicep`), then `check.sh`
-  twice with no "waiting" line. Merge
-  after: the deploy's probe would fail
-  on the old setting. If it still
-  stalls, the timings say where; next
-  try a bigger instance size or one
-  always-ready instance (that one
-  costs money: ask first).
 
 ### Template: order-aware launch retry
 

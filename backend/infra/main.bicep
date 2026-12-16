@@ -1,10 +1,11 @@
 // Less Money's staging backend, in one
 // resource group: a Flex Consumption
-// Function app serving fake data, its
-// storage and logs, the identity GitHub
-// deploys with, and a monthly budget
-// alert. setup.sh deploys it from Cloud
-// Shell; docs/BACKEND.md explains it.
+// Function app (fake data and Plaid
+// Sandbox), its storage, logs and Key
+// Vault, the identity GitHub deploys
+// with, and a monthly budget alert.
+// setup.sh deploys it from Cloud Shell;
+// docs/BACKEND.md explains it.
 
 @description('Hex SHA-256 of the app token.')
 param tokenHash string
@@ -23,6 +24,20 @@ param budgetStart string = utcNow('yyyy-MM-01')
 
 param location string = resourceGroup().location
 
+@description('Object ID of who runs setup.sh: may set the Plaid keys in Key Vault.')
+param adminId string
+
+// The Plaid setup page (site/link.html)
+// on GitHub Pages: the one origin the
+// app answers CORS for, and where Plaid
+// returns after a bank's own sign-in.
+// Register linkRedirect in Plaid's
+// dashboard (Allowed redirect URIs).
+@description('Origin of the Plaid setup page.')
+param linkOrigin string = 'https://gastly92.github.io'
+@description('The setup page: where Plaid returns after an OAuth sign-in.')
+param linkRedirect string = '${linkOrigin}/less-money/link.html'
+
 // GitHub's OIDC subject names the repo by
 // owner and repo name with their fixed
 // IDs, so a renamed or re-created repo
@@ -38,6 +53,7 @@ var container = 'app-package'
 // Built-in role IDs.
 var roles = {
   blobOwner: 'b7e6dc6d-f1e8-4753-8033-0f276bb0955b'
+  secretsOfficer: 'b86a8fe4-44ce-4948-aee5-eccb2c155cd7'
   metricsPublisher: '3913510d-42f4-4e42-8a64-420c390055eb'
   websiteContributor: 'de139f84-1756-47ae-9be6-808fbbe84772'
 }
@@ -96,6 +112,24 @@ resource packages 'Microsoft.Storage/storageAccounts/blobServices/containers@202
   name: container
 }
 
+// Plaid's Sandbox keys (plaid.sh) and each
+// linked Item's access token, which only
+// the app reads. Access by Entra role
+// only (no access policies); deleted
+// secrets are kept 7 days, then purged.
+// Billed per operation: cents a month.
+resource vault 'Microsoft.KeyVault/vaults@2023-07-01' = {
+  name: 'kv-lessmoney-${take(suffix, 10)}'
+  location: location
+  properties: {
+    tenantId: tenant().tenantId
+    sku: { family: 'A', name: 'standard' }
+    enableRbacAuthorization: true
+    softDeleteRetentionInDays: 7
+    publicNetworkAccess: 'Enabled'
+  }
+}
+
 resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
   name: 'plan-lessmoney-${suffix}'
   location: location
@@ -142,6 +176,18 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
           name: 'TOKEN_SHA256'
           value: tokenHash
         }
+        {
+          name: 'KEY_VAULT_URL'
+          value: vault.properties.vaultUri
+        }
+        {
+          name: 'LINK_ORIGIN'
+          value: linkOrigin
+        }
+        {
+          name: 'LINK_REDIRECT'
+          value: linkRedirect
+        }
       ]
     }
     functionAppConfig: {
@@ -167,7 +213,8 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
 }
 
 // What the app's own identity may do: run
-// on its storage and send telemetry.
+// on its storage, send telemetry, and
+// read and write its Key Vault's secrets.
 resource appBlobs 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(storage.id, app.id, roles.blobOwner)
   scope: storage
@@ -189,6 +236,32 @@ resource appTelemetry 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
       roles.metricsPublisher)
     principalId: app.identity.principalId
     principalType: 'ServicePrincipal'
+  }
+}
+
+resource appSecrets 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(vault.id, app.id, roles.secretsOfficer)
+  scope: vault
+  properties: {
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      roles.secretsOfficer)
+    principalId: app.identity.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// The maintainer sets the Plaid keys
+// (plaid.sh). Nothing else gets in.
+resource adminSecrets 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(vault.id, adminId, roles.secretsOfficer)
+  scope: vault
+  properties: {
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      roles.secretsOfficer)
+    principalId: adminId
+    principalType: 'User'
   }
 }
 
@@ -255,6 +328,7 @@ resource alert 'Microsoft.Consumption/budgets@2023-05-01' = if (createBudget) {
 output appName string = app.name
 output url string = 'https://${app.properties.defaultHostName}'
 output workspace string = logs.name
+output vault string = vault.name
 // GitHub's AZURE_STAGING variable: the
 // deploy identity's client ID, its tenant
 // and subscription, and the app.
