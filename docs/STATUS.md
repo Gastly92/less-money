@@ -65,8 +65,12 @@ has reached Plaid yet.
   cancels, reconnects and removes a
   Sandbox bank from the iPhone. An OAuth
   test bank (Platypus OAuth Bank) checks
-  Safari's return.
-- Part 2 (this branch;
+  Safari's return. The first try
+  stopped at "Couldn't reach the app":
+  Azure answered the page's preflight
+  itself. `main.bicep` now turns its
+  CORS off; run `setup.sh` again.
+- Part 2 (#14;
   `docs/BACKEND.md`, "The app"): the
   Bank screen (app token in the
   Keychain, bound to the backend

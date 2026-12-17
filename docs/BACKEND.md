@@ -123,7 +123,11 @@ keeps them in that Safari tab only
 reconnects and removes banks. It calls
 the app from another origin, so the app
 answers CORS for that origin alone
-(`LINK_ORIGIN`).
+(`LINK_ORIGIN`). Azure's own CORS is
+turned off (`main.bicep`): with any
+origin listed there, the platform
+answers every preflight before the code
+runs, and the page can't reach the app.
 
 Why GitHub Pages: a bank's own sign-in
 (OAuth) sends Safari back to the page
