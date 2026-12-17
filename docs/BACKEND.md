@@ -113,6 +113,12 @@ and the app token, never data in a URL:
   app keeps each bank's cursor and sends
   it back only after storing that page,
   so the server never skips a change.
+  Accounts come from `/accounts/get`,
+  since Plaid's sync lists only
+  accounts with transactions in that
+  page, never investment ones.
+  `preparing` says Plaid hasn't got a
+  new bank's transactions yet.
 
 ### The setup page
 
@@ -170,7 +176,10 @@ with its accounts and transactions. If
 the backend can't be reached or says a
 bank is unavailable, what's saved stays
 and the screen says the refresh failed;
-a bank that wants its sign-in again is
+while Plaid is still getting a new
+bank's transactions, the screen says so
+and to refresh again in a minute; a
+bank that wants its sign-in again is
 flagged on the overview. Linking and
 removing banks stays on the setup page.
 

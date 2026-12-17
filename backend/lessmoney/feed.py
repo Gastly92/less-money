@@ -102,4 +102,9 @@ def page(raw: dict) -> dict:
             "next_cursor", ""),
         "more": bool(
             raw.get("has_more")),
+        # Plaid hasn't got the Item's
+        # transactions yet.
+        "preparing": raw.get(
+            "transactions_update_status")
+            == "NOT_READY",
     }

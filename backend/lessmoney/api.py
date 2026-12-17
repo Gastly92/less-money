@@ -298,6 +298,11 @@ def sync_one(item: str,
     try:
         page = feed.page(
             plaid.sync(access, cursor))
+        # Every account, not just those
+        # the sync page lists.
+        page["accounts"] = [
+            feed.account(a) for a in
+            plaid.accounts(access)]
     except plaid.PlaidError as err:
         page = {"error": {
             RECONNECT: "reconnect",

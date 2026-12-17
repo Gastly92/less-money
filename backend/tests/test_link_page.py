@@ -39,6 +39,18 @@ class LinkPage(unittest.TestCase):
                 '"Content-Type": '
                 '"text/plain"', found)
 
+    def test_address_is_the_origin(self):
+        # "https://x.net/" and
+        # "https://x.net/api" both become
+        # "https://x.net": a trailing slash
+        # would make "//api/" calls.
+        text = PAGE.read_text()
+        found = re.search(
+            r"function address\(text\) "
+            r"\{(.*?)\n\}", text, re.S)
+        self.assertIn(
+            "url.origin", found.group(1))
+
 
 if __name__ == "__main__":
     unittest.main()

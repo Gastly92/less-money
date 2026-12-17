@@ -22,6 +22,9 @@ enum Syncing {
     var more = false
     /// A bank couldn't be reached.
     var missed = false
+    /// Plaid hasn't got a bank's
+    /// transactions yet.
+    var preparing = false
   }
 
   /// The pages of runs not over yet, by
@@ -174,6 +177,8 @@ private final class Linked {
       }
       bank.cursor = page.cursor
       bank.needsSignIn = false
+      round.preparing = round.preparing
+        || page.preparing
     case .signIn:
       findBank(page.item).needsSignIn = true
     case .restart:

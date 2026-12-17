@@ -143,7 +143,8 @@ final class Refresher {
       result.rawValue,
       forKey: SyncResult.key
     )
-    if result == .done {
+    if result != .failed,
+      result != .refused {
       defaults.set(
         now.timeIntervalSinceReferenceDate,
         forKey: SyncResult.timeKey
@@ -163,6 +164,7 @@ final class Refresher {
   ) async throws -> SyncResult {
     var staged = Syncing.Staged()
     var missed = false
+    var preparing = false
     for _ in 0..<Self.rounds {
       let reply = try await backend.sync(
         cursors: Syncing.cursors(
@@ -179,8 +181,11 @@ final class Refresher {
         now: now
       )
       missed = missed || round.missed
+      preparing = preparing
+        || round.preparing
       if !round.more {
-        return missed ? .failed : .done
+        return missed ? .failed
+          : preparing ? .preparing : .done
       }
     }
     return .failed

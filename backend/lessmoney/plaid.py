@@ -117,6 +117,17 @@ def sync(access: str,
         "/transactions/sync", body)
 
 
+def accounts(access: str) -> list:
+    """Every account on the Item, with
+    its balance. /transactions/sync lists
+    only accounts with transactions in
+    that reply, never investment ones."""
+    return call(
+        "/accounts/get",
+        {"access_token": access},
+    ).get("accounts", [])
+
+
 def item_error(access: str) -> str | None:
     """The Item's error code, if any, e.g.
     ITEM_LOGIN_REQUIRED."""

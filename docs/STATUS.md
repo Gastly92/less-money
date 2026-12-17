@@ -7,9 +7,9 @@ each with the evidence behind it. Update
 it when an item closes or a new one
 opens; delete what's done.
 
-Last updated 2026-12-16, roadmap 5
-(Plaid Sandbox), parts 1 and 2 in
-review.
+Last updated 2026-12-17, roadmap 5
+(Plaid Sandbox), parts 1 and 2 merged,
+on the phone in 0.5.0.
 
 ## Shipped
 
@@ -45,8 +45,9 @@ review.
   answered in about 0.2 s.
 - No 0.4.0 build went to TestFlight:
   the app itself didn't change.
-  `MARKETING_VERSION` is 0.5.0 with
-  part 2; ship one only when asked.
+  0.5.0 shipped as build 5 (Dec 17);
+  `MARKETING_VERSION` is now 0.5.1;
+  ship one only when asked.
 
 ## Now: roadmap 5, Plaid Sandbox
 
@@ -69,6 +70,21 @@ has reached Plaid yet.
   stopped at "Couldn't reach the app":
   Azure answered the page's CORS
   preflight itself (#15 sends none).
+  Then linking, cancelling,
+  reconnecting and removing all worked
+  from the iPhone (Dec 17).
+- TestFlight 0.5.0 (build 5, tag
+  `v0.5.0-build5`): the Bank screen
+  refreshed and showed the Sandbox
+  bank's checking, savings, CD, money
+  market and card, but no transactions,
+  and no investment or loan accounts.
+  Plaid's sync lists only accounts with
+  transactions in that page, so the
+  backend now reads every account from
+  `/accounts/get` (0.5.1), and the app
+  says when Plaid is still getting the
+  transactions.
 - Part 2 (#14;
   `docs/BACKEND.md`, "The app"): the
   Bank screen (app token in the
