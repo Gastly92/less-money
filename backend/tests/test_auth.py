@@ -56,7 +56,7 @@ class Allowed(unittest.TestCase):
         self.assertTrue(auth.matches(
             f" {TOKEN} ", DIGEST))
         for token in [None, 7, "", " ",
-                      "wrong"]:
+                      "wrong", "\ud800"]:
             with self.subTest(token=token):
                 self.assertFalse(auth.matches(
                     token, DIGEST))

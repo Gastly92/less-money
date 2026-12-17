@@ -107,6 +107,18 @@ class Cors(Base):
             self.assertEqual(
                 res.status_code, 401)
 
+    def test_unencodable_body_token(self):
+        # A lone surrogate is valid JSON
+        # but not UTF-8: the same 401.
+        res, body = call(
+            api.items,
+            raw=b'{"token": "\\ud800"}',
+            headers={"Origin": PAGE})
+        self.assertEqual(
+            res.status_code, 401)
+        self.assertEqual(
+            body, {"error": "unauthorized"})
+
     def test_other_origins_get_none(self):
         for headers in (
             {"Origin": "https://evil.test"},
