@@ -39,14 +39,15 @@ Now.swift
 # taps them).
 BankView.swift
   private func saveToken() {
-  hasToken = refresher.save(
+  let kept = refresher.save(
   token: token, address: draft
-  if hasToken {
+  if kept {
   token = ""
   refresh()
+  saved = refresher.pairing?.address
   private func removeToken() {
   refresher.removeToken()
-  hasToken = false
+  saved = nil
   private func refresh() {
   Task {
   await refresher.run(

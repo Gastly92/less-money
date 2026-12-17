@@ -37,6 +37,15 @@ extension ScreenID {
     return linked.contains(self)
   }
 
+  /// The saved token record linked screens
+  /// start with (`Pairing`), kept in
+  /// memory, never the Keychain.
+  var savedToken: String? {
+    isLinked
+      ? "https://lessmoney.example\nui-test"
+      : nil
+  }
+
   /// The feed file in UI tests, if not
   /// their own: none for `widgetUnsaved`,
   /// so saving keeps failing there.
@@ -79,10 +88,6 @@ extension ScreenID {
     guard isLinked else {
       return
     }
-    defaults.set(
-      "https://lessmoney.example",
-      forKey: BankStatus.addressKey
-    )
     let result: SyncResult =
       self == .bankLinked ? .done : .failed
     defaults.set(

@@ -24,9 +24,6 @@ enum SyncResult: String {
 /// failed, and banks that want their
 /// sign-in again.
 struct BankStatus {
-  /// The setting with the backend's
-  /// address.
-  static let addressKey = "backendAddress"
   /// The setup page, where banks are linked
   /// in Safari (`site/link.html`).
   static let setupPage = URL(

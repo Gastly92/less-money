@@ -20,11 +20,10 @@ final class RefresherTests: XCTestCase,
     token: String? = "t0",
     address: String = "https://x.example"
   ) -> Refresher {
-    defaults.set(
-      address, forKey: BankStatus.addressKey
-    )
-    return Refresher(
-      tokens: MemoryTokens(token),
+    Refresher(
+      tokens: MemoryTokens(
+        token.map { "\(address)\n\($0)" }
+      ),
       defaults: defaults,
       transport: web
     )
@@ -199,26 +198,23 @@ final class RefresherTests: XCTestCase,
         token: "t0", address: "http://x.example"
       )
     )
-    XCTAssertFalse(refresher.hasToken)
-    XCTAssertNil(address)
+    XCTAssertNil(refresher.pairing)
     XCTAssertTrue(
       refresher.save(
         token: " t0\n",
         address: " https://y.example "
       )
     )
-    XCTAssertEqual(tokens.read(), "t0")
     XCTAssertEqual(
-      address, "https://y.example"
+      tokens.read(), "https://y.example\nt0"
     )
-    XCTAssertTrue(refresher.hasToken)
     refresher.removeToken()
-    XCTAssertFalse(refresher.hasToken)
+    XCTAssertNil(refresher.pairing)
     XCTAssertNil(result)
   }
 
   /// A token the Keychain won't keep
-  /// leaves the address as it was.
+  /// leaves nothing saved.
   func testUnkeptToken() {
     let refresher = Refresher(
       tokens: Keychain(
@@ -235,12 +231,42 @@ final class RefresherTests: XCTestCase,
         address: "https://y.example"
       )
     )
-    XCTAssertNil(address)
+    XCTAssertNil(refresher.pairing)
   }
 
-  private var address: String? {
-    defaults.string(
-      forKey: BankStatus.addressKey
+  /// Only the saved record counts: an
+  /// address left in settings by an
+  /// earlier build is never used, and a
+  /// record without its address sends
+  /// nothing.
+  func testOnlyTheRecordCounts()
+    async throws {
+    let context = try context()
+    defaults.set(
+      "https://a.example",
+      forKey: "backendAddress"
+    )
+    let web = try TestWeb([
+      TestWeb.sync([SyncPages.page()]),
+    ])
+    for record in ["t1", "https://b.example\nt1"] {
+      await Refresher(
+        tokens: MemoryTokens(record),
+        defaults: defaults,
+        transport: web
+      )
+      .run(in: context, now: now)
+    }
+    let sent = await web.sent
+    XCTAssertEqual(
+      sent.map { $0.url?.host() },
+      ["b.example"]
+    )
+    XCTAssertEqual(
+      sent.first?.value(
+        forHTTPHeaderField: "Authorization"
+      ),
+      "Bearer t1"
     )
   }
 }

@@ -139,10 +139,11 @@ storage that outlives it.
 ### The app
 
 The overview's Bank screen keeps the
-app token (the Keychain, this iPhone
-only) with the backend address it was
-saved for (a setting): the token goes
-only there, and changing the address
+app token and the backend address it was
+saved for as one Keychain record (this
+iPhone only, `Pairing`): the token goes
+only there, a record without both is
+never used, and changing the address
 means removing the token and saving it
 again. Each time the app opens or comes
 back, and on Refresh now, `Refresher`

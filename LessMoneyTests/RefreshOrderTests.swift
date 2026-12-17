@@ -19,12 +19,10 @@ final class RefreshOrderTests: XCTestCase,
   private func refresher(
     _ web: HeldWeb
   ) -> Refresher {
-    defaults.set(
-      "https://x.example",
-      forKey: BankStatus.addressKey
-    )
-    return Refresher(
-      tokens: MemoryTokens("t0"),
+    Refresher(
+      tokens: MemoryTokens(
+        "https://x.example\nt0"
+      ),
       defaults: defaults,
       transport: web
     )

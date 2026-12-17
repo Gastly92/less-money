@@ -56,7 +56,7 @@ enum TestScreens {
       // Nor fetch anything.
       refresher: Refresher(
         tokens: MemoryTokens(
-          screen.isLinked ? "t0" : nil
+          screen.savedToken
         ),
         defaults: defaults,
         transport: NoNetwork()

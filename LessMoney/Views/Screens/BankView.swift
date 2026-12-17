@@ -2,8 +2,8 @@ import SwiftData
 import SwiftUI
 
 /// Linking banks: the backend's address and
-/// the app token, saved together (the token
-/// in the Keychain) and changed only by
+/// the app token, saved together as one
+/// Keychain record and changed only by
 /// removing the token, a
 /// link to the setup page in Safari where
 /// banks are linked, banks that want their
@@ -16,23 +16,19 @@ struct BankView: View {
   @Query(sort: \Account.name)
   private var accounts: [Account]
   @Query private var banks: [Bank]
-  @AppStorage private var address: String
   @AppStorage private var result: String
   @AppStorage private var syncedAt: Double
   /// The address and token being typed.
   @State private var draft: String
   @State private var token = ""
-  @State private var hasToken: Bool
+  /// Where the saved token goes, if one
+  /// is saved.
+  @State private var saved: URL?
   private let refresher: Refresher
 
   init(refresher: Refresher) {
     self.refresher = refresher
     let defaults = refresher.defaults
-    _address = AppStorage(
-      wrappedValue: "",
-      BankStatus.addressKey,
-      store: defaults
-    )
     _result = AppStorage(
       wrappedValue: "",
       SyncResult.key,
@@ -43,13 +39,13 @@ struct BankView: View {
       SyncResult.timeKey,
       store: defaults
     )
+    let pairing = refresher.pairing
     _draft = State(
-      initialValue: defaults.string(
-        forKey: BankStatus.addressKey
-      ) ?? ""
+      initialValue: pairing?.address
+        .absoluteString ?? ""
     )
-    _hasToken = State(
-      initialValue: refresher.hasToken
+    _saved = State(
+      initialValue: pairing?.address
     )
   }
 
@@ -92,8 +88,11 @@ struct BankView: View {
 
   private var backend: some View {
     Section {
-      if hasToken {
-        Text("Token saved for \(address)")
+      if let saved {
+        Text("""
+          Token saved for \
+          \(saved.absoluteString)
+          """)
         Button(
           "Remove token",
           role: .destructive,
@@ -164,7 +163,7 @@ struct BankView: View {
         Text(last)
       }
       Button("Refresh now", action: refresh)
-        .disabled(!hasToken)
+        .disabled(saved == nil)
     } footer: {
       Text("""
         Less Money also refreshes each time \
@@ -174,18 +173,19 @@ struct BankView: View {
   }
 
   private func saveToken() {
-    hasToken = refresher.save(
+    let kept = refresher.save(
       token: token, address: draft
     )
-    if hasToken {
+    if kept {
       token = ""
       refresh()
     }
+    saved = refresher.pairing?.address
   }
 
   private func removeToken() {
     refresher.removeToken()
-    hasToken = false
+    saved = nil
   }
 
   private func refresh() {

@@ -4,8 +4,9 @@ import SwiftData
 /// Refreshes linked banks from the backend:
 /// when the app opens or comes back, and
 /// when asked. Keeps the app token
-/// (`TokenStore`) with the address it was
-/// saved for, and records how the last
+/// (`TokenStore`) and the address it was
+/// saved for as one record (`Pairing`),
+/// and records how the last
 /// refresh went in settings (`SyncResult`)
 /// for the screens to show. One refresh
 /// runs at a time, and one begun before
@@ -19,8 +20,7 @@ final class Refresher {
   static let rounds = 100
 
   let tokens: any TokenStore
-  /// Where the backend's address and the
-  /// last result are kept.
+  /// Where the last result is kept.
   let defaults: UserDefaults
   private let transport: any Transport
   /// Goes up each time the token is saved
@@ -41,8 +41,12 @@ final class Refresher {
     self.transport = transport
   }
 
-  var hasToken: Bool {
-    tokens.read() != nil
+  /// The saved token and its address, read
+  /// as one record; nil without both.
+  var pairing: Pairing? {
+    tokens.read().flatMap(
+      Pairing.init(record:)
+    )
   }
 
   /// Keeps `token`, trimmed, with the
@@ -63,14 +67,10 @@ final class Refresher {
       return false
     }
     setup += 1
-    guard tokens.save(trimmed) else {
-      return false
-    }
-    defaults.set(
-      url.absoluteString,
-      forKey: BankStatus.addressKey
+    return tokens.save(
+      Pairing(address: url, token: trimmed)
+        .record
     )
-    return true
   }
 
   /// Forgets the token and how the last
@@ -115,17 +115,12 @@ final class Refresher {
     now: Date,
     setup begun: Int
   ) async {
-    let typed = defaults.string(
-      forKey: BankStatus.addressKey
-    ) ?? ""
-    guard let url = BankStatus.url(typed),
-      let token = tokens.read()
-    else {
+    guard let saved = pairing else {
       return
     }
     let backend = Backend(
-      address: url,
-      token: token,
+      address: saved.address,
+      token: saved.token,
       transport: transport
     )
     let result: SyncResult

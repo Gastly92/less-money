@@ -101,7 +101,7 @@ struct AppLaunch {
   ) -> Refresher {
     Refresher(
       tokens: MemoryTokens(
-        screen.isLinked ? "ui-test" : nil
+        screen.savedToken
       ),
       defaults: defaults,
       transport: NoNetwork()

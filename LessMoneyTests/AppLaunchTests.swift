@@ -78,7 +78,7 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertTrue(
       shown.refresher.tokens is MemoryTokens
     )
-    XCTAssertFalse(shown.refresher.hasToken)
+    XCTAssertNil(shown.refresher.pairing)
     let file = shown.writer.store
       as? FeedFile
     XCTAssertNotNil(file?.url)
@@ -188,14 +188,8 @@ final class AppLaunchTests: XCTestCase {
         "\(screen)"
       )
       XCTAssertEqual(
-        shown.refresher.hasToken,
-        result != nil
-      )
-      XCTAssertEqual(
-        defaults.string(
-          forKey: BankStatus.addressKey
-        ) != nil,
-        result != nil
+        shown.refresher.pairing?.token,
+        result == nil ? nil : "ui-test"
       )
     }
   }
