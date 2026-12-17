@@ -14,9 +14,9 @@ app.route(
     route="accounts", methods=["GET"],
 )(api.accounts)
 
-# Plaid Sandbox (docs/BACKEND.md): POST,
-# and OPTIONS for the setup page's CORS
-# preflight.
+# Plaid Sandbox (docs/BACKEND.md): POST
+# only. The setup page sends no
+# preflight (lessmoney/api.py).
 PLAID = {
     "link/token": api.link_token,
     "link/exchange": api.exchange,
@@ -28,5 +28,5 @@ PLAID = {
 for path, handler in PLAID.items():
     app.route(
         route=path,
-        methods=["POST", "OPTIONS"],
+        methods=["POST"],
     )(handler)

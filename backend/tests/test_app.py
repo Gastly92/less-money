@@ -30,7 +30,7 @@ class Routes(unittest.TestCase):
         want = [(
             "accounts", ["GET"], "ANONYMOUS",
         )] + [
-            (r, ["POST", "OPTIONS"],
+            (r, ["POST"],
              "ANONYMOUS")
             for r in plaid
         ]

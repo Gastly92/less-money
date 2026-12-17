@@ -69,24 +69,55 @@ class Base(unittest.TestCase):
         return found
 
 
+SEEN = []
+
+
+@api.route
+def echo(body):
+    """A route that keeps what it got."""
+    SEEN.append(body)
+    return 200, {}
+
+
 class Cors(Base):
-    def test_preflight_for_the_page(self):
+    def test_token_in_the_body(self):
+        # The setup page: no Authorization
+        # header, so Safari sends no
+        # preflight.
+        SEEN.clear()
         res, _ = call(
-            api.sync, method="OPTIONS",
+            echo,
+            body={"token": TOKEN, "a": 1},
             headers={"Origin": PAGE})
         self.assertEqual(
-            res.status_code, 204)
-        head = res.headers
+            res.status_code, 200)
+        self.assertEqual(SEEN, [{"a": 1}])
         self.assertEqual(
-            head["Access-Control-Allow-"
-                 "Origin"], PAGE)
-        self.assertIn(
-            "Authorization",
-            head["Access-Control-Allow-"
-                 "Headers"])
+            res.headers["Access-Control-"
+                        "Allow-Origin"],
+            PAGE)
+
+    def test_wrong_body_token(self):
+        for token in ("wrong", "", 7,
+                      None):
+            res, _ = call(
+                api.items,
+                body={"token": token},
+                headers={"Origin": PAGE})
+            self.assertEqual(
+                res.status_code, 401)
+
+    def test_unencodable_body_token(self):
+        # A lone surrogate is valid JSON
+        # but not UTF-8: the same 401.
+        res, body = call(
+            api.items,
+            raw=b'{"token": "\\ud800"}',
+            headers={"Origin": PAGE})
         self.assertEqual(
-            head["Cache-Control"],
-            "no-store")
+            res.status_code, 401)
+        self.assertEqual(
+            body, {"error": "unauthorized"})
 
     def test_other_origins_get_none(self):
         for headers in (
@@ -94,17 +125,18 @@ class Cors(Base):
             {},
         ):
             res, _ = call(
-                api.sync, method="OPTIONS",
+                echo,
+                body={"token": TOKEN},
                 headers=headers)
+            self.assertEqual(
+                res.status_code, 200)
             self.assertNotIn(
                 "Access-Control-Allow-"
                 "Origin", res.headers)
 
     def test_no_origin_configured(self):
         del os.environ[api.ORIGIN]
-        res, _ = call(
-            api.sync, method="OPTIONS",
-            headers={"Origin": PAGE})
+        res, _ = call(api.items)
         self.assertNotIn(
             "Access-Control-Allow-Origin",
             res.headers)
