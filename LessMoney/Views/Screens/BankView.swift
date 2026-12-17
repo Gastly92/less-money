@@ -39,13 +39,13 @@ struct BankView: View {
       SyncResult.timeKey,
       store: defaults
     )
-    let pairing = refresher.pairing
+    let stored = refresher.pairing
     _draft = State(
-      initialValue: pairing?.address
+      initialValue: stored?.address
         .absoluteString ?? ""
     )
     _saved = State(
-      initialValue: pairing?.address
+      initialValue: stored?.address
     )
   }
 
