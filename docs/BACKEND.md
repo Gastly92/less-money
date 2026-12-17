@@ -49,7 +49,9 @@ All in the resource group
 ## Who can read it
 
 - Every data route needs
-  `Authorization: Bearer <token>`. A
+  `Authorization: Bearer <token>` (the
+  setup page sends it in the body
+  instead, below). A
   missing, malformed or wrong token gets
   the same `401` with no data. With no
   token configured, everyone is refused.
@@ -123,11 +125,14 @@ keeps them in that Safari tab only
 reconnects and removes banks. It calls
 the app from another origin, so the app
 answers CORS for that origin alone
-(`LINK_ORIGIN`). Azure's own CORS is
-turned off (`main.bicep`): with any
-origin listed there, the platform
-answers every preflight before the code
-runs, and the page can't reach the app.
+(`LINK_ORIGIN`). The page sends its
+token as a `token` field of the JSON
+body, typed `text/plain`, and no
+`Authorization` header, so Safari sends
+no CORS preflight: on Flex Consumption,
+Azure answers a preflight itself with a
+bare `204` before the code runs, and
+Safari then refuses the call.
 
 Why GitHub Pages: a bank's own sign-in
 (OAuth) sends Safari back to the page

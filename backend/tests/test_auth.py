@@ -52,6 +52,17 @@ class Allowed(unittest.TestCase):
                 self.assertFalse(auth.allowed(
                     f"Bearer {TOKEN}", want))
 
+    def test_matches_only_strings(self):
+        self.assertTrue(auth.matches(
+            f" {TOKEN} ", DIGEST))
+        for token in [None, 7, "", " ",
+                      "wrong"]:
+            with self.subTest(token=token):
+                self.assertFalse(auth.matches(
+                    token, DIGEST))
+        self.assertFalse(auth.matches(
+            TOKEN, None))
+
 
 if __name__ == "__main__":
     unittest.main()

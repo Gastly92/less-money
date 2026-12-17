@@ -1,16 +1,22 @@
 """The HTTP routes. Every data route checks
 the bearer token first; a refusal says
 nothing about why, and no response may be
-cached. The token is read only from the
-Authorization header, never the URL, so
+cached. The token is read from the
+Authorization header or, for the setup
+page, the JSON body: never the URL, so
 it can't reach request logs.
 
 The setup page (site/link.html, on GitHub
 Pages) calls the Plaid routes from
-another origin, so they answer CORS
-preflights for that one origin
-(LINK_ORIGIN). Every Plaid route is a
-POST with a JSON body: nothing about an
+another origin, so their answers carry
+CORS headers for that one origin
+(LINK_ORIGIN). It sends no Authorization
+header and posts its JSON as text/plain,
+so Safari sends no preflight: on Flex
+Consumption, Azure answers a preflight
+itself, with no CORS headers, before the
+code runs. Every Plaid route is a POST
+with a JSON body: nothing about an
 account ever goes in a URL."""
 import json
 import logging
@@ -26,8 +32,8 @@ log = logging.getLogger(__name__)
 PRIVATE = {"Cache-Control": "no-store"}
 ORIGIN = "LINK_ORIGIN"
 REDIRECT = "LINK_REDIRECT"
-# What the setup page sends.
-ALLOWED = "Authorization, Content-Type"
+# The setup page's token, in the body.
+TOKEN = "token"
 # Per-Item sync errors the app acts on.
 RECONNECT = "ITEM_LOGIN_REQUIRED"
 RESTART = (
@@ -95,46 +101,29 @@ def accounts(
     return respond(200, fake.summary())
 
 
-def preflight(
-    req: func.HttpRequest,
-) -> func.HttpResponse:
-    """OPTIONS: lets the setup page send
-    its token and JSON. Other origins get
-    no CORS headers, so browsers refuse
-    them."""
-    head = cors(req)
-    if head:
-        head |= {
-            "Access-Control-Allow-Methods":
-                "POST",
-            "Access-Control-Allow-Headers":
-                ALLOWED,
-            "Access-Control-Max-Age": "600",
-        }
-    return func.HttpResponse(
-        status_code=204,
-        headers=PRIVATE | head)
-
-
 def route(handler):
     """Wraps a Plaid route: CORS, the
-    token, a JSON object body, and
-    refusals from Plaid or Key Vault as
-    JSON errors."""
+    token (header or body), a JSON object
+    body, and refusals from Plaid or Key
+    Vault as JSON errors."""
     def wrapped(
         req: func.HttpRequest,
     ) -> func.HttpResponse:
-        if req.method == "OPTIONS":
-            return preflight(req)
         head = cors(req)
-        if not signed_in(req):
-            res = refused()
-            res.headers.update(head)
-            return res
         try:
             body = req.get_json()
         except ValueError:
             body = None
+        token = None
+        if isinstance(body, dict):
+            token = body.pop(TOKEN, None)
+        expected = os.environ.get(
+            auth.SETTING)
+        mine = auth.matches(token, expected)
+        if not (signed_in(req) or mine):
+            res = refused()
+            res.headers.update(head)
+            return res
         if not isinstance(body, dict):
             return respond(
                 400, {"error": "json"}, head)

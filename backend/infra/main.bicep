@@ -159,14 +159,6 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
     siteConfig: {
       minTlsVersion: '1.2'
       ftpsState: 'Disabled'
-      // No platform CORS. A new app allows
-      // the Azure portal's origin, and then
-      // the host answers every preflight
-      // itself (204, no CORS headers for
-      // any other origin) before the code
-      // runs. The code answers for the
-      // setup page alone (LINK_ORIGIN).
-      cors: { allowedOrigins: [] }
       appSettings: [
         {
           name: 'AzureWebJobsStorage__accountName'

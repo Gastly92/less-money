@@ -22,14 +22,24 @@ def allowed(header: str | None,
             expected: str | None) -> bool:
     """True when `header` is
     `Bearer <token>` and the token hashes to
-    `expected`. False when nothing is
-    configured, so a missing setting locks
-    everyone out rather than letting them
-    in."""
-    if not expected or not header:
+    `expected`."""
+    if not header:
         return False
     scheme, _, token = header.partition(" ")
     if scheme.lower() != "bearer":
+        return False
+    return matches(token, expected)
+
+
+def matches(token: object,
+            expected: str | None) -> bool:
+    """True when `token` is a string that
+    hashes to `expected`. False when nothing
+    is configured, so a missing setting
+    locks everyone out rather than letting
+    them in."""
+    if not expected or \
+            not isinstance(token, str):
         return False
     token = token.strip()
     if not token:

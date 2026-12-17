@@ -65,14 +65,16 @@ async function post(path, body) {
   const { api, token } = settings();
   let res;
   try {
+    // A token in the body and a text/plain
+    // type keep this a simple request:
+    // Azure answers a CORS preflight
+    // itself, without the headers Safari
+    // needs (docs/BACKEND.md).
     res = await fetch(`${api}/api/${path}`, {
       method: "POST",
       cache: "no-store",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body || {}),
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ ...body, token }),
     });
   } catch {
     throw new Error("Couldn't reach the " +

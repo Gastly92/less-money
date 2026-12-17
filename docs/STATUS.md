@@ -67,9 +67,8 @@ has reached Plaid yet.
   test bank (Platypus OAuth Bank) checks
   Safari's return. The first try
   stopped at "Couldn't reach the app":
-  Azure answered the page's preflight
-  itself. `main.bicep` now turns its
-  CORS off; run `setup.sh` again.
+  Azure answered the page's CORS
+  preflight itself (#15 sends none).
 - Part 2 (#14;
   `docs/BACKEND.md`, "The app"): the
   Bank screen (app token in the
