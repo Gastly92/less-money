@@ -1,0 +1,146 @@
+@testable import LessMoney
+import XCTest
+
+/// What the Bank screen and the overview
+/// say about linked banks.
+@MainActor
+final class BankStatusTests: XCTestCase {
+  private func account(
+    _ name: String,
+    bank: String
+  ) -> Account {
+    let made = Account(
+      name: name,
+      kind: .checking,
+      balance: 1,
+      asOf: nil,
+      source: .plaid
+    )
+    made.bankID = bank
+    return made
+  }
+
+  private func bank(
+    _ id: String,
+    signIn: Bool
+  ) -> Bank {
+    let made = Bank(itemID: id)
+    made.needsSignIn = signIn
+    return made
+  }
+
+  func testSignInNamesItsAccounts() {
+    let status = BankStatus(
+      banks: [
+        bank("b0", signIn: true),
+        bank("b1", signIn: false),
+      ],
+      accounts: [
+        account("Zeta", bank: "b0"),
+        account("Alpha", bank: "b0"),
+        account("Other", bank: "b1"),
+      ],
+      result: "failed"
+    )
+    XCTAssertTrue(status.needsSignIn)
+    XCTAssertEqual(
+      status.signIn, ["Alpha", "Zeta"]
+    )
+    // Signing in comes first.
+    XCTAssertEqual(
+      status.alert,
+      "A linked bank wants you to sign in "
+        + "again."
+    )
+  }
+
+  func testResults() {
+    let failed = BankStatus(
+      banks: [],
+      accounts: [],
+      result: "failed"
+    )
+    XCTAssertFalse(failed.needsSignIn)
+    XCTAssertEqual(
+      failed.alert,
+      "Couldn't refresh. Showing what's "
+        + "saved."
+    )
+    let refused = BankStatus(
+      banks: [],
+      accounts: [],
+      result: "refused"
+    )
+    XCTAssertEqual(
+      refused.problem,
+      "The backend didn't accept the "
+        + "token. Save it again."
+    )
+    for fine in ["done", "", "later"] {
+      let status = BankStatus(
+        banks: [],
+        accounts: [],
+        result: fine
+      )
+      XCTAssertNil(status.alert)
+    }
+  }
+
+  func testLastRefresh() {
+    let never = BankStatus(
+      banks: [],
+      accounts: [],
+      result: "done"
+    )
+    XCTAssertNil(never.lastRefresh)
+    let now = TestScreens.now
+    let done = BankStatus(
+      banks: [],
+      accounts: [],
+      result: "done",
+      syncedAt: now
+        .timeIntervalSinceReferenceDate
+    )
+    let style: Date.FormatStyle = .dateTime
+      .month().day().hour().minute()
+    let time = now.formatted(style)
+    XCTAssertEqual(
+      done.lastRefresh,
+      "Last refreshed \(time)"
+    )
+  }
+
+  func testAddress() {
+    let good = [
+      "https://app.example",
+      " https://app.example/ \n",
+    ]
+    for text in good {
+      XCTAssertEqual(
+        BankStatus.url(text)?.host(),
+        "app.example"
+      )
+    }
+    let bad = [
+      "", "app.example", "https://",
+      "http://app.example",
+    ]
+    for text in bad {
+      XCTAssertNil(BankStatus.url(text))
+      XCTAssertFalse(
+        BankStatus.canSave("t0", for: text)
+      )
+    }
+    XCTAssertTrue(
+      BankStatus.canSave("t0", for: good[0])
+    )
+    XCTAssertFalse(
+      BankStatus.canSave("", for: good[0])
+    )
+    XCTAssertEqual(
+      BankStatus.setupPage?.absoluteString,
+      "https://gastly92.github.io"
+        + "/less-money/link.html"
+    )
+  }
+}

@@ -80,11 +80,11 @@ All in the resource group
 
 ## Plaid Sandbox
 
-Roadmap PR 5, part 1: link a test bank in
-Safari and read its transactions through
-the backend. The app reading them is
-part 2. Sandbox only: the Plaid address
-is fixed in `lessmoney/plaid.py`, so no
+Roadmap PR 5: link a test bank in
+Safari (part 1) and read its
+transactions in the app (part 2).
+Sandbox only: the Plaid address is
+fixed in `lessmoney/plaid.py`, so no
 setting can reach live data.
 
 The routes, all `POST` with a JSON body
@@ -136,6 +136,35 @@ of the same owner shares the origin, so
 the token stays in one tab, not in
 storage that outlives it.
 
+### The app
+
+The overview's Bank screen keeps the
+app token and the backend address it was
+saved for as one Keychain record (this
+iPhone only, `Pairing`): the token goes
+only there, a record without both is
+never used, and changing the address
+means removing the token and saving it
+again. Each time the app opens or comes
+back, and on Refresh now, `Refresher`
+asks `sync` for pages until no bank has
+more (at most 100 replies). One refresh
+runs at a time, and one begun before the
+token was saved or removed stores
+nothing. `Syncing` keeps a bank's pages
+until its last one comes, then stores
+them with that cursor in one save, as
+Plaid asks: a run Plaid starts again, or
+one cut short, stores nothing. A bank
+the reply no longer lists is removed
+with its accounts and transactions. If
+the backend can't be reached or says a
+bank is unavailable, what's saved stays
+and the screen says the refresh failed;
+a bank that wants its sign-in again is
+flagged on the overview. Linking and
+removing banks stays on the setup page.
+
 ### Setting it up (from the iPhone)
 
 Claude walks you through it in the chat.
@@ -159,6 +188,8 @@ In short:
    a test bank (`user_good`,
    `pass_good`). Try Cancel, Test
    reconnecting and Remove too.
+6. In the app, open Bank, enter the same
+   address and token, and save it.
 
 ## How GitHub deploys
 

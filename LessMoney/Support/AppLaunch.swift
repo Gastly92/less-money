@@ -27,6 +27,10 @@ struct AppLaunch {
   /// Where the widget's feed goes: in UI
   /// tests, a file of their own.
   let writer: FeedWriter
+  /// Refreshes linked banks: in UI tests,
+  /// with no network and the token in
+  /// memory (set for linked screens).
+  let refresher: Refresher
 
   /// Opens the store, in memory or on disk.
   typealias Opener = (_ inMemory: Bool)
@@ -56,6 +60,13 @@ struct AppLaunch {
         ? shown?.feedFile ?? Self.scratch
         : FeedFile.shared
     )
+    refresher = testing
+      ? Self.offline(screen, defaults)
+      : Refresher(
+        tokens: Keychain(),
+        defaults: .standard,
+        transport: URLSession.shared
+      )
     if shown == .storeError {
       // The store-error screen opens through
       // the real failure path (a full disk).
@@ -69,7 +80,7 @@ struct AppLaunch {
       LegacyReminder.clear(from: alerts())
       return
     }
-    screen.prepare(defaults)
+    screen.prepare(defaults, now: .now)
     let asked = args.contains("-seedData")
       ? SeedData.Sample.everyKind : nil
     let sample = screen.sample ?? asked
@@ -79,6 +90,21 @@ struct AppLaunch {
     SeedData.insert(
       into: container.mainContext,
       sample
+    )
+  }
+
+  /// UI tests' refresher: no network, and
+  /// a token in memory for linked screens.
+  private static func offline(
+    _ screen: ScreenID,
+    _ defaults: UserDefaults
+  ) -> Refresher {
+    Refresher(
+      tokens: MemoryTokens(
+        screen.savedToken
+      ),
+      defaults: defaults,
+      transport: NoNetwork()
     )
   }
 

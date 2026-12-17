@@ -7,8 +7,9 @@ each with the evidence behind it. Update
 it when an item closes or a new one
 opens; delete what's done.
 
-Last updated 2026-12-15, starting
-roadmap 5 (Plaid Sandbox, part 1).
+Last updated 2026-12-16, roadmap 5
+(Plaid Sandbox), parts 1 and 2 in
+review.
 
 ## Shipped
 
@@ -42,14 +43,14 @@ roadmap 5 (Plaid Sandbox, part 1).
   2026-12-14, `check.sh` passed with no
   waits, and the deploy after the merge
   answered in about 0.2 s.
-- `MARKETING_VERSION` is 0.4.0 (bumped in
-  #6). No 0.4.0 build has gone to
-  TestFlight: the app itself didn't
-  change, so ship one only when asked.
+- No 0.4.0 build went to TestFlight:
+  the app itself didn't change.
+  `MARKETING_VERSION` is 0.5.0 with
+  part 2; ship one only when asked.
 
 ## Now: roadmap 5, Plaid Sandbox
 
-Part 1 (this branch, `docs/BACKEND.md`,
+Part 1 (#12, `docs/BACKEND.md`,
 "Plaid Sandbox"): the backend's Plaid
 routes, Key Vault for the keys and each
 bank's access token, and the Safari
@@ -65,15 +66,33 @@ has reached Plaid yet.
   Sandbox bank from the iPhone. An OAuth
   test bank (Platypus OAuth Bank) checks
   Safari's return.
-- Part 2, the app: keep the app token
-  in Keychain, sync on launch and on
-  demand (store each page, then its
-  cursor), pending to posted, removals,
-  a reconnect prompt, the widget from
-  the synced data, and the app still
-  usable when the backend is down. A new
-  schema version (`SchemaV3`) for the
-  synced accounts' source IDs.
+- Part 2 (this branch;
+  `docs/BACKEND.md`, "The app"): the
+  Bank screen (app token in the
+  Keychain, bound to the backend
+  address it was saved for; refresh
+  now), a refresh each time the app
+  opens, one at a time (`Refresher`,
+  `Syncing`), and `SchemaV3` (`Bank`,
+  accounts' source IDs). A bank's run of
+  pages is stored with its last cursor
+  in one save, never in part; pending
+  to posted, removals, restarts, a
+  token changed mid-refresh, a bank
+  that wants
+  its sign-in again (flagged on the
+  overview and the Bank screen) and a
+  backend that's down (the saved data
+  stays) are unit tested with fake
+  replies. The widget follows the
+  synced entries through `FeedSync`.
+- To close part 2: after part 1's
+  checks, a TestFlight build with the
+  Sandbox bank's transactions on the
+  overview and the widget, a refresh
+  with the backend stopped, and Test
+  reconnecting on the setup page
+  flagging the bank in the app.
 
 ## Open follow-ups
 

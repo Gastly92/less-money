@@ -19,11 +19,11 @@ struct Overview {
   /// have.
   struct Total: Identifiable {
     let currency: String
-    /// Held: checking, savings and
-    /// investments.
+    /// Held: checking, savings,
+    /// investments and other accounts.
     var assets: Decimal = 0
-    /// Owed on credit cards, never counted
-    /// as held.
+    /// Owed on credit cards and loans,
+    /// never counted as held.
     var owed: Decimal = 0
 
     var net: Decimal { assets - owed }

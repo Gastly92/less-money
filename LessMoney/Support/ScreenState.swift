@@ -17,10 +17,33 @@ extension ScreenID {
       .widgetOn, .widgetHidden,
       .widgetUnsaved:
       .card
+    case .overviewLinked, .bankProblems:
+      .signIn
+    case .bankLinked:
+      .linked
     case .overviewEmpty, .widgetEmpty,
-      .storeError:
+      .storeError, .bank:
       nil
     }
+  }
+
+  /// Whether the backend's address and the
+  /// app token are set.
+  var isLinked: Bool {
+    let linked: [Self] = [
+      .overviewLinked, .bankLinked,
+      .bankProblems,
+    ]
+    return linked.contains(self)
+  }
+
+  /// The saved token record linked screens
+  /// start with (`Pairing`), kept in
+  /// memory, never the Keychain.
+  var savedToken: String? {
+    isLinked
+      ? "https://lessmoney.example\nui-test"
+      : nil
   }
 
   /// The feed file in UI tests, if not
@@ -36,8 +59,13 @@ extension ScreenID {
   /// but `widget`, hiding details for
   /// `widgetHidden` and `widgetUnsaved`,
   /// and the unapplied change for
-  /// `widgetUnsaved`.
-  func prepare(_ defaults: UserDefaults) {
+  /// `widgetUnsaved`. Linked screens get
+  /// the backend's address and their last
+  /// refresh, an hour before `now`.
+  func prepare(
+    _ defaults: UserDefaults,
+    now: Date
+  ) {
     let shown: [Self] = [
       .widgetOn, .widgetHidden, .widgetEmpty,
       .widgetUnsaved,
@@ -56,6 +84,20 @@ extension ScreenID {
     defaults.set(
       self == .widgetUnsaved,
       forKey: WidgetFeed.unsavedKey
+    )
+    guard isLinked else {
+      return
+    }
+    let result: SyncResult =
+      self == .bankLinked ? .done : .failed
+    defaults.set(
+      result.rawValue,
+      forKey: SyncResult.key
+    )
+    defaults.set(
+      now.timeIntervalSinceReferenceDate
+        - 3600,
+      forKey: SyncResult.timeKey
     )
   }
 }

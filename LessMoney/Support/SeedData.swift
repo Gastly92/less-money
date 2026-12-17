@@ -7,7 +7,7 @@ import SwiftData
 /// names are translated, as someone trying
 /// the app reads them.
 enum SeedData {
-  private static let hour: TimeInterval =
+  static let hour: TimeInterval =
     3600
 
   /// Which sample accounts to add.
@@ -21,6 +21,12 @@ enum SeedData {
     /// The credit card and its
     /// transactions, one still pending.
     case card
+    /// A bank linked through Plaid: its
+    /// accounts and transactions.
+    case linked
+    /// The same bank, wanting its sign-in
+    /// again.
+    case signIn
   }
 
   /// Adds `sample`, as of a few hours
@@ -40,6 +46,12 @@ enum SeedData {
       insertGaps(into: context, now: now)
     case .card:
       insertCard(into: context, now: now)
+    case .linked, .signIn:
+      insertLinked(
+        into: context,
+        now: now,
+        signIn: sample == .signIn
+      )
     }
     // Saving links each transaction into
     // its account's list (the other side of
@@ -217,7 +229,7 @@ enum SeedData {
   }
 
   /// `entries`, on `account`.
-  private static func add(
+  static func add(
     _ entries: [Entry],
     to account: Account,
     in context: ModelContext
@@ -231,7 +243,7 @@ enum SeedData {
   /// An exact amount from cents (a decimal
   /// literal would go through a binary
   /// double and come out a hair off).
-  private static func money(
+  static func money(
     _ cents: Int
   ) -> Decimal {
     Decimal(cents) / 100
