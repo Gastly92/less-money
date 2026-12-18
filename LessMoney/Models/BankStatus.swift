@@ -63,7 +63,10 @@ struct BankStatus {
         .map(\.itemID)
     )
     signIn = accounts
-      .filter { stuck.contains($0.bankID) }
+      .filter {
+        stuck.contains($0.bankID)
+          && !$0.isClosed
+      }
       .map(\.name)
       .sorted()
     needsSignIn = !stuck.isEmpty

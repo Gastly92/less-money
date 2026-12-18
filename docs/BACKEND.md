@@ -172,7 +172,12 @@ them with that cursor in one save, as
 Plaid asks: a run Plaid starts again, or
 one cut short, stores nothing. A bank
 the reply no longer lists is removed
-with its accounts and transactions. If
+with its accounts and transactions. An
+account a bank no longer lists (the
+reply says its list is `complete`) is
+kept as closed: out of the balances and
+totals, its transactions still shown.
+If
 the backend can't be reached or says a
 bank is unavailable, what's saved stays
 and the screen says the refresh failed;

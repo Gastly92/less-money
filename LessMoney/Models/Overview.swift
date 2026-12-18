@@ -50,7 +50,12 @@ struct Overview {
   /// accounts.
   let recent: [Entry]
 
-  init(accounts: [Account]) {
+  /// Closed accounts show in no group or
+  /// total, but their transactions do.
+  init(accounts all: [Account]) {
+    let accounts = all.filter {
+      !$0.isClosed
+    }
     groups = AccountKind.allCases
       .compactMap { kind in
         let some = accounts.filter {
@@ -63,11 +68,11 @@ struct Overview {
     missing = accounts.count {
       $0.balance == nil
     }
-    let all = accounts.flatMap {
+    let entries = all.flatMap {
       $0.entries ?? []
     }
     recent = Array(
-      Entry.newestFirst(all)
+      Entry.newestFirst(entries)
         .prefix(Self.recentCount)
     )
   }

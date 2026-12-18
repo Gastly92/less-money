@@ -92,10 +92,14 @@ has reached Plaid yet.
   sample ones were dated Dec 11. So
   0.5.1 drops sample data: the empty
   overview opens the Bank screen, saved
-  samples go before each refresh
-  (`LegacySamples`), and tests and
-  screenshots store Sandbox-style
-  `/api/sync` replies (`SeedData`).
+  samples (and the sample purchase) go
+  before each refresh (`LegacySamples`),
+  and tests and screenshots store
+  Sandbox-style `/api/sync` replies
+  (`SeedData`). `SchemaV4` marks an
+  account the bank's `complete` list
+  leaves out as closed: kept with its
+  transactions, out of the totals.
 - Part 2 (#14;
   `docs/BACKEND.md`, "The app"): the
   Bank screen (app token in the

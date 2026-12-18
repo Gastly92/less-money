@@ -515,13 +515,16 @@ uploading) runs in CI.
   restructure the code or ask the user.
 - Saved data (SwiftData) must never be
   lost. The models are in
-  `Models/Schema.swift` (`SchemaV2`, used
-  through the aliases `Account` and
-  `Entry`; `SchemaV1` is the sample item
-  TestFlight 0.0.1 stored), frozen from
-  the first release on: never edit a
-  released schema. To change a stored
-  model, follow the steps in that file: a
+  `Models/SchemaV4.swift`, used through
+  the aliases `Account`, `Entry` and
+  `Bank` in `Models/Schema.swift`, which
+  keeps the older versions (`SchemaV1`
+  is the sample item TestFlight 0.0.1
+  stored, `SchemaV3` what 0.5.0 stored).
+  Each is frozen from its first release
+  on: never edit a released schema. To
+  change a stored model, follow the
+  steps in `SchemaV4.swift`: a
   new schema version, a migration stage,
   and a test that the previous version's
   data opens (`StoreTests`). `AppStore`
@@ -542,8 +545,9 @@ uploading) runs in CI.
   The app itself has no sample data: with
   no bank, the overview opens the Bank
   screen, and `BankSync` deletes the
-  sample accounts 0.5.0 could save
-  (`LegacySamples`) before each refresh,
+  sample accounts and purchases 0.5.0
+  could save (`LegacySamples`) before
+  each refresh,
   not at launch: run from `App.init`,
   it left the unit test host hung on CI.
 - The Xcode project is generated from

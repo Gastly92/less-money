@@ -163,18 +163,88 @@ final class StoreTests: XCTestCase {
     }
   }
 
+  /// A store TestFlight 0.5.0 wrote
+  /// (`SchemaV3`) opens with its linked
+  /// bank, accounts and transactions; no
+  /// account is closed.
+  func testVersion3StoreOpens() throws {
+    defer { removeStore() }
+    try writeVersion3()
+    let store = try AppStore.open(
+      ModelConfiguration(url: url)
+    )
+    let context = store.mainContext
+    let accounts = try context.fetch(
+      FetchDescriptor<Account>()
+    )
+    let checking = try XCTUnwrap(
+      accounts.first
+    )
+    XCTAssertEqual(accounts.count, 1)
+    XCTAssertEqual(checking.source, .plaid)
+    XCTAssertEqual(checking.sourceID, "a0")
+    XCTAssertEqual(checking.bankID, "i0")
+    XCTAssertFalse(checking.isClosed)
+    XCTAssertEqual(
+      checking.entries?.map(\.payee),
+      ["Shop"]
+    )
+    let banks = try context.fetch(
+      FetchDescriptor<Bank>()
+    )
+    XCTAssertEqual(
+      banks.map(\.cursor), ["c1"]
+    )
+  }
+
+  private func writeVersion3() throws {
+    try autoreleasepool {
+      let old = try ModelContainer(
+        for: Schema(
+          versionedSchema: SchemaV3.self
+        ),
+        configurations: ModelConfiguration(
+          url: url
+        )
+      )
+      let context = old.mainContext
+      let checking = SchemaV3.Account(
+        name: "Plaid Checking",
+        kind: .checking,
+        balance: 110,
+        asOf: nil,
+        source: .plaid
+      )
+      checking.sourceID = "a0"
+      checking.bankID = "i0"
+      let entry = SchemaV3.Entry(
+        sourceID: "e0",
+        payee: "Shop",
+        amount: -5,
+        date: .distantPast
+      )
+      let bank = SchemaV3.Bank(itemID: "i0")
+      bank.cursor = "c1"
+      context.insert(checking)
+      context.insert(entry)
+      context.insert(bank)
+      entry.account = checking
+      try context.save()
+    }
+  }
+
   /// Each version, and a step between each
   /// two.
   func testPlanHasEachVersion() {
     XCTAssertEqual(
-      SchemaV3.versionIdentifier,
-      Schema.Version(3, 0, 0)
+      SchemaV4.versionIdentifier,
+      Schema.Version(4, 0, 0)
     )
     XCTAssertEqual(
-      Migrations.schemas.count, 3
+      Migrations.schemas.count, 4
     )
     XCTAssertEqual(
-      Migrations.stages.count, 2
+      Migrations.stages.count, 3
     )
   }
 

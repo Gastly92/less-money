@@ -28,14 +28,18 @@ struct BankPage: Decodable {
   private enum Keys: String, CodingKey {
     case item, error, accounts, added
     case modified, removed, cursor, more
-    case preparing
+    case preparing, complete
   }
 
   /// Plaid's ID for the Item.
   let item: String
   let outcome: Outcome
-  /// Every account at the bank.
+  /// The bank's accounts.
   let accounts: [SyncedAccount]
+  /// `accounts` lists every open one, so
+  /// any other is closed. Older backends
+  /// sent only those with transactions.
+  let complete: Bool
   /// New and changed transactions.
   let changed: [SyncedEntry]
   /// IDs of transactions to delete.
@@ -77,6 +81,9 @@ struct BankPage: Decodable {
     ) ?? false
     preparing = try box.decodeIfPresent(
       Bool.self, forKey: .preparing
+    ) ?? false
+    complete = try box.decodeIfPresent(
+      Bool.self, forKey: .complete
     ) ?? false
   }
 

@@ -175,6 +175,9 @@ private final class Linked {
       for part in run + [page] {
         store(part)
       }
+      if page.complete {
+        close(page)
+      }
       bank.cursor = page.cursor
       bank.needsSignIn = false
       round.preparing = round.preparing
@@ -213,12 +216,25 @@ private final class Linked {
     }
   }
 
+  /// Marks closed the bank's accounts that
+  /// `page`, listing every open one, left
+  /// out. Their transactions stay.
+  private func close(_ page: BankPage) {
+    let open = Set(page.accounts.map(\.id))
+    for account in accounts.values
+    where account.bankID == page.item
+      && !open.contains(account.sourceID) {
+      account.isClosed = true
+    }
+  }
+
   private func update(
     _ account: Account,
     from remote: SyncedAccount,
     bank: String
   ) {
     account.bankID = bank
+    account.isClosed = false
     account.name = remote.name
     account.kindRaw = remote.kind.rawValue
     account.balance = remote.balance
