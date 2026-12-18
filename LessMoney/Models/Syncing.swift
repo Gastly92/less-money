@@ -22,6 +22,9 @@ enum Syncing {
     var more = false
     /// A bank couldn't be reached.
     var missed = false
+    /// Plaid hasn't got a bank's
+    /// transactions yet.
+    var preparing = false
   }
 
   /// The pages of runs not over yet, by
@@ -172,8 +175,11 @@ private final class Linked {
       for part in run + [page] {
         store(part)
       }
+      close(page)
       bank.cursor = page.cursor
       bank.needsSignIn = false
+      round.preparing = round.preparing
+        || page.preparing
     case .signIn:
       findBank(page.item).needsSignIn = true
     case .restart:
@@ -208,12 +214,25 @@ private final class Linked {
     }
   }
 
+  /// Marks closed the bank's accounts that
+  /// `page`, which lists every open one,
+  /// leaves out. Their transactions stay.
+  private func close(_ page: BankPage) {
+    let open = Set(page.accounts.map(\.id))
+    for account in accounts.values
+    where account.bankID == page.item
+      && !open.contains(account.sourceID) {
+      account.isClosed = true
+    }
+  }
+
   private func update(
     _ account: Account,
     from remote: SyncedAccount,
     bank: String
   ) {
     account.bankID = bank
+    account.isClosed = false
     account.name = remote.name
     account.kindRaw = remote.kind.rawValue
     account.balance = remote.balance

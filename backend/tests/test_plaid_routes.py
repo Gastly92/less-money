@@ -455,7 +455,49 @@ PAGE_A = {
 }
 
 
+IRA = {
+    "account_id": "ira",
+    "name": "Plaid IRA",
+    "type": "investment",
+    "balances": {"current": 320.76},
+}
+
+
 class Sync(Base):
+    def setUp(self):
+        super().setUp()
+        self.listed = self.patch(
+            "lessmoney.plaid.accounts",
+            return_value=[IRA])
+
+    def test_every_account(self):
+        self.patch(
+            "lessmoney.plaid.sync",
+            return_value={"accounts": [{
+                "account_id": "acc"}]})
+        _, body = call(api.sync, {})
+        a = body["items"][0]["accounts"]
+        self.assertEqual(
+            [(x["id"], x["kind"]) for x
+             in a],
+            [("ira", "investment")])
+        self.assertEqual(
+            self.listed.call_args_list, [
+                mock.call("access-a"),
+                mock.call("access-b"),
+            ])
+
+    def test_account_list_fails(self):
+        self.patch(
+            "lessmoney.plaid.sync",
+            return_value={})
+        self.listed.side_effect = \
+            plaid.PlaidError(
+                "ITEM_LOGIN_REQUIRED")
+        _, body = call(api.sync, {})
+        self.assertEqual(
+            body["items"][0]["error"],
+            "reconnect")
     def test_one_page_per_item(self):
         pages = {
             "access-a": PAGE_A,

@@ -81,7 +81,7 @@ struct BankView: View {
       )
       .foregroundStyle(.orange)
       ForEach(status.signIn, id: \.self) {
-        Text($0)
+        Text($0).testID("bankText")
       }
     }
   }

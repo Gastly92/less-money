@@ -1,23 +1,16 @@
 import XCTest
 
-/// The empty overview offers sample
-/// accounts, and shows them once asked.
+/// With no accounts, the overview opens
+/// the Bank screen, where banks are linked.
 final class OverviewTests: XCTestCase {
   @MainActor
-  func testSampleAccounts() {
+  func testEmptyOpensBank() {
     let app = App.start(
       screen: .overviewEmpty
     )
-    let bar = app.bar("Overview")
-    XCTAssertTrue(bar.appears())
-    let show = app.button(
-      "Show sample accounts"
-    )
-    XCTAssertTrue(show.appears())
-    show.tap()
-    let checking = app.text(
-      "Everyday Checking"
-    )
-    XCTAssertTrue(checking.appears())
+    let open = app.button("Open Bank")
+    XCTAssertTrue(open.appears())
+    open.tap()
+    XCTAssertTrue(app.bar("Bank").appears())
   }
 }

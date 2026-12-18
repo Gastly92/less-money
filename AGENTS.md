@@ -30,10 +30,9 @@ uploading) runs in CI.
   `docs/STATUS.md` (read it first, keep
   it current). So far: the
   overview (balances by kind, totals per
-  currency, recent activity) on sample
-  accounts stored on the phone, the
-  Home Screen widget, and Plaid Sandbox
-  banks synced from the backend (the
+  currency, recent activity), the Home
+  Screen widget, and Plaid Sandbox banks
+  synced from the backend (the
   Bank screen; `Refresher`, `Syncing`,
   token in the Keychain via `Tokens`;
   `docs/BACKEND.md`, "The app").
@@ -516,13 +515,18 @@ uploading) runs in CI.
   restructure the code or ask the user.
 - Saved data (SwiftData) must never be
   lost. The models are in
-  `Models/Schema.swift` (`SchemaV2`, used
-  through the aliases `Account` and
-  `Entry`; `SchemaV1` is the sample item
-  TestFlight 0.0.1 stored), frozen from
-  the first release on: never edit a
-  released schema. To change a stored
-  model, follow the steps in that file: a
+  `Models/Schema.swift` (`SchemaV3`, used
+  through the aliases `Account`, `Entry`
+  and `Bank`; `SchemaV1` is the sample
+  item TestFlight 0.0.1 stored), frozen
+  from the first App Store release on:
+  never edit a released schema. Until
+  then a TestFlight schema may change in
+  place only when the maintainer agrees
+  to delete and reinstall the app (0.5.1
+  added `isClosed` to `SchemaV3`). To
+  change a stored model, follow the
+  steps in that file: a
   new schema version, a migration stage,
   and a test that the previous version's
   data opens (`StoreTests`). `AppStore`
@@ -533,9 +537,17 @@ uploading) runs in CI.
   screens that need it in UI tests,
   snapshots and App Store screenshots
   (`ScreenID.sample`, or launching with
-  `-seedData`). The empty overview also
-  offers it to people trying the app, so
-  its names are translated.
+  `-seedData`): replies shaped like the
+  backend's `/api/sync`, with Plaid
+  Sandbox's names, stored through
+  `Syncing` as a refresh would. Names
+  banks send aren't translated, so their
+  `Text` gets `.testID("bankText")`,
+  which `LocalizationTests` lets through.
+  The app itself has no sample data: with
+  no bank, the overview opens the Bank
+  screen. Sample data 0.5.0 saved goes
+  only with a reinstall.
 - The Xcode project is generated from
   `project.yml` by XcodeGen. Never add a
   `.xcodeproj`; put new source files under

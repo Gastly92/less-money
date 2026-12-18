@@ -1,251 +1,259 @@
 import Foundation
 import SwiftData
 
-/// Made-up accounts and transactions: for
-/// tests, screenshots, and trying the app
-/// (the empty overview offers them). Their
-/// names are translated, as someone trying
-/// the app reads them.
+/// Sandbox banks for tests, screenshots and
+/// UI tests: replies shaped like the
+/// backend's `POST /api/sync` (`SyncReply`),
+/// stored through `Syncing` as a refresh
+/// stores them. The names are Plaid
+/// Sandbox's, untranslated like any bank's.
+@MainActor
 enum SeedData {
-  static let hour: TimeInterval =
-    3600
-
-  /// Which sample accounts to add.
+  /// Which banks to add.
   enum Sample {
-    /// One account of each kind, with
-    /// recent transactions.
+    /// Checking, savings, a card and an
+    /// IRA, with recent transactions.
     case everyKind
-    /// One in euros that's out of date,
-    /// and one with no balance.
+    /// A bank in euros that's out of date,
+    /// and an account with no balance.
     case gaps
-    /// The credit card and its
-    /// transactions, one still pending.
+    /// A credit card and its transactions,
+    /// one still pending.
     case card
-    /// A bank linked through Plaid: its
-    /// accounts and transactions.
+    /// Checking, a card and a loan.
     case linked
     /// The same bank, wanting its sign-in
     /// again.
     case signIn
   }
 
-  /// Adds `sample`, as of a few hours
-  /// before `now`.
+  /// Stores `sample` as refreshes up to
+  /// `now` would have.
   static func insert(
     into context: ModelContext,
     now: Date = .now,
     _ sample: Sample = .everyKind
   ) {
-    switch sample {
+    for (pages, when) in replies(
+      sample, now: now
+    ) {
+      _ = try? store(pages, when, context)
+    }
+  }
+
+  /// Reads `pages` as a reply that came
+  /// `when` and stores it.
+  private static func store(
+    _ pages: [JSON],
+    _ when: Date,
+    _ context: ModelContext
+  ) throws -> Syncing.Round {
+    let data = try JSONSerialization.data(
+      withJSONObject: ["items": pages]
+    )
+    let reply = try JSONDecoder().decode(
+      SyncReply.self, from: data
+    )
+    var staged = Syncing.Staged()
+    return try Syncing.apply(
+      reply,
+      staged: &staged,
+      in: context,
+      now: when
+    )
+  }
+
+  /// Each reply in turn, with when it
+  /// came. Each lists every bank, as the
+  /// backend's do: one left out is removed.
+  private static func replies(
+    _ sample: Sample,
+    now: Date
+  ) -> [([JSON], Date)] {
+    let unreachable = failed(
+      "euro", "unavailable"
+    )
+    let signIn = failed(
+      "bank", "reconnect"
+    )
+    return switch sample {
     case .everyKind:
-      insertEveryKind(
-        into: context,
-        now: now
-      )
-    case .gaps:
-      insertGaps(into: context, now: now)
+      [([everyKind(now)], now)]
     case .card:
-      insertCard(into: context, now: now)
-    case .linked, .signIn:
-      insertLinked(
-        into: context,
-        now: now,
-        signIn: sample == .signIn
-      )
-    }
-    // Saving links each transaction into
-    // its account's list (the other side of
-    // `Entry.account`) before anything reads
-    // it.
-    try? context.save()
-  }
-
-  /// A made-up purchase at `now`, on the
-  /// first account by name (none if there
-  /// are no accounts), to see the widget
-  /// update.
-  static func purchase(
-    in context: ModelContext,
-    at now: Date
-  ) {
-    var first = FetchDescriptor<Account>(
-      sortBy: [SortDescriptor(\.name)]
-    )
-    first.fetchLimit = 1
-    let id = now.timeIntervalSince1970
-    let entry = Entry(
-      sourceID: "p\(id)",
-      payee: String(localized: "Bakery"),
-      amount: money(-650),
-      date: now
-    )
-    context.insert(entry)
-    entry.account = try? context
-      .fetch(first).first
-    try? context.save()
-  }
-
-  private static func insertEveryKind(
-    into context: ModelContext,
-    now: Date
-  ) {
-    let checking = Account(
-      name: String(
-        localized: "Everyday Checking"
-      ),
-      kind: .checking,
-      balance: money(248_137),
-      asOf: now - 2 * hour
-    )
-    context.insert(checking)
-    insertCard(into: context, now: now)
-    for account in saved(now: now) {
-      context.insert(account)
-    }
-    add(
+      [([card(now)], now)]
+    case .linked:
+      [([linked(now)], now)]
+    case .gaps:
       [
-        Entry(
-          sourceID: "k0",
-          payee: String(
-            localized: "Paycheck"
-          ),
-          amount: money(215_000),
-          date: now - 24 * hour
-        ),
-      ],
-      to: checking,
-      in: context
-    )
-  }
-
-  private static func insertCard(
-    into context: ModelContext,
-    now: Date
-  ) {
-    let card = Account(
-      name: String(
-        localized: "Travel Rewards Card"
-      ),
-      kind: .credit,
-      balance: money(61_245),
-      asOf: now - 2 * hour
-    )
-    context.insert(card)
-    add(
-      spending(now: now),
-      to: card,
-      in: context
-    )
-  }
-
-  /// Money set aside: savings as of two
-  /// hours ago, investments as of a day.
-  private static func saved(
-    now: Date
-  ) -> [Account] {
-    [
-      Account(
-        name: String(
-          localized: "Rainy Day Savings"
-        ),
-        kind: .savings,
-        balance: money(820_000),
-        asOf: now - 2 * hour
-      ),
-      Account(
-        name: String(
-          localized: "Retirement Fund"
-        ),
-        kind: .investment,
-        balance: money(4_531_092),
-        asOf: now - 24 * hour
-      ),
-    ]
-  }
-
-  /// The card's transactions: two today, one
-  /// still pending, and one two days ago.
-  private static func spending(
-    now: Date
-  ) -> [Entry] {
-    let spent = now - 3 * hour
-    return [
-      Entry(
-        sourceID: "c2",
-        payee: String(
-          localized: "Corner Market"
-        ),
-        amount: money(-4218),
-        date: spent,
-        isPending: true
-      ),
-      Entry(
-        sourceID: "c1",
-        payee: String(
-          localized: "City Transit"
-        ),
-        amount: money(-290),
-        date: spent
-      ),
-      Entry(
-        sourceID: "c0",
-        payee: String(
-          localized: "Coffee Bar"
-        ),
-        amount: money(-475),
-        date: now - 48 * hour
-      ),
-    ]
-  }
-
-  /// An account in another currency that
-  /// hasn't updated in five days, and one
-  /// the source gave no balance for.
-  private static func insertGaps(
-    into context: ModelContext,
-    now: Date
-  ) {
-    context.insert(
-      Account(
-        name: String(
-          localized: "Euro Account"
-        ),
-        kind: .checking,
-        balance: money(125_000),
-        asOf: now - 120 * hour,
-        currency: "EUR"
-      )
-    )
-    context.insert(
-      Account(
-        name: String(
-          localized: "Old Brokerage"
-        ),
-        kind: .investment,
-        balance: nil,
-        asOf: nil
-      )
-    )
-  }
-
-  /// `entries`, on `account`.
-  static func add(
-    _ entries: [Entry],
-    to account: Account,
-    in context: ModelContext
-  ) {
-    for entry in entries {
-      context.insert(entry)
-      entry.account = account
+        ([euro], now - 120 * hour),
+        ([unreachable, brokerage], now),
+      ]
+    case .signIn:
+      [
+        ([linked(now)], now - hour),
+        ([signIn], now),
+      ]
     }
   }
 
-  /// An exact amount from cents (a decimal
-  /// literal would go through a binary
-  /// double and come out a hair off).
-  static func money(
-    _ cents: Int
-  ) -> Decimal {
-    Decimal(cents) / 100
+  private static func everyKind(
+    _ now: Date
+  ) -> JSON {
+    page(
+      "bank",
+      accounts: [
+        checking, savings, creditCard, ira,
+      ],
+      added: spending(now) + [refund(now)]
+    )
+  }
+
+  private static func card(
+    _ now: Date
+  ) -> JSON {
+    page(
+      "bank",
+      accounts: [creditCard],
+      added: spending(now)
+    )
+  }
+
+  private static func linked(
+    _ now: Date
+  ) -> JSON {
+    let climb = entry(
+      "climb",
+      on: "chk",
+      "Touchstone Climbing",
+      amount: "-78.50",
+      day: day(0, before: now),
+      pending: true
+    )
+    return page(
+      "bank",
+      accounts: [
+        checking, creditCard, studentLoan,
+      ],
+      added: [climb, refund(now)]
+    )
+  }
+
+  private static var euro: JSON {
+    page(
+      "euro",
+      accounts: [
+        account(
+          "eur",
+          "Plaid Euro Checking",
+          kind: .checking,
+          balance: "1250.00",
+          currency: "EUR"
+        ),
+      ]
+    )
+  }
+
+  private static var brokerage: JSON {
+    page(
+      "brokerage",
+      accounts: [
+        account(
+          "brk",
+          "Plaid Brokerage",
+          kind: .investment,
+          balance: nil
+        ),
+      ]
+    )
+  }
+
+  private static var checking: JSON {
+    account(
+      "chk",
+      "Plaid Checking",
+      kind: .checking,
+      balance: "110.00"
+    )
+  }
+
+  private static var savings: JSON {
+    account(
+      "sav",
+      "Plaid Saving",
+      kind: .savings,
+      balance: "210.00"
+    )
+  }
+
+  private static var creditCard: JSON {
+    account(
+      "card",
+      "Plaid Credit Card",
+      kind: .credit,
+      balance: "410.00"
+    )
+  }
+
+  private static var ira: JSON {
+    account(
+      "ira",
+      "Plaid IRA",
+      kind: .investment,
+      balance: "320.76"
+    )
+  }
+
+  private static var studentLoan: JSON {
+    account(
+      "loan",
+      "Plaid Student Loan",
+      kind: .loan,
+      balance: "65262.00"
+    )
+  }
+
+  /// The card's: two today, one still
+  /// pending, and one two days ago.
+  private static func spending(
+    _ now: Date
+  ) -> [JSON] {
+    let today = day(0, before: now)
+    return [
+      entry(
+        "uber",
+        on: "card",
+        "Uber",
+        amount: "-6.33",
+        day: today
+      ),
+      entry(
+        "mcd",
+        on: "card",
+        "McDonald's",
+        amount: "-12.00",
+        day: today,
+        pending: true
+      ),
+      entry(
+        "spark",
+        on: "card",
+        "SparkFun",
+        amount: "-89.40",
+        day: day(2, before: now)
+      ),
+    ]
+  }
+
+  /// Money in on checking, yesterday.
+  private static func refund(
+    _ now: Date
+  ) -> JSON {
+    entry(
+      "united",
+      on: "chk",
+      "United Airlines",
+      amount: "500.00",
+      day: day(1, before: now)
+    )
   }
 }

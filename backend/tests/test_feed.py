@@ -161,7 +161,18 @@ class Pages(unittest.TestCase):
             "accounts": [], "added": [],
             "modified": [], "removed": [],
             "cursor": "", "more": False,
+            "preparing": False,
         })
+
+    def test_preparing(self):
+        out = feed.page({
+            "transactions_update_status":
+                "NOT_READY"})
+        self.assertTrue(out["preparing"])
+        done = feed.page({
+            "transactions_update_status":
+                "INITIAL_UPDATE_COMPLETE"})
+        self.assertFalse(done["preparing"])
 
 
 if __name__ == "__main__":

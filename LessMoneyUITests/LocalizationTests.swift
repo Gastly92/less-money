@@ -10,11 +10,12 @@ final class LocalizationTests: XCTestCase {
   @MainActor
   func testEveryScreen() {
     let check = LocalizationCheck(
-      // The system's own text: formatted
-      // amounts and dates, and an error
-      // description.
+      // The system's own text (formatted
+      // amounts and dates, an error
+      // description), and names banks send.
       systemIDs: [
         "amount", "date", "errorDetails",
+        "bankText",
       ]
     )
     check.run(ScreenID.allCases)

@@ -7,19 +7,8 @@
 # with a # comment saying why. Lines of
 # only brackets or quotes are skipped.
 
-# The tap that adds the sample accounts
-# (pictured as the overview; OverviewTests
-# taps it).
-OverviewView.swift
-  private func showSample() {
-  SeedData.insert(into: context, now: now)
-
-# The tap that adds a sample purchase
-# (WidgetTests taps it).
-WidgetSettingsView.swift
-  private func addPurchase() {
-  SeedData.purchase(in: context, at: now)
 # Try again (WidgetTests taps it).
+WidgetSettingsView.swift
   private func retry() {
   let saved = writer.save { preview }
   unsaved = saved.warns(unsaved)

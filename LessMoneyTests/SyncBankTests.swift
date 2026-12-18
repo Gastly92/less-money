@@ -11,13 +11,11 @@ final class SyncBankTests: XCTestCase,
 
   /// A bank the backend no longer lists
   /// goes with its accounts and
-  /// transactions; sample accounts stay,
+  /// transactions; other accounts stay,
   /// even with the same IDs.
   func testRemovedBankGoes() throws {
     let context = try context()
-    SeedData.insert(
-      into: context, now: now, .card
-    )
+    try insertOther(c0: context)
     try apply(
       [
         Pages.page(
@@ -45,7 +43,7 @@ final class SyncBankTests: XCTestCase,
     )
     XCTAssertEqual(
       try entries(context).map(\.sourceID),
-      ["c0", "c1", "c2", "t1"]
+      ["c0", "t1"]
     )
     let banks = try context.fetch(
       FetchDescriptor<Bank>()
@@ -53,6 +51,29 @@ final class SyncBankTests: XCTestCase,
     XCTAssertEqual(
       banks.map(\.itemID), ["i1"]
     )
+  }
+
+  /// An account from elsewhere, with a
+  /// transaction "c0" like a bank's.
+  private func insertOther(
+    c0 context: ModelContext
+  ) throws {
+    let other = Account(
+      name: "Other",
+      kind: .credit,
+      balance: nil,
+      asOf: nil
+    )
+    context.insert(other)
+    let kept = Entry(
+      sourceID: "c0",
+      payee: "Other",
+      amount: -1,
+      date: now
+    )
+    context.insert(kept)
+    kept.account = other
+    try context.save()
   }
 
   /// Errors: a sign-in flags the bank (a

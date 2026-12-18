@@ -4,12 +4,10 @@ import SwiftUI
 /// Every account, grouped by kind, under
 /// totals per currency, then the latest
 /// transactions. With no accounts, it
-/// offers the sample ones. A linked bank
+/// points to the Bank screen. A linked bank
 /// that wants its sign-in, or a refresh
 /// that failed, shows first.
 struct OverviewView: View {
-  @Environment(\.modelContext)
-  private var context
   @Environment(\.now)
   private var now
   @Query(sort: \Account.name)
@@ -166,6 +164,7 @@ struct OverviewView: View {
     }
   }
 
+  /// No accounts: how to link a bank.
   private var empty: some View {
     ContentUnavailableView {
       Label(
@@ -174,19 +173,17 @@ struct OverviewView: View {
       )
     } description: {
       Text("""
-        Try the app with sample accounts. \
-        They stay on this iPhone.
+        Open Bank to save your token and \
+        link a bank on the setup page. Its \
+        accounts show here.
         """)
     } actions: {
-      Button(
-        "Show sample accounts",
-        action: showSample
+      NavigationLink(
+        "Open Bank",
+        destination: bank
       )
       .buttonStyle(.borderedProminent)
+      .testID("openBank")
     }
-  }
-
-  private func showSample() {
-    SeedData.insert(into: context, now: now)
   }
 }

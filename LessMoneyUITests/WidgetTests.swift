@@ -1,8 +1,7 @@
 import XCTest
 
 /// The widget's settings: reached from the
-/// overview, a sample purchase shows in the
-/// preview, and a failed change stays
+/// overview, and a failed change stays
 /// reported.
 final class WidgetTests: XCTestCase {
   @MainActor
@@ -13,19 +12,6 @@ final class WidgetTests: XCTestCase {
     link.tap()
     let bar = app.bar("Widget")
     XCTAssertTrue(bar.appears())
-  }
-
-  @MainActor
-  func testSamplePurchaseShowsInPreview() {
-    let app = App.start(screen: .widgetOn)
-    let add = app.button(
-      "Add a sample purchase"
-    )
-    XCTAssertTrue(add.appears())
-    let bakery = app.text("Bakery")
-    XCTAssertFalse(bakery.exists)
-    add.tap()
-    XCTAssertTrue(bakery.appears())
   }
 
   /// A change that couldn't be applied

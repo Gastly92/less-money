@@ -113,6 +113,12 @@ and the app token, never data in a URL:
   app keeps each bank's cursor and sends
   it back only after storing that page,
   so the server never skips a change.
+  Accounts come from `/accounts/get`,
+  since Plaid's sync lists only
+  accounts with transactions in that
+  page, never investment ones.
+  `preparing` says Plaid hasn't got a
+  new bank's transactions yet.
 
 ### The setup page
 
@@ -166,13 +172,23 @@ them with that cursor in one save, as
 Plaid asks: a run Plaid starts again, or
 one cut short, stores nothing. A bank
 the reply no longer lists is removed
-with its accounts and transactions. If
+with its accounts and transactions. An
+account a bank no longer lists (each
+page lists every open one) is kept as
+closed: out of the balances and totals,
+its transactions still shown.
+If
 the backend can't be reached or says a
 bank is unavailable, what's saved stays
 and the screen says the refresh failed;
-a bank that wants its sign-in again is
+while Plaid is still getting a new
+bank's transactions, the screen says so
+and to refresh again in a minute; a
+bank that wants its sign-in again is
 flagged on the overview. Linking and
 removing banks stays on the setup page.
+With no bank linked, the overview is
+empty and opens the Bank screen.
 
 ### Setting it up (from the iPhone)
 

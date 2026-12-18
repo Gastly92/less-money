@@ -161,6 +161,22 @@ class Calls(Base):
         self.assertEqual(
             web.sent[1][2]["cursor"], "c1")
 
+    def test_accounts(self):
+        web = self.fake(
+            (200, {"accounts": [{
+                "account_id": "x"}]}),
+            (200, {}))
+        self.assertEqual(
+            plaid.accounts("acc"),
+            [{"account_id": "x"}])
+        self.assertEqual(
+            plaid.accounts("acc"), [])
+        path, body = web.sent[0][1:3]
+        self.assertTrue(path.endswith(
+            "/accounts/get"))
+        self.assertEqual(
+            body, {"access_token": "acc"})
+
     def test_item_error(self):
         self.fake(
             (200, {"item": {"error": {

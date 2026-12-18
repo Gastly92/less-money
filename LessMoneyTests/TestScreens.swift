@@ -22,7 +22,7 @@ enum TestScreens {
   private static var stores: [ModelContainer]
     = []
 
-  /// `screen`, with the sample accounts
+  /// `screen`, with the Sandbox banks
   /// where it needs them.
   static func page(
     _ screen: ScreenID

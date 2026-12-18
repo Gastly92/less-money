@@ -10,7 +10,7 @@ struct Shot {
   let dark: Bool
   let view: AnyView
 
-  /// `view` (e.g. a `ScreenHost` with sample
+  /// `view` (e.g. a `ScreenHost` with seed
   /// data) under `caption`, saved as
   /// `name`, in dark mode if `dark`.
   /// Captions are short phrases that add to

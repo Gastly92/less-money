@@ -10,6 +10,9 @@ enum SyncResult: String {
   case failed
   /// The backend didn't accept the token.
   case refused
+  /// It worked, but Plaid hasn't got a
+  /// newly linked bank's transactions yet.
+  case preparing
 
   /// The setting with the last result.
   static let key = "syncResult"
@@ -60,7 +63,10 @@ struct BankStatus {
         .map(\.itemID)
     )
     signIn = accounts
-      .filter { stuck.contains($0.bankID) }
+      .filter {
+        stuck.contains($0.bankID)
+          && !$0.isClosed
+      }
       .map(\.name)
       .sorted()
     needsSignIn = !stuck.isEmpty
@@ -100,7 +106,8 @@ struct BankStatus {
   }
 
   /// What went wrong in the last refresh,
-  /// if anything.
+  /// or what it still waits on, if
+  /// anything.
   var problem: String? {
     switch result {
     case .failed:
@@ -112,6 +119,12 @@ struct BankStatus {
       String(localized: """
         The backend didn't accept the \
         token. Save it again.
+        """)
+    case .preparing:
+      String(localized: """
+        Plaid is still getting the \
+        transactions. Refresh again in a \
+        minute.
         """)
     case .done, nil:
       nil

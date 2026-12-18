@@ -181,6 +181,10 @@ extension SchemaV3 {
     /// The `Bank` it came from (its
     /// `itemID`). Empty for sample accounts.
     var bankID: String = ""
+    /// The bank no longer lists it: shown
+    /// in no balance or total, its
+    /// transactions kept.
+    var isClosed = false
     @Relationship(
       deleteRule: .cascade,
       inverse: \Entry.account

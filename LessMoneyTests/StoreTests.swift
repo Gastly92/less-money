@@ -63,7 +63,6 @@ final class StoreTests: XCTestCase {
       )
       let context = store.mainContext
       SeedData.insert(into: context)
-      SeedData.insert(into: context, .gaps)
     }
 
     let store = try AppStore.open(
@@ -76,23 +75,25 @@ final class StoreTests: XCTestCase {
         ($0.name, $0)
       }
     )
-    let checking =
-      byName["Everyday Checking"]
+    let checking = byName["Plaid Checking"]
     XCTAssertEqual(
       checking?.balance,
-      Decimal(string: "2481.37")
+      Decimal(string: "110.00")
     )
     XCTAssertEqual(
       checking?.entries?.map(\.payee),
-      ["Paycheck"]
+      ["United Airlines"]
     )
     XCTAssertEqual(
-      byName["Euro Account"]?.currency, "EUR"
+      byName["Plaid IRA"]?.balance,
+      Decimal(string: "320.76")
     )
-    XCTAssertNil(
-      byName["Old Brokerage"]?.balance
+    XCTAssertEqual(
+      byName["Plaid Credit Card"]?
+        .entries?.count,
+      3
     )
-    XCTAssertEqual(accounts.count, 6)
+    XCTAssertEqual(accounts.count, 4)
   }
 
   /// A store TestFlight 0.4 wrote

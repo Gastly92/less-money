@@ -298,6 +298,12 @@ def sync_one(item: str,
     try:
         page = feed.page(
             plaid.sync(access, cursor))
+        # Every open account, not just
+        # those the sync page lists: the
+        # app closes any it doesn't name.
+        page["accounts"] = [
+            feed.account(a) for a in
+            plaid.accounts(access)]
     except plaid.PlaidError as err:
         page = {"error": {
             RECONNECT: "reconnect",
