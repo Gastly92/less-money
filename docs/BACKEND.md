@@ -74,9 +74,13 @@ All in the resource group
   goes to GitHub Pages, so neither holds
   a token, an OAuth parameter or an
   account. The app logs only Plaid's
-  error codes and request IDs. Check
-  this again before live data (roadmap
-  PR 6).
+  error codes and request IDs. Checked
+  on 2026-12-18 over 7 days of Sandbox
+  use: nothing found (below, "Checking
+  the logs for secrets").
+  Check again after the first live link
+  (roadmap 6) and once linking moves
+  into the app (roadmap 7).
 - HTTPS only (TLS 1.2+), and every
   response says `Cache-Control: no-store`.
 
@@ -186,7 +190,8 @@ bank's transactions, the screen says so
 and to refresh again in a minute; a
 bank that wants its sign-in again is
 flagged on the overview. Linking and
-removing banks stays on the setup page.
+removing banks stays on the setup page
+until roadmap 7 moves it into the app.
 With no bank linked, the overview is
 empty and opens the Bank screen.
 
@@ -296,6 +301,97 @@ budget.
   purges the Key Vault and deletes the
   token. Then delete the `staging`
   environment in GitHub.
+
+## Checking the logs for secrets
+
+Roadmap 5 asks that Azure's request
+telemetry keep no token, OAuth return
+parameter or account identifier. Two
+read-only queries check the stored logs
+from Safari's Cloud Shell. Neither prints
+a value it finds.
+
+The first counts, per table over the last
+7 days, rows with a query string, a Plaid
+token (`access-sandbox-…` and the like), a
+64-character hex string (the app token's
+shape), a 37-character run (the shape of
+Plaid's Item and account IDs), the words
+`access_token`, `public_token`,
+`oauth_state_id`, `account_id`, `bearer`
+or `authorization`, or a saved client IP:
+
+```
+cd ~/less-money
+. backend/infra/common.sh
+export AZURE_EXTENSION_USE_DYNAMIC_INSTALL=yes_without_prompt
+export AZURE_EXTENSION_DYNAMIC_INSTALL_ALLOW_PREVIEW=true
+ws=$(az monitor log-analytics workspace show -g "$group" -n "$(output workspace)" --query customerId -o tsv)
+az monitor log-analytics query -w "$ws" -o tsv --query "[].Line" --analytics-query '
+union withsource=Table isfuzzy=true AppRequests, AppTraces, AppExceptions, AppDependencies
+| where TimeGenerated > ago(7d)
+| extend Row = tostring(pack_all())
+| summarize Rows = count(),
+    Query = countif(tostring(Url) contains "?"),
+    Tokens = countif(Row matches regex @"(access|public|link)-(sandbox|development|production)-"),
+    Hex64 = countif(Row matches regex @"[0-9a-fA-F]{64}"),
+    Ids = countif(Row matches regex @"[A-Za-z0-9]{37}"),
+    Words = countif(Row has_any ("access_token", "public_token", "oauth_state_id", "account_id", "bearer", "authorization")),
+    IPs = countif(isnotempty(ClientIP) and ClientIP != "0.0.0.0")
+  by Table
+| project Line = strcat(Table, ": ", Rows, " rows; query strings ", Query, "; Plaid tokens ", Tokens, "; 64-hex ", Hex64, "; 37-char IDs ", Ids, "; key words ", Words, "; client IPs ", IPs)'
+```
+
+Clean means 0 for every count after the
+rows. "37-char IDs" also matches long
+names that aren't IDs. The second query
+shows where those sit: the table, time,
+operation, the column, and 40 characters
+either side, with the match cut to its
+first 4 characters and its length, and
+any other run of 16 or more letters and
+digits shown as `#`:
+
+```
+cd ~/less-money
+. backend/infra/common.sh
+export AZURE_EXTENSION_USE_DYNAMIC_INSTALL=yes_without_prompt
+export AZURE_EXTENSION_DYNAMIC_INSTALL_ALLOW_PREVIEW=true
+ws=$(az monitor log-analytics workspace show -g "$group" -n "$(output workspace)" --query customerId -o tsv)
+az monitor log-analytics query -w "$ws" -o tsv --query "[].Line" --analytics-query '
+union withsource=Table isfuzzy=true AppExceptions, AppTraces
+| where TimeGenerated > ago(7d)
+| extend Bag = pack_all()
+| where tostring(Bag) matches regex @"[A-Za-z0-9]{37}"
+| mv-apply Key = bag_keys(Bag) to typeof(string) on (
+    extend Val = replace_string(tostring(Bag[Key]), "\n", " ")
+    | where Val matches regex @"[A-Za-z0-9]{37}")
+| extend M = extract(@"[A-Za-z0-9]{37,}", 0, Val)
+| extend Pos = indexof(Val, M)
+| extend Before = substring(Val, max_of(Pos - 40, 0), min_of(Pos, 40)),
+    After = substring(Val, Pos + strlen(M), 40)
+| extend Before = replace_regex(Before, @"[A-Za-z0-9]{16,}", "#"),
+    After = replace_regex(After, @"[A-Za-z0-9]{16,}", "#")
+| order by TimeGenerated asc
+| take 40
+| project Line = strcat(Table, " ", format_datetime(TimeGenerated, "MM-dd HH:mm"), " ", tostring(Bag["OperationName"]), " ", Key, ": ...", Before, "[", substring(M, 0, 4), "+", strlen(M), " chars]", After, "...")'
+```
+
+If the search is for AppRequests or
+AppDependencies too, add them to the
+`union` line.
+
+Result on 2026-12-18 (7 days, Sandbox):
+AppRequests 92 rows, AppTraces 278,
+AppExceptions 3, every count 0 except 14
+"37-char" rows (11 traces, 3
+exceptions). All 14 were Azure's own
+names: trace event names starting
+`Func` or `Prim`, feature-flag names
+starting `Enab` in host startup traces,
+and, in the exceptions' stack traces,
+`TaskAwaiter.HandleNonSuccessAndDebuggerNotification`.
+No Plaid ID, so no redaction was needed.
 
 ## What it costs
 
