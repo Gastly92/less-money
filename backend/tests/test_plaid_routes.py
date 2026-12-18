@@ -476,13 +476,11 @@ class Sync(Base):
             return_value={"accounts": [{
                 "account_id": "acc"}]})
         _, body = call(api.sync, {})
-        item = body["items"][0]
-        a = item["accounts"]
+        a = body["items"][0]["accounts"]
         self.assertEqual(
             [(x["id"], x["kind"]) for x
              in a],
             [("ira", "investment")])
-        self.assertTrue(item["complete"])
         self.assertEqual(
             self.listed.call_args_list, [
                 mock.call("access-a"),
@@ -500,9 +498,6 @@ class Sync(Base):
         self.assertEqual(
             body["items"][0]["error"],
             "reconnect")
-        self.assertNotIn(
-            "complete", body["items"][0])
-
     def test_one_page_per_item(self):
         pages = {
             "access-a": PAGE_A,

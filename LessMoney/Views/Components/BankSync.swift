@@ -3,9 +3,7 @@ import SwiftUI
 
 /// Refreshes linked banks when the app
 /// opens and each time it comes back
-/// (`Refresher`), first deleting sample
-/// accounts 0.5.0 could save
-/// (`LegacySamples`). Draws nothing.
+/// (`Refresher`). Draws nothing.
 struct BankSync: View {
   @Environment(\.modelContext)
   private var context
@@ -27,7 +25,6 @@ struct BankSync: View {
 
   private func refresh() async {
     if phase == .active {
-      LegacySamples.clear(from: context)
       await refresher.run(
         in: context, now: now
       )

@@ -304,7 +304,6 @@ def sync_one(item: str,
         page["accounts"] = [
             feed.account(a) for a in
             plaid.accounts(access)]
-        page["complete"] = True
     except plaid.PlaidError as err:
         page = {"error": {
             RECONNECT: "reconnect",

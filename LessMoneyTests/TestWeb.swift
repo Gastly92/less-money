@@ -155,8 +155,7 @@ enum SyncPages {
     removed: [String] = [],
     cursor: String = "c1",
     more: Bool = false,
-    preparing: Bool = false,
-    complete: Bool = false
+    preparing: Bool = false
   ) -> [String: Any] {
     [
       "item": item,
@@ -167,7 +166,6 @@ enum SyncPages {
       "cursor": cursor,
       "more": more,
       "preparing": preparing,
-      "complete": complete,
     ]
   }
 

@@ -2,13 +2,12 @@
 import SwiftData
 import XCTest
 
-/// Accounts a bank's complete list leaves
-/// out are closed: out of the overview's
-/// groups and totals and the sign-in list,
-/// their transactions kept. A partial list
-/// (older backends) closes nothing, other
-/// banks' accounts stay open, and an
-/// account listed again opens.
+/// Accounts a bank no longer lists are
+/// closed: out of the overview's groups
+/// and totals and the sign-in list, their
+/// transactions kept. Other banks'
+/// accounts stay open, and an account
+/// listed again opens.
 @MainActor
 final class SyncClosedTests: XCTestCase,
   SyncTesting {
@@ -18,8 +17,7 @@ final class SyncClosedTests: XCTestCase,
   /// bank i1 with its one account.
   private func refresh(
     _ open: [String],
-    in context: ModelContext,
-    complete: Bool = true
+    in context: ModelContext
   ) throws {
     try apply(
       [
@@ -29,8 +27,7 @@ final class SyncClosedTests: XCTestCase,
           },
           added: [
             Pages.entry("t1", account: "a1"),
-          ],
-          complete: complete
+          ]
         ),
         Pages.page(
           "i1",
@@ -50,9 +47,6 @@ final class SyncClosedTests: XCTestCase,
   func testMissingAccountCloses() throws {
     let context = try context()
     try refresh(["a0", "a1"], in: context)
-    try refresh(
-      ["a0"], in: context, complete: false
-    )
     XCTAssertEqual(
       try closed(context),
       [false, false, false]

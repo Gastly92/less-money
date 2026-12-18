@@ -128,9 +128,20 @@ extension SchemaV2 {
 
 /// Accounts, their transactions, and the
 /// banks linked through Plaid with where
-/// each one's sync stands, as TestFlight
-/// 0.5.0 stored them. Frozen: never edit
-/// it.
+/// each one's sync stands. Frozen from the
+/// first App Store release on: to change a
+/// stored model, copy these into a
+/// `SchemaV4` (the new shape), point the
+/// aliases below at it, add it and a
+/// V3 → V4 stage to `Migrations`, and keep
+/// the tests that older stores open
+/// (`StoreTests`).
+///
+/// Follows CloudKit's rules so iCloud sync
+/// can be added later without a migration:
+/// every property has a default,
+/// relationships are optional with an
+/// inverse, and nothing is unique.
 enum SchemaV3: VersionedSchema {
   static var versionIdentifier:
     Schema.Version {
@@ -170,6 +181,10 @@ extension SchemaV3 {
     /// The `Bank` it came from (its
     /// `itemID`). Empty for sample accounts.
     var bankID: String = ""
+    /// The bank no longer lists it: shown
+    /// in no balance or total, its
+    /// transactions kept.
+    var isClosed = false
     @Relationship(
       deleteRule: .cascade,
       inverse: \Entry.account
@@ -251,9 +266,9 @@ extension SchemaV3 {
 
 /// The models the app uses: the latest
 /// schema's.
-typealias Account = SchemaV4.Account
-typealias Entry = SchemaV4.Entry
-typealias Bank = SchemaV4.Bank
+typealias Account = SchemaV3.Account
+typealias Entry = SchemaV3.Entry
+typealias Bank = SchemaV3.Bank
 
 /// Every stored-data version, oldest first,
 /// and the steps between them.
@@ -264,7 +279,6 @@ enum Migrations: SchemaMigrationPlan {
       SchemaV1.self,
       SchemaV2.self,
       SchemaV3.self,
-      SchemaV4.self,
     ]
   }
 
@@ -273,9 +287,7 @@ enum Migrations: SchemaMigrationPlan {
   /// accounts and transactions. V2 → V3
   /// adds linked banks and each account's
   /// source ID and bank, empty for the
-  /// accounts already stored. V3 → V4
-  /// marks accounts closed, none at
-  /// first.
+  /// accounts already stored.
   static var stages: [MigrationStage] {
     [
       .lightweight(
@@ -285,10 +297,6 @@ enum Migrations: SchemaMigrationPlan {
       .lightweight(
         fromVersion: SchemaV2.self,
         toVersion: SchemaV3.self
-      ),
-      .lightweight(
-        fromVersion: SchemaV3.self,
-        toVersion: SchemaV4.self
       ),
     ]
   }

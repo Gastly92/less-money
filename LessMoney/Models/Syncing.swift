@@ -175,9 +175,7 @@ private final class Linked {
       for part in run + [page] {
         store(part)
       }
-      if page.complete {
-        close(page)
-      }
+      close(page)
       bank.cursor = page.cursor
       bank.needsSignIn = false
       round.preparing = round.preparing
@@ -217,8 +215,8 @@ private final class Linked {
   }
 
   /// Marks closed the bank's accounts that
-  /// `page`, listing every open one, left
-  /// out. Their transactions stay.
+  /// `page`, which lists every open one,
+  /// leaves out. Their transactions stay.
   private func close(_ page: BankPage) {
     let open = Set(page.accounts.map(\.id))
     for account in accounts.values
