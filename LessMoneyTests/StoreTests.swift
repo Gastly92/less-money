@@ -207,30 +207,37 @@ final class StoreTests: XCTestCase {
           url: url
         )
       )
-      let context = old.mainContext
-      let checking = SchemaV3.Account(
-        name: "Plaid Checking",
-        kind: .checking,
-        balance: 110,
-        asOf: nil,
-        source: .plaid
+      try insertVersion3(
+        into: old.mainContext
       )
-      checking.sourceID = "a0"
-      checking.bankID = "i0"
-      let entry = SchemaV3.Entry(
-        sourceID: "e0",
-        payee: "Shop",
-        amount: -5,
-        date: .distantPast
-      )
-      let bank = SchemaV3.Bank(itemID: "i0")
-      bank.cursor = "c1"
-      context.insert(checking)
-      context.insert(entry)
-      context.insert(bank)
-      entry.account = checking
-      try context.save()
     }
+  }
+
+  private func insertVersion3(
+    into context: ModelContext
+  ) throws {
+    let checking = SchemaV3.Account(
+      name: "Plaid Checking",
+      kind: .checking,
+      balance: 110,
+      asOf: nil,
+      source: .plaid
+    )
+    checking.sourceID = "a0"
+    checking.bankID = "i0"
+    let entry = SchemaV3.Entry(
+      sourceID: "e0",
+      payee: "Shop",
+      amount: -5,
+      date: .distantPast
+    )
+    let bank = SchemaV3.Bank(itemID: "i0")
+    bank.cursor = "c1"
+    context.insert(checking)
+    context.insert(entry)
+    context.insert(bank)
+    entry.account = checking
+    try context.save()
   }
 
   /// Each version, and a step between each

@@ -18,8 +18,8 @@ final class SyncClosedTests: XCTestCase,
   /// bank i1 with its one account.
   private func refresh(
     _ open: [String],
-    complete: Bool = true,
-    in context: ModelContext
+    in context: ModelContext,
+    complete: Bool = true
   ) throws {
     try apply(
       [
@@ -51,7 +51,7 @@ final class SyncClosedTests: XCTestCase,
     let context = try context()
     try refresh(["a0", "a1"], in: context)
     try refresh(
-      ["a0"], complete: false, in: context
+      ["a0"], in: context, complete: false
     )
     XCTAssertEqual(
       try closed(context),
