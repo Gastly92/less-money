@@ -389,7 +389,9 @@ the app: link a Sandbox bank (`user_good`,
 OAuth Bank) that returns to the app,
 cancel, Test reconnecting and reconnect,
 Remove, and a refresh with the backend
-stopped. Then run the telemetry check
+stopped ([BACKEND.md](BACKEND.md#day-to-day),
+"Stop and start"). Then run the telemetry
+check
 ([BACKEND.md](BACKEND.md#checking-the-logs-for-secrets))
 again.
 

@@ -202,11 +202,13 @@ In short:
 
 1. Make a free Plaid account at
    `dashboard.plaid.com` and copy the
-   client ID and Sandbox secret
-   (Developers, Keys).
-2. In Plaid's dashboard, add the setup
-   page's address above to Allowed
-   redirect URIs (Developers, API).
+   client ID and Sandbox secret from
+   https://dashboard.plaid.com/developers/keys
+   (Plaid's menu showed no Developers
+   item on the phone, so open the link).
+2. Add the setup page's address above
+   to Allowed redirect URIs at
+   https://dashboard.plaid.com/developers/api
 3. In Cloud Shell, run `setup.sh` again:
    it adds the Key Vault and the app's
    new settings.
@@ -216,8 +218,10 @@ In short:
 5. Open the setup page in Safari, enter
    the app's address and token, and link
    a test bank (`user_good`,
-   `pass_good`). Try Cancel, Test
-   reconnecting and Remove too.
+   `pass_good`). When Link asks for a
+   phone number, continue without one:
+   Sandbox doesn't need it. Try Cancel,
+   Test reconnecting and Remove too.
 6. In the app, open Bank, enter the same
    address and token, and save it.
 
@@ -278,6 +282,35 @@ budget.
 
 ## Day to day
 
+- **Stop and start**: to check the app
+  with the backend down (roadmap 5 and
+  7), stop the Function app in Cloud
+  Shell:
+
+  ```
+  cd ~/less-money
+  . backend/infra/common.sh
+  app=$(output appName)
+  az functionapp stop -g "$group" -n "$app"
+  az functionapp show -g "$group" -n "$app" --query state -o tsv
+  curl -s -o /dev/null -w "HTTP %{http_code}\n" "$(output url)/api/accounts"
+  ```
+
+  It prints `Stopped`, then `HTTP 403`
+  or `HTTP 503`; `HTTP 401` means it is
+  still running. Start it again with the
+  same first three lines, then:
+
+  ```
+  az functionapp start -g "$group" -n "$app"
+  az functionapp show -g "$group" -n "$app" --query state -o tsv
+  backend/infra/check.sh
+  ```
+
+  It prints `Running` and `ok` lines.
+  The first request after a start can be
+  slow: if `check.sh` fails or stalls,
+  run it again after a minute.
 - **Status**: the Azure app's Function app
   page, or the environment's deployments
   in GitHub.
