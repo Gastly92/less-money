@@ -85,7 +85,11 @@ cancellation in this scope.
   require an HTTPS return URL registered with
   Plaid; validate the return flow on iPhone
   in Sandbox first. Link a second card only
-  after proving the first round trip.
+  after proving the first round trip. Once
+  the live pilot works, move linking into
+  the app with native Link and a Universal
+  Link return, and retire the setup page
+  (roadmap PR 7).
   [Link for web](https://plaid.com/docs/link/web/)
   ·
   [Native iOS Link](https://plaid.com/docs/link/ios/)

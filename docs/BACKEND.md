@@ -74,9 +74,13 @@ All in the resource group
   goes to GitHub Pages, so neither holds
   a token, an OAuth parameter or an
   account. The app logs only Plaid's
-  error codes and request IDs. Check
-  this again before live data (roadmap
-  PR 6).
+  error codes and request IDs. Checked
+  on 2026-12-18 over 7 days of Sandbox
+  use: nothing found (below, "Checking
+  the logs for secrets").
+  Check again after the first live link
+  (roadmap 6) and once linking moves
+  into the app (roadmap 7).
 - HTTPS only (TLS 1.2+), and every
   response says `Cache-Control: no-store`.
 
@@ -186,7 +190,8 @@ bank's transactions, the screen says so
 and to refresh again in a minute; a
 bank that wants its sign-in again is
 flagged on the overview. Linking and
-removing banks stays on the setup page.
+removing banks stays on the setup page
+until roadmap 7 moves it into the app.
 With no bank linked, the overview is
 empty and opens the Bank screen.
 
@@ -296,6 +301,109 @@ budget.
   purges the Key Vault and deletes the
   token. Then delete the `staging`
   environment in GitHub.
+
+## Checking the logs for secrets
+
+Roadmap 5 asks that Azure's request
+telemetry keep no token, OAuth return
+parameter or account identifier. Two
+read-only queries check the stored logs
+from Safari's Cloud Shell. Neither prints
+a value it finds.
+
+The first counts, per table over the last
+7 days, rows with a query string, a Plaid
+token (`access-sandbox-…` and the like), a
+64-character hex string (the app token's
+shape), a 37-character run (the shape of
+Plaid's Item and account IDs), the words
+`access_token`, `public_token`,
+`oauth_state_id`, `account_id`, `bearer`
+or `authorization`, or a saved client IP:
+
+```
+cd ~/less-money
+. backend/infra/common.sh
+export AZURE_EXTENSION_USE_DYNAMIC_INSTALL=yes_without_prompt
+export AZURE_EXTENSION_DYNAMIC_INSTALL_ALLOW_PREVIEW=true
+ws=$(az monitor log-analytics workspace show -g "$group" -n "$(output workspace)" --query customerId -o tsv)
+az monitor log-analytics query -w "$ws" -o tsv --query "[].Line" --analytics-query '
+union withsource=Table isfuzzy=true AppRequests, AppTraces, AppExceptions, AppDependencies
+| where TimeGenerated > ago(7d)
+| extend Row = tostring(pack_all())
+| summarize Rows = count(),
+    Query = countif(tostring(Url) contains "?"),
+    Tokens = countif(Row matches regex @"(access|public|link)-(sandbox|development|production)-"),
+    Hex64 = countif(Row matches regex @"[0-9a-fA-F]{64}"),
+    Ids = countif(Row matches regex @"[A-Za-z0-9]{37}"),
+    Words = countif(Row has_any ("access_token", "public_token", "oauth_state_id", "account_id", "bearer", "authorization")),
+    IPs = countif(isnotempty(ClientIP) and ClientIP != "0.0.0.0")
+  by Table
+| project Line = strcat(Table, ": ", Rows, " rows; query strings ", Query, "; Plaid tokens ", Tokens, "; 64-hex ", Hex64, "; 37-char IDs ", Ids, "; key words ", Words, "; client IPs ", IPs)'
+```
+
+Clean means 0 for every count after the
+rows. "37-char IDs" also matches long
+names that aren't IDs. The second query
+sorts those matches into classes and
+prints only counts: no value, prefix,
+operation or text around a match, so it
+is safe to run on live data too. A match
+is "known .NET frame" if it is exactly
+`HandleNonSuccessAndDebuggerNotification`,
+"name-shaped" if it is only capitalised
+words (letters, no digits, like an Azure
+event or feature-flag name; a random
+Plaid ID almost never is), and
+"unverified" otherwise:
+
+```
+cd ~/less-money
+. backend/infra/common.sh
+export AZURE_EXTENSION_USE_DYNAMIC_INSTALL=yes_without_prompt
+export AZURE_EXTENSION_DYNAMIC_INSTALL_ALLOW_PREVIEW=true
+ws=$(az monitor log-analytics workspace show -g "$group" -n "$(output workspace)" --query customerId -o tsv)
+az monitor log-analytics query -w "$ws" -o tsv --query "[].Line" --analytics-query '
+union withsource=Table isfuzzy=true AppRequests, AppTraces, AppExceptions, AppDependencies
+| where TimeGenerated > ago(7d)
+| extend Bag = pack_all()
+| where tostring(Bag) matches regex @"[A-Za-z0-9]{37}"
+| mv-expand Key = bag_keys(Bag) to typeof(string)
+| extend Ms = extract_all(@"([A-Za-z0-9]{37,})", tostring(Bag[Key]))
+| mv-expand M = Ms to typeof(string)
+| where isnotempty(M)
+| extend Class = case(
+    M == "HandleNonSuccessAndDebuggerNotification", "known .NET frame",
+    M matches regex @"^([A-Z][a-z]+)+$", "name-shaped",
+    "unverified")
+| summarize Count = count() by Table, Key, Class
+| project Line = strcat(Table, " ", Key, ": ", Class, " x", Count)'
+```
+
+Each line names a table, a column and a
+class. Any "unverified" line means the
+check hasn't passed: don't paste rows or
+samples into a chat or an issue; have an
+agent write a narrower check that still
+prints only classes and counts.
+
+Result on 2026-12-18 (7 days, Sandbox):
+AppRequests 92 rows, AppTraces 278,
+AppExceptions 3, every count 0 except 14
+"37-char" rows (11 traces, 3
+exceptions). An earlier version of the
+second query, since replaced because it
+printed text around each match, showed
+all 14 were Azure's own names: trace
+event names starting `Func` or `Prim`,
+feature-flag names starting `Enab` in
+host startup traces, and, in the
+exceptions' stack traces,
+`TaskAwaiter.HandleNonSuccessAndDebuggerNotification`.
+No Plaid ID, so no redaction was needed.
+The query above hasn't been run yet; on
+the same logs it should show only known
+and name-shaped matches.
 
 ## What it costs
 

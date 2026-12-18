@@ -7,9 +7,10 @@ each with the evidence behind it. Update
 it when an item closes or a new one
 opens; delete what's done.
 
-Last updated 2026-12-17, roadmap 5
-(Plaid Sandbox), parts 1 and 2 merged,
-on the phone in 0.5.0.
+Last updated 2026-12-18: roadmap 5
+(Plaid Sandbox) is done; next is roadmap
+6, the live pilot, then 7, bank
+connections in the app.
 
 ## Shipped
 
@@ -44,91 +45,97 @@ on the phone in 0.5.0.
   waits, and the deploy after the merge
   answered in about 0.2 s.
 - No 0.4.0 build went to TestFlight:
-  the app itself didn't change.
-  0.5.0 shipped as build 5 (Dec 17);
-  `MARKETING_VERSION` is now 0.5.1;
+  the app itself didn't change. 0.5.0
+  shipped as build 5 (Dec 17), 0.5.1 as
+  build 6 (Dec 18, tag `v0.5.1-build6`);
   ship one only when asked.
-
-## Now: roadmap 5, Plaid Sandbox
-
-Part 1 (#12, `docs/BACKEND.md`,
-"Plaid Sandbox"): the backend's Plaid
-routes, Key Vault for the keys and each
-bank's access token, and the Safari
-setup page (`site/link.html`). Tested
-with Plaid and Key Vault faked; nothing
-has reached Plaid yet.
-
-- To close part 1: the maintainer makes
-  a Plaid account, registers the setup
-  page as a redirect URI, runs
-  `setup.sh` then `plaid.sh`, and links,
-  cancels, reconnects and removes a
-  Sandbox bank from the iPhone. An OAuth
-  test bank (Platypus OAuth Bank) checks
-  Safari's return. The first try
-  stopped at "Couldn't reach the app":
-  Azure answered the page's CORS
-  preflight itself (#15 sends none).
-  Then linking, cancelling,
-  reconnecting and removing all worked
-  from the iPhone (Dec 17).
-- TestFlight 0.5.0 (build 5, tag
-  `v0.5.0-build5`): the Bank screen
-  refreshed and showed the Sandbox
-  bank's checking, savings, CD, money
-  market and card, but no transactions,
-  and no investment or loan accounts.
-  Plaid's sync lists only accounts with
-  transactions in that page, so the
-  backend now reads every account from
-  `/accounts/get` (0.5.1), and the app
-  says when Plaid is still getting the
-  transactions. The transactions had
-  come (48, Sep 20 to Dec 9, checked
-  with `/api/sync` in Cloud Shell) but
-  were hidden: Recent activity and the
-  widget show the three newest, and the
-  sample ones were dated Dec 11. So
-  0.5.1 drops sample data: the empty
-  overview opens the Bank screen, and
-  tests and screenshots store
+- Roadmap 5, Plaid Sandbox end to end:
+  the backend's Plaid routes, Key Vault
+  and the Safari setup page
+  (`site/link.html`; #12, #15), and the
+  app's Bank screen and refresh (#14,
+  #17). `docs/BACKEND.md`, "Plaid
+  Sandbox", has how it works.
+- On 2026-12-17 the maintainer linked,
+  cancelled, reconnected and removed a
+  Sandbox bank on the setup page from
+  the iPhone. The first try stopped at
+  "Couldn't reach the app": Azure
+  answered the page's CORS preflight
+  itself, so the page now sends none
+  (#15).
+- 0.5.0 showed only the accounts with
+  transactions, and hid Plaid's
+  transactions behind newer sample ones.
+  0.5.1 (#17) reads every account from
+  `/accounts/get`, says when Plaid is
+  still getting a new bank's
+  transactions, and drops sample data:
+  the empty overview opens the Bank
+  screen, and tests and screenshots use
   Sandbox-style `/api/sync` replies
-  (`SeedData`). An account the bank's
-  list leaves out is closed
+  (`SeedData`). An account the bank no
+  longer lists is closed
   (`Account.isClosed`, added to
-  `SchemaV3` in place): kept with its
-  transactions, out of the totals. The
-  0.5.0 build on the phone needs a
-  delete and reinstall first: its
-  samples and store aren't cleared.
-- Part 2 (#14;
-  `docs/BACKEND.md`, "The app"): the
-  Bank screen (app token in the
-  Keychain, bound to the backend
-  address it was saved for; refresh
-  now), a refresh each time the app
-  opens, one at a time (`Refresher`,
-  `Syncing`), and `SchemaV3` (`Bank`,
-  accounts' source IDs). A bank's run of
-  pages is stored with its last cursor
-  in one save, never in part; pending
-  to posted, removals, restarts, a
-  token changed mid-refresh, a bank
-  that wants
-  its sign-in again (flagged on the
-  overview and the Bank screen) and a
-  backend that's down (the saved data
-  stays) are unit tested with fake
-  replies. The widget follows the
-  synced entries through `FeedSync`.
-- To close part 2: after part 1's
-  checks, a TestFlight build with the
-  Sandbox bank's transactions on the
-  overview and the widget, a refresh
-  with the backend stopped, and Test
-  reconnecting on the setup page
-  flagging the bank in the app.
+  `SchemaV3` in place, with a delete and
+  reinstall of 0.5.0): kept with its
+  transactions, out of the totals.
+- On 2026-12-18 the maintainer checked
+  0.5.1 (build 6) on the phone:
+  - All 16 Sandbox accounts show,
+    401(k), IRA and loans included, and
+    the totals add up.
+  - Plaid's transactions show in Recent
+    activity and in the widget.
+  - Test reconnecting on the setup page
+    flags the bank on the overview and
+    the Bank screen, balances stay, and
+    reconnecting clears the flag.
+  - Removing the bank gives the empty
+    overview. The widget's empty state
+    wasn't looked at.
+  - With the staging app stopped, a
+    refresh shows "Couldn't refresh.
+    Showing what's saved." on the
+    overview and the Bank screen; Last
+    refreshed, balances and transactions
+    stay. After a restart the app's next
+    refresh cleared it.
+  - Azure's stored telemetry over 7 days
+    held no query string, Plaid token,
+    app token, client IP or Plaid ID
+    (`docs/BACKEND.md`, "Checking the
+    logs for secrets", has the queries
+    and the result).
+- Not settled in Sandbox: a CD deposit
+  and a Gusto payroll credit showed as
+  money out. Thought to be Plaid's test
+  data rather than the app's signs, but
+  not confirmed; roadmap 6 compares real
+  signs.
+
+## Next: roadmap 6, the live pilot
+
+Needs the maintainer's approval first
+(`docs/ROADMAP.md`, 6). Recheck Plaid's
+Trial eligibility and limits, Azure
+costs and the token handling, then link
+one real card (Amex or Citi) on the
+setup page, which roadmap 5 proved.
+Nothing is started.
+
+## Then: roadmap 7, linking in the app
+
+The maintainer wants linking, reconnecting
+and removing banks done in the app, with
+Plaid's iOS SDK, and the setup page
+retired (`docs/ROADMAP.md`, 7). It needs a
+domain for the Universal Link that Plaid's
+OAuth return uses; the maintainer prefers
+Azure, and the choice between the
+backend's own address and Static Web Apps
+is still open. Keep the setup page and
+its tests until that ships.
 
 ## Open follow-ups
 

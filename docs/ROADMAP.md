@@ -16,16 +16,19 @@ Store launch.
 | 4 | Prove an authenticated Azure deploy | 1; can run after 3 | GitHub deploys a fake-data endpoint; phone maintenance and costs are verified. |
 | 5 | Plaid Sandbox end to end | 3, 4 | Safari links a fake card and the widget updates from its synced data. |
 | 6 | Private Amex/Citi pilot | 5 and maintainer approval | One real connection works first; both cards and freshness are then evaluated. |
-| 7 | Transactions screen and filters | 2; 6 informs fixes | Newest-first transactions can be searched or filtered without changing the widget. |
-| 8 | Manual balances and CSV import | 2, 7 | An offline user can use both overview and transactions. |
-| 9 | Background freshness | 6 | On-device evidence justifies the chosen refresh behavior. |
-| 10 | Self-hosting and release documentation | 6–9 as applicable | Another person can reproduce a fake-data build and understand what live setup requires. |
+| 7 | Bank connections in the app | 5; after 6 | Linking, reconnecting and removing a bank all happen in the app, and the Safari setup page is retired. |
+| 8 | Transactions screen and filters | 2; 6 informs fixes | Newest-first transactions can be searched or filtered without changing the widget. |
+| 9 | Manual balances and CSV import | 2, 8 | An offline user can use both overview and transactions. |
+| 10 | Background freshness | 6 | On-device evidence justifies the chosen refresh behavior. |
+| 11 | Self-hosting and release documentation | 6–10 as applicable | Another person can reproduce a fake-data build and understand what live setup requires. |
 
 PRs 1–6 get the phone-only flow, overview and
-widget into use. PR 7 builds the full history
-UI. PRs 8–10 can be trimmed or reordered
-based on the private pilot. Do not put off
-the maintainer's iPhone checks until release.
+widget into use. PR 7 moves bank linking from
+Safari into the app. PR 8 builds the full
+history UI. PRs 9–11 can be trimmed or
+reordered based on the private pilot. Do
+not put off the maintainer's iPhone checks
+until release.
 
 ## 1. Bootstrap from ios-template
 
@@ -175,10 +178,18 @@ inspect the request telemetry Azure stores
 on the way in, so no token, OAuth return
 parameter or account identifier is kept.
 
-Status: in two parts, both in review:
-part 1, the backend and the Safari
-setup page, and part 2, the app
-([STATUS.md](STATUS.md)).
+Status: done. Part 1, the backend and
+the Safari setup page (#12, #15), and
+part 2, the app (#14, #17). The
+maintainer checked TestFlight 0.5.1
+(build 6) on the phone on 2026-12-18,
+including a refresh with the backend
+stopped, and the request telemetry
+held no token, query string, client IP
+or Plaid ID (results in
+[STATUS.md](STATUS.md); how to run the
+telemetry check again in
+[BACKEND.md](BACKEND.md#checking-the-logs-for-secrets)).
 
 ## 6. Personal live-data pilot
 
@@ -212,7 +223,185 @@ recent-alerts widget. No app-wide promise of
 live checking, savings, or investment support
 yet.
 
-## 7. Full transactions screen
+Also check here what Sandbox couldn't
+settle: in Sandbox, a CD deposit and a
+payroll credit (Gusto) showed as money out.
+That is thought to be Plaid's test data, not
+the app's sign handling (`lessmoney/feed.py`
+makes money out negative), but it was not
+confirmed. Compare the signs of a real
+purchase, payment and refund. Run the
+telemetry check
+([BACKEND.md](BACKEND.md#checking-the-logs-for-secrets))
+again after the first live link.
+
+## 7. Bank connections in the app
+
+Move linking, reconnecting and removing a
+bank from the Safari setup page
+(`site/link.html`) into the app's Bank
+screen, with Plaid's iOS SDK (LinkKit).
+The maintainer asked for this on
+2026-12-18. It comes after the live pilot,
+so the pilot runs on the setup page that
+step 5 proved. Until this ships, keep the
+setup page and its tests as they are.
+
+**The app.** The Bank screen gets Link a
+bank, Reconnect (Link's update mode, for a
+bank flagged as wanting its sign-in) and
+Remove, and Plaid's Sandbox Test
+reconnecting (`items/reset`) somewhere
+only Sandbox banks show it. The app calls
+the routes the setup page uses today
+(`link/token`, `{"item": id}` for update
+mode, `link/exchange`, `items`,
+`items/remove`) with its token in the
+`Authorization` header, as `sync` does,
+then refreshes. Access tokens still never
+leave the server. Link's success has two
+paths, as in `site/link.js`: only a new
+bank calls `link/exchange`. A reconnect
+calls nothing but the refresh, since
+update mode keeps the Item and its access
+token
+([update mode](https://plaid.com/docs/link/update-mode/#using-update-mode)).
+Keep one LinkKit success callback from
+exchanging a reconnected bank's token as
+if it were new. Wrap LinkKit behind a
+small protocol so tests fake it (the
+coverage rule in AGENTS.md), and list
+what only the SDK's own screens draw in
+`.github/unpictured.txt`. Add the Swift
+package to `project.yml`, pinned exact,
+and check Dependabot covers it. Update
+`PrivacyInfo.xcprivacy` and
+`site/privacy.html` for Plaid Link
+running inside the app, and check the
+SDK's own privacy manifest. Bump to 0.7.0.
+
+**The backend.** `link/token` puts
+`LINK_REDIRECT` (the setup page) in each
+Link token. The app needs its own redirect
+URI, so add a second setting the app's
+request picks, keeping both while the
+setup page lives. Sandbox stays fixed in
+`lessmoney/plaid.py` unless step 6 has
+changed that.
+
+**The redirect URI.** Plaid's OAuth guide
+says an iOS app needs an https redirect
+URI, usually a blank page, with no query
+parameters, added to the dashboard's
+Allowed redirect URIs and passed as
+`redirect_uri` to `/link/token/create`. It
+must be a Universal Link for app-to-app
+sign-in (in the US, Chase and Chime at the
+time of writing), which needs LinkKit
+5.1.0 or later to test in Sandbox.
+[Plaid OAuth guide](https://plaid.com/docs/link/oauth/)
+
+A Universal Link needs its domain to serve
+`/.well-known/apple-app-site-association`
+over https, with a valid certificate and no
+redirects, and the app's
+`com.apple.developer.associated-domains`
+entitlement to name the domain
+(`applinks:<domain>`). Apple's CDN fetches
+the file, so it must be public.
+[Supporting associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains)
+GitHub Pages can't serve it here: the
+project page lives at
+`gastly92.github.io/less-money/`, and the
+file has to sit at the domain's root.
+
+**Which domain: decide with the
+maintainer.** They prefer Azure. Neither
+option has been tried; confirm each point
+against the linked docs first.
+
+- **The backend's own address**
+  (`func-lessmoney-….azurewebsites.net`).
+  Every route sits under `/api/` today;
+  `routePrefix` set to `""` in
+  `host.json` removes that prefix
+  ([HTTP trigger docs](https://learn.microsoft.com/azure/azure-functions/functions-bindings-http-webhook)),
+  so each route then spells out `api/`,
+  plus a route serving the file as JSON.
+  Untried: whether a route can start with
+  `.well-known` on Flex Consumption. The
+  catch: Application Insights stores full
+  URLs. If the Universal Link ever opens in
+  Safari instead of the app, Plaid's
+  `oauth_state_id` lands in Azure's logs,
+  which step 5 kept out by putting the
+  return on GitHub Pages. This needs the
+  query string kept out of telemetry, and
+  the telemetry check run again.
+- **Azure Static Web Apps, Free plan.**
+  A new resource in `main.bicep`, deployed
+  from GitHub, with its own
+  `….azurestaticapps.net` address. The
+  plans page calls Free "for personal
+  projects", with no SLA, 2 custom domains
+  and free certificates
+  ([plans](https://learn.microsoft.com/azure/static-web-apps/plans));
+  check the price and quotas before
+  creating it. Serve the file with a route
+  header `Content-Type: application/json`
+  in `staticwebapp.config.json`
+  ([configuration](https://learn.microsoft.com/azure/static-web-apps/configuration)),
+  and check that the `.well-known` folder
+  deploys (the docs don't say) with
+  `curl -I` on the deployed file. Its
+  requests stay out of the Function's
+  Application Insights.
+
+Outside Azure, the maintainer's own
+github.io user site or a custom domain
+would also work.
+
+**Setup the maintainer does.** Enable
+Associated Domains on the App ID in the
+Apple Developer site. Add the entitlement
+to `LessMoney/LessMoney.entitlements`,
+which `testflight.yml` already names, so
+the shared workflow signs it in and
+`entitlements.sh` checks it; run it with
+`upload` off first. Add the new redirect
+URI to Plaid's Allowed redirect URIs.
+
+Tests: linking stores nothing until
+`link/exchange` succeeds and the refresh
+after it stores the bank; leaving Link
+stores nothing; a reconnect makes no
+`link/exchange` call, keeps the same bank
+and Item, and clears the flag; Remove
+takes the bank, its accounts and
+transactions off the phone; with the
+backend unreachable, linking and removing
+say so and what's saved stays. Snapshot
+each new Bank screen state.
+
+On the phone, repeat step 5's checks from
+the app: link a Sandbox bank (`user_good`,
+`pass_good`), an OAuth test bank (Platypus
+OAuth Bank) that returns to the app,
+cancel, Test reconnecting and reconnect,
+Remove, and a refresh with the backend
+stopped. Then run the telemetry check
+([BACKEND.md](BACKEND.md#checking-the-logs-for-secrets))
+again.
+
+Once that passes, retire the setup page:
+delete `site/link.html` and its tests, the
+CORS answer and body token
+(`LINK_ORIGIN`), `LINK_REDIRECT`, and its
+entry in Plaid's Allowed redirect URIs,
+and update `docs/BACKEND.md`. No live
+institutions beyond what step 6 approved.
+
+## 8. Full transactions screen
 
 Make the existing model browsable, sorted
 newest first by default. Add account and date
@@ -226,7 +415,7 @@ synthetic data and preserve the cache when
 offline. No spending reports or budget system
 in this PR.
 
-## 8. Offline and coverage gaps
+## 9. Offline and coverage gaps
 
 Let users enter balances with as-of dates and
 import a statement CSV via Files. Show a
@@ -243,7 +432,7 @@ boundaries before promising automatic
 investment data. Reassess checking and
 savings coverage separately as well.
 
-## 9. Background refresh only if needed
+## 10. Background refresh only if needed
 
 First measure app-open and manual sync on the
 maintainer's real iPhone. If the widget still
@@ -258,7 +447,7 @@ recovery. No exact-schedule promise; no push
 infrastructure unless measured behavior
 warrants it.
 
-## 10. Self-hosting and distribution
+## 11. Self-hosting and distribution
 
 Write an iPhone-first setup guide: fork,
 fake-data TestFlight build, own Plaid team,
