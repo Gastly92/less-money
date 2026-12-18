@@ -125,58 +125,6 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertEqual(try count(asked), 4)
   }
 
-  /// A normal launch deletes the sample
-  /// accounts 0.5.0 could save, and their
-  /// transactions, keeping linked ones.
-  func testSamplesGo() throws {
-    let stored = try AppStore.open(
-      inMemory: true
-    )
-    let context = stored.mainContext
-    let old = Account(
-      name: "Everyday Checking",
-      kind: .checking,
-      balance: 1,
-      asOf: nil
-    )
-    context.insert(old)
-    let spent = Entry(
-      sourceID: "s0",
-      payee: "Bakery",
-      amount: -1,
-      date: .now
-    )
-    context.insert(spent)
-    spent.account = old
-    context.insert(
-      Account(
-        name: "Plaid Checking",
-        kind: .checking,
-        balance: 110,
-        asOf: nil,
-        source: .plaid
-      )
-    )
-    try context.save()
-    let normal = AppLaunch(
-      arguments: [],
-      open: { _ in stored },
-      alerts: { self.alerts }
-    )
-    let left = try normal.store.get()
-      .mainContext
-      .fetch(FetchDescriptor<Account>())
-    XCTAssertEqual(
-      left.map(\.name), ["Plaid Checking"]
-    )
-    XCTAssertEqual(
-      try context.fetchCount(
-        FetchDescriptor<Entry>()
-      ),
-      0
-    )
-  }
-
   /// Widget screens set the widget's
   /// settings up; the rest leave it off.
   func testWidgetScreensSetItUp() {

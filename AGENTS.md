@@ -541,9 +541,11 @@ uploading) runs in CI.
   which `LocalizationTests` lets through.
   The app itself has no sample data: with
   no bank, the overview opens the Bank
-  screen, and each launch deletes the
+  screen, and `BankSync` deletes the
   sample accounts 0.5.0 could save
-  (`LegacySamples`).
+  (`LegacySamples`) before each refresh,
+  not at launch: run from `App.init`,
+  it left the unit test host hung on CI.
 - The Xcode project is generated from
   `project.yml` by XcodeGen. Never add a
   `.xcodeproj`; put new source files under

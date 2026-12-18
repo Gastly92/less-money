@@ -91,8 +91,8 @@ has reached Plaid yet.
   widget show the three newest, and the
   sample ones were dated Dec 11. So
   0.5.1 drops sample data: the empty
-  overview opens the Bank screen, each
-  launch deletes saved samples
+  overview opens the Bank screen, saved
+  samples go before each refresh
   (`LegacySamples`), and tests and
   screenshots store Sandbox-style
   `/api/sync` replies (`SeedData`).
