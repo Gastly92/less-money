@@ -345,12 +345,17 @@ union withsource=Table isfuzzy=true AppRequests, AppTraces, AppExceptions, AppDe
 Clean means 0 for every count after the
 rows. "37-char IDs" also matches long
 names that aren't IDs. The second query
-shows where those sit: the table, time,
-operation, the column, and 40 characters
-either side, with the match cut to its
-first 4 characters and its length, and
-any other run of 16 or more letters and
-digits shown as `#`:
+sorts those matches into classes and
+prints only counts: no value, prefix,
+operation or text around a match, so it
+is safe to run on live data too. A match
+is "known .NET frame" if it is exactly
+`HandleNonSuccessAndDebuggerNotification`,
+"name-shaped" if it is only capitalised
+words (letters, no digits, like an Azure
+event or feature-flag name; a random
+Plaid ID almost never is), and
+"unverified" otherwise:
 
 ```
 cd ~/less-money
@@ -359,39 +364,46 @@ export AZURE_EXTENSION_USE_DYNAMIC_INSTALL=yes_without_prompt
 export AZURE_EXTENSION_DYNAMIC_INSTALL_ALLOW_PREVIEW=true
 ws=$(az monitor log-analytics workspace show -g "$group" -n "$(output workspace)" --query customerId -o tsv)
 az monitor log-analytics query -w "$ws" -o tsv --query "[].Line" --analytics-query '
-union withsource=Table isfuzzy=true AppExceptions, AppTraces
+union withsource=Table isfuzzy=true AppRequests, AppTraces, AppExceptions, AppDependencies
 | where TimeGenerated > ago(7d)
 | extend Bag = pack_all()
 | where tostring(Bag) matches regex @"[A-Za-z0-9]{37}"
-| mv-apply Key = bag_keys(Bag) to typeof(string) on (
-    extend Val = replace_string(tostring(Bag[Key]), "\n", " ")
-    | where Val matches regex @"[A-Za-z0-9]{37}")
-| extend M = extract(@"[A-Za-z0-9]{37,}", 0, Val)
-| extend Pos = indexof(Val, M)
-| extend Before = substring(Val, max_of(Pos - 40, 0), min_of(Pos, 40)),
-    After = substring(Val, Pos + strlen(M), 40)
-| extend Before = replace_regex(Before, @"[A-Za-z0-9]{16,}", "#"),
-    After = replace_regex(After, @"[A-Za-z0-9]{16,}", "#")
-| order by TimeGenerated asc
-| take 40
-| project Line = strcat(Table, " ", format_datetime(TimeGenerated, "MM-dd HH:mm"), " ", tostring(Bag["OperationName"]), " ", Key, ": ...", Before, "[", substring(M, 0, 4), "+", strlen(M), " chars]", After, "...")'
+| mv-expand Key = bag_keys(Bag) to typeof(string)
+| extend Ms = extract_all(@"([A-Za-z0-9]{37,})", tostring(Bag[Key]))
+| mv-expand M = Ms to typeof(string)
+| where isnotempty(M)
+| extend Class = case(
+    M == "HandleNonSuccessAndDebuggerNotification", "known .NET frame",
+    M matches regex @"^([A-Z][a-z]+)+$", "name-shaped",
+    "unverified")
+| summarize Count = count() by Table, Key, Class
+| project Line = strcat(Table, " ", Key, ": ", Class, " x", Count)'
 ```
 
-If the search is for AppRequests or
-AppDependencies too, add them to the
-`union` line.
+Each line names a table, a column and a
+class. Any "unverified" line means the
+check hasn't passed: don't paste rows or
+samples into a chat or an issue; have an
+agent write a narrower check that still
+prints only classes and counts.
 
 Result on 2026-12-18 (7 days, Sandbox):
 AppRequests 92 rows, AppTraces 278,
 AppExceptions 3, every count 0 except 14
 "37-char" rows (11 traces, 3
-exceptions). All 14 were Azure's own
-names: trace event names starting
-`Func` or `Prim`, feature-flag names
-starting `Enab` in host startup traces,
-and, in the exceptions' stack traces,
+exceptions). An earlier version of the
+second query, since replaced because it
+printed text around each match, showed
+all 14 were Azure's own names: trace
+event names starting `Func` or `Prim`,
+feature-flag names starting `Enab` in
+host startup traces, and, in the
+exceptions' stack traces,
 `TaskAwaiter.HandleNonSuccessAndDebuggerNotification`.
 No Plaid ID, so no redaction was needed.
+The query above hasn't been run yet; on
+the same logs it should show only known
+and name-shaped matches.
 
 ## What it costs
 

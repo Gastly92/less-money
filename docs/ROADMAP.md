@@ -259,7 +259,16 @@ mode, `link/exchange`, `items`,
 `items/remove`) with its token in the
 `Authorization` header, as `sync` does,
 then refreshes. Access tokens still never
-leave the server. Wrap LinkKit behind a
+leave the server. Link's success has two
+paths, as in `site/link.js`: only a new
+bank calls `link/exchange`. A reconnect
+calls nothing but the refresh, since
+update mode keeps the Item and its access
+token
+([update mode](https://plaid.com/docs/link/update-mode/#using-update-mode)).
+Keep one LinkKit success callback from
+exchanging a reconnected bank's token as
+if it were new. Wrap LinkKit behind a
 small protocol so tests fake it (the
 coverage rule in AGENTS.md), and list
 what only the SDK's own screens draw in
@@ -365,9 +374,11 @@ URI to Plaid's Allowed redirect URIs.
 Tests: linking stores nothing until
 `link/exchange` succeeds and the refresh
 after it stores the bank; leaving Link
-stores nothing; reconnecting clears the
-flag; Remove takes the bank, its accounts
-and transactions off the phone; with the
+stores nothing; a reconnect makes no
+`link/exchange` call, keeps the same bank
+and Item, and clears the flag; Remove
+takes the bank, its accounts and
+transactions off the phone; with the
 backend unreachable, linking and removing
 say so and what's saved stays. Snapshot
 each new Bank screen state.
