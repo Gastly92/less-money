@@ -79,12 +79,7 @@ struct AppLaunch {
       store = Result { try open(testing) }
     }
     guard testing else {
-      LegacyReminder.clear(from: alerts())
-      if case .success(let opened) = store {
-        LegacySamples.clear(
-          from: opened.mainContext
-        )
-      }
+      Self.clearOld(store, alerts())
       return
     }
     screen.prepare(defaults, now: .now)
@@ -98,6 +93,22 @@ struct AppLaunch {
       into: container.mainContext,
       sample
     )
+  }
+
+  /// Deletes what older versions left:
+  /// 0.0.1's reminder and 0.5.0's sample
+  /// accounts.
+  private static func clearOld(
+    _ store:
+      Result<ModelContainer, any Error>,
+    _ alerts: any Alerts
+  ) {
+    LegacyReminder.clear(from: alerts)
+    if case .success(let opened) = store {
+      LegacySamples.clear(
+        from: opened.mainContext
+      )
+    }
   }
 
   /// UI tests' refresher: no network, and

@@ -15,22 +15,7 @@ final class SyncBankTests: XCTestCase,
   /// even with the same IDs.
   func testRemovedBankGoes() throws {
     let context = try context()
-    let other = Account(
-      name: "Other",
-      kind: .credit,
-      balance: nil,
-      asOf: nil
-    )
-    context.insert(other)
-    let kept = Entry(
-      sourceID: "c0",
-      payee: "Other",
-      amount: -1,
-      date: now
-    )
-    context.insert(kept)
-    kept.account = other
-    try context.save()
+    try insertOther(c0: context)
     try apply(
       [
         Pages.page(
@@ -66,6 +51,29 @@ final class SyncBankTests: XCTestCase,
     XCTAssertEqual(
       banks.map(\.itemID), ["i1"]
     )
+  }
+
+  /// An account from elsewhere, with a
+  /// transaction "c0" like a bank's.
+  private func insertOther(
+    c0 context: ModelContext
+  ) throws {
+    let other = Account(
+      name: "Other",
+      kind: .credit,
+      balance: nil,
+      asOf: nil
+    )
+    context.insert(other)
+    let kept = Entry(
+      sourceID: "c0",
+      payee: "Other",
+      amount: -1,
+      date: now
+    )
+    context.insert(kept)
+    kept.account = other
+    try context.save()
   }
 
   /// Errors: a sign-in flags the bank (a

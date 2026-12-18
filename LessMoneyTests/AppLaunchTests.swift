@@ -160,8 +160,9 @@ final class AppLaunchTests: XCTestCase {
     try context.save()
     let normal = AppLaunch(
       arguments: [],
-      open: { _ in stored }
-    ) { self.alerts }
+      open: { _ in stored },
+      alerts: { self.alerts }
+    )
     let left = try normal.store.get()
       .mainContext
       .fetch(FetchDescriptor<Account>())
