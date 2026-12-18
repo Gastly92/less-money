@@ -51,8 +51,11 @@ struct FeedView: View {
         """)
       .font(.footnote)
     case .empty:
-      Text("No transactions yet")
-        .font(.footnote)
+      Text("""
+        No transactions yet. Link a bank \
+        in Less Money to see them here.
+        """)
+      .font(.footnote)
     case .rows(let stale):
       if let feed {
         rows(feed)
@@ -86,6 +89,7 @@ struct FeedView: View {
     if let name = row.payee {
       Text(name)
         .privacySensitive()
+        .accessibilityIdentifier("bankText")
     } else {
       Text("Details hidden")
         .foregroundStyle(.secondary)

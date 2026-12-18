@@ -5,13 +5,10 @@ import SwiftUI
 /// transactions (off by default, so nothing
 /// private shows until asked), hide payees
 /// and amounts, and a preview of what it
-/// shows. A sample purchase shows it
-/// update. If a more private setting
+/// shows. If a more private setting
 /// couldn't be applied, it says so and
 /// offers to try again.
 struct WidgetSettingsView: View {
-  @Environment(\.modelContext)
-  private var context
   @Environment(\.now)
   private var now
   @Query private var entries: [Entry]
@@ -50,14 +47,6 @@ struct WidgetSettingsView: View {
       settings
       Section("Preview") {
         FeedView(feed: preview, now: now)
-      }
-      Section {
-        Button(
-          "Add a sample purchase",
-          action: addPurchase
-        )
-      } footer: {
-        Text("To see the widget update.")
       }
     }
     .navigationTitle("Widget")
@@ -112,9 +101,5 @@ struct WidgetSettingsView: View {
   private func retry() {
     let saved = writer.save { preview }
     unsaved = saved.warns(unsaved)
-  }
-
-  private func addPurchase() {
-    SeedData.purchase(in: context, at: now)
   }
 }

@@ -28,6 +28,7 @@ struct AccountRow: View {
         spacing: 2
       ) {
         Text(account.name)
+          .testID("bankText")
         details
       }
       .fullWidth(.leading)

@@ -182,6 +182,8 @@ and to refresh again in a minute; a
 bank that wants its sign-in again is
 flagged on the overview. Linking and
 removing banks stays on the setup page.
+With no bank linked, the overview is
+empty and opens the Bank screen.
 
 ### Setting it up (from the iPhone)
 

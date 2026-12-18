@@ -24,6 +24,7 @@ struct EntryRow: View {
         spacing: 2
       ) {
         Text(entry.payee)
+          .testID("bankText")
         details
           .font(.footnote)
       }
@@ -46,6 +47,7 @@ struct EntryRow: View {
         .testID("date")
       if let name = entry.account?.name {
         Text(name)
+          .testID("bankText")
       }
     }
     .foregroundStyle(.secondary)

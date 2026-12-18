@@ -5,8 +5,10 @@ import UserNotifications
 /// What the app does at launch: read the
 /// launch arguments, open the data store,
 /// clear 0.0.1's reminder (`LegacyReminder`)
-/// and set UI tests up. Kept out of the
-/// `App` so it can be unit tested.
+/// and 0.5.0's sample accounts
+/// (`LegacySamples`), and set UI tests up.
+/// Kept out of the `App` so it can be unit
+/// tested.
 @MainActor
 struct AppLaunch {
   /// The UserDefaults suite UI tests use, so
@@ -78,6 +80,11 @@ struct AppLaunch {
     }
     guard testing else {
       LegacyReminder.clear(from: alerts())
+      if case .success(let opened) = store {
+        LegacySamples.clear(
+          from: opened.mainContext
+        )
+      }
       return
     }
     screen.prepare(defaults, now: .now)

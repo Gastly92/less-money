@@ -34,7 +34,9 @@ enum AccountKind: String, CaseIterable {
 
 /// Where an account's data came from.
 enum AccountSource: String {
-  /// Made-up accounts to try the app with.
+  /// Made-up accounts 0.5.0 and earlier
+  /// could save; each launch deletes them
+  /// (`LegacySamples`).
   case sample
   /// A bank linked through Plaid's test
   /// environment.

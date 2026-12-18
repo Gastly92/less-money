@@ -84,7 +84,18 @@ has reached Plaid yet.
   backend now reads every account from
   `/accounts/get` (0.5.1), and the app
   says when Plaid is still getting the
-  transactions.
+  transactions. The transactions had
+  come (48, Sep 20 to Dec 9, checked
+  with `/api/sync` in Cloud Shell) but
+  were hidden: Recent activity and the
+  widget show the three newest, and the
+  sample ones were dated Dec 11. So
+  0.5.1 drops sample data: the empty
+  overview opens the Bank screen, each
+  launch deletes saved samples
+  (`LegacySamples`), and tests and
+  screenshots store Sandbox-style
+  `/api/sync` replies (`SeedData`).
 - Part 2 (#14;
   `docs/BACKEND.md`, "The app"): the
   Bank screen (app token in the
