@@ -280,20 +280,36 @@ app.
 **Where the sync runs.** The widget
 extension now reads only the feed file
 in the App Group
-(`group.com.gastly92.lessmoney`); the
-token is in the app's own Keychain
-access group (`Tokens`), and only the
-app opens the store (`AppStore`). Either
-run the sync in the app's process, or
-share the token through the App Group
-and open the store from the widget too.
-Check where SwiftData keeps the store
-first: if it has to move, that is a
-migration that must not lose data. Keep
-one sync at a time across app and
-widget, and store each bank's pages with
-its cursor in one save, as `Syncing`
-does now.
+(`group.com.gastly92.lessmoney`). The
+token and the backend address it was
+saved for are one Keychain record in the
+app's own access group, after first
+unlock, this device only (`Tokens`,
+`Pairing`), and only the app opens the
+store (`AppStore`). Prefer a sync the
+app runs itself, if it can run without
+bringing the app to the foreground. A
+widget button's App Intent runs in the
+extension by default, so prove the
+chosen no-open path on the iPhone, with
+the app suspended and with it
+force-quit, before relying on it. If the
+extension must sync, share that Keychain
+record through a Keychain access group
+(an entitlement, with its signing
+setup), keeping the token and address
+paired and device-only. Never put the
+token in the App Group's container, the
+feed file or shared settings. Check
+where SwiftData keeps the store too: if
+it has to move, that is a migration that
+must not lose data. Keep one sync at a
+time across app and widget, and store
+each bank's pages with its cursor in one
+save, as `Syncing` does now.
+[Keychain access groups](https://developer.apple.com/documentation/Security/sharing-access-to-keychain-items-among-a-collection-of-apps)
+·
+[Widget interactivity](https://developer.apple.com/documentation/WidgetKit/Adding-interactivity-to-widgets-and-Live-Activities)
 
 **What it shows.** When the data was
 last refreshed, and the last good feed
