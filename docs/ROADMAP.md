@@ -239,9 +239,10 @@ Status: started on 2026-12-18. 0.6.0
 lets the backend switch to Plaid's
 production environment
 ([BACKEND.md](BACKEND.md#real-banks-roadmap-6));
-the maintainer's Trial application and
-first link come next
-([STATUS.md](STATUS.md)).
+the Trial is approved, 0.6.0 is on
+staging and the production keys are
+stored (2026-12-19); the first card link
+comes next ([STATUS.md](STATUS.md)).
 
 ## 7. Bank connections in the app
 
