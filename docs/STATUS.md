@@ -47,8 +47,10 @@ connections in the app.
 - No 0.4.0 build went to TestFlight:
   the app itself didn't change. 0.5.0
   shipped as build 5 (Dec 17), 0.5.1 as
-  build 6 (Dec 18, tag `v0.5.1-build6`);
-  ship one only when asked.
+  build 6 (Dec 18, tag `v0.5.1-build6`),
+  0.6.0 as build 7 (Dec 19, tag
+  `v0.6.0-build7`); ship one only when
+  asked.
 - Roadmap 5, Plaid Sandbox end to end:
   the backend's Plaid routes, Key Vault
   and the Safari setup page
@@ -131,18 +133,31 @@ The maintainer started it on 2026-12-18.
   none. Upgrading is one-way and bills
   per linked bank monthly
   (`docs/BACKEND.md`, "Real banks").
-- 0.6.0 lets the backend use Plaid's
-  production environment beside Sandbox
-  (`plaid.sh` stores which), keeps each
-  environment's banks apart, hides Test
-  reconnecting on real banks, and labels
-  accounts "Plaid".
-- The maintainer's steps, each asked
-  for first: the Trial application at
-  https://dashboard.plaid.com/trial-plan,
-  then `plaid.sh` with the production
-  secret, then linking one card (Amex
-  or Citi) on the setup page.
+- 0.6.0 (#20) lets the backend use
+  Plaid's production environment beside
+  Sandbox (`plaid.sh` stores which, with
+  the keys, in one Key Vault secret),
+  keeps each environment's banks apart,
+  hides Test reconnecting on real banks,
+  and labels accounts "Plaid".
+- Done on 2026-12-19, don't redo:
+  - The maintainer's Plaid Trial was
+    approved; 0 of the 10 links used.
+  - #20 merged: 0.6.0 is live on
+    staging and in TestFlight as build 7
+    (`v0.6.0-build7`).
+  - The maintainer ran
+    `backend/infra/plaid.sh` with
+    `production`. Key Vault's
+    `plaid-config` reads `production`,
+    with a client ID and secret of the
+    expected lengths (only lengths were
+    checked; no real link has tried them
+    yet).
+- Next, the maintainer's step, asked for
+  first: link one card on the setup
+  page, Amex or Citi as they pick. It
+  uses one of the 10 links for good.
 - Then check, per `docs/ROADMAP.md` 6:
   the card's balance and sign, the
   widget, when a new purchase shows up
