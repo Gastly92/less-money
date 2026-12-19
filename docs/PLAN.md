@@ -89,7 +89,7 @@ cancellation in this scope.
   the live pilot works, move linking into
   the app with native Link and a Universal
   Link return, and retire the setup page
-  (roadmap PR 7).
+  (roadmap PR 8).
   [Link for web](https://plaid.com/docs/link/web/)
   ·
   [Native iOS Link](https://plaid.com/docs/link/ios/)
@@ -106,9 +106,12 @@ cancellation in this scope.
   cursor without safely persisting the
   corresponding results. Do not add a
   server-side history database by default.
-- Fetch on app open and on demand; try
-  best-effort background sync after the
-  basics work. Write only a small widget
+- Fetch on app open and on demand, in the
+  app and from a button on the widget,
+  and through the day with best-effort
+  background refresh (roadmap PR 7): the
+  widget staying fresh is the app's main
+  reason. Write only a small widget
   snapshot to an App Group. Refresh the
   WidgetKit timeline after a successful sync,
   keep last-known data on failures, and mark

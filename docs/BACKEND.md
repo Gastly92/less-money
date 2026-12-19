@@ -80,7 +80,7 @@ All in the resource group
   the logs for secrets").
   Check again after the first live link
   (roadmap 6) and once linking moves
-  into the app (roadmap 7).
+  into the app (roadmap 8).
 - HTTPS only (TLS 1.2+), and every
   response says `Cache-Control: no-store`.
 
@@ -258,7 +258,7 @@ and to refresh again in a minute; a
 bank that wants its sign-in again is
 flagged on the overview. Linking and
 removing banks stays on the setup page
-until roadmap 7 moves it into the app.
+until roadmap 8 moves it into the app.
 With no bank linked, the overview is
 empty and opens the Bank screen.
 
@@ -350,8 +350,8 @@ budget.
 ## Day to day
 
 - **Stop and start**: to check the app
-  with the backend down (roadmap 5 and
-  7), stop the Function app in Cloud
+  with the backend down (roadmap 5, 7
+  and 8), stop the Function app in Cloud
   Shell:
 
   ```
