@@ -180,7 +180,11 @@ widget: the main reasons for the app
 only what the app last saved, and
 nothing refreshes it while the app stays
 closed. The pilot's timing checks inform
-the interval and approach.
+the interval and approach. The same
+refresh action is also planned for
+Shortcuts and Siri (so a timed personal
+automation can run it) and for Control
+Center on iOS 18+.
 
 ## After that: roadmap 8, linking in the app
 

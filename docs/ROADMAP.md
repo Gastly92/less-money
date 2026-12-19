@@ -275,7 +275,26 @@ pilot's timings (issuer, Plaid, widget).
 **On demand.** A refresh button on the
 widget (an App Intent, iOS 17+) that
 syncs and redraws it without opening the
-app.
+app: WidgetKit reloads the widget once
+the intent's `perform()` returns, and
+`.invalidatableContent()` dims what will
+change while it runs. iOS has no
+built-in refresh gesture for widgets;
+the button is the refresh.
+
+**The same intent elsewhere.** Offer it
+as a "Refresh Less Money" action in
+Shortcuts and Siri (an App Shortcut),
+and as a Control Center and Lock Screen
+control on iOS 18+ (`ControlWidget`,
+behind `@available`). A Shortcuts
+personal automation at set times of day
+can then run it without asking, giving
+refreshes at times the maintainer picks
+on top of background refresh. Check on
+the iPhone that such an automation runs
+with the app closed and redraws the
+widget before relying on it.
 
 **Where the sync runs.** The widget
 extension now reads only the feed file
@@ -320,7 +339,9 @@ a false empty state.
 and what's stored, and snapshots of the
 refresh button and a failed refresh. On
 the phone: the widget updates with the
-app closed; the button works; with the
+app closed; the button, the Shortcuts
+action, a timed automation and the
+Control Center control work; with the
 backend stopped the last feed stays;
 with Background App Refresh off, opening
 the app and the button still work. Note
