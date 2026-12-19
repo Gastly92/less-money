@@ -147,11 +147,16 @@ bank ([billing](https://plaid.com/docs/account/billing/)).
 - `plaid.sh` asks for the environment
   (`sandbox` or `production`), the
   client ID and that environment's
-  secret, and stores all three in Key
-  Vault (`plaid-env`, `plaid-client-id`,
-  `plaid-secret`). No `plaid-env`, as
-  before roadmap 6, means Sandbox. Any
-  other value refuses every Plaid call.
+  secret, and stores all three as one
+  JSON secret, `plaid-config`, in one
+  write: a failed or cut-off run leaves
+  the old set whole, and the app caches
+  the set as one. With no
+  `plaid-config` (roadmap 5's setup) the
+  app reads `plaid-client-id` and
+  `plaid-secret` as Sandbox. An unknown
+  environment or a missing key refuses
+  every Plaid call.
 - Each bank's token is tagged with the
   environment it was linked in (`env`;
   banks from roadmap 5 have none and
@@ -166,6 +171,13 @@ bank ([billing](https://plaid.com/docs/account/billing/)).
   reconnecting only in Sandbox
   (`items/reset` refuses it elsewhere)
   and warns that each link is for good.
+  Link a bank stays off until the page
+  knows the environment, and
+  `link/token` takes the one the page
+  shows: if it isn't the one in use, the
+  app makes no token (409), and the page
+  updates its note and waits for another
+  tap.
 - The app labels every Plaid account
   "Plaid", in either environment.
 

@@ -9,7 +9,9 @@ anywhere else. Only error codes and
 request IDs are ever logged: never
 tokens, accounts, merchants or
 amounts."""
+import json
 import logging
+from typing import NamedTuple
 
 from . import vault, web
 
@@ -27,8 +29,9 @@ PAGE = 250
 
 log = logging.getLogger(__name__)
 
-_keys: dict = {}
-_env: dict = {}
+# The configuration, once read: one
+# object, set in one step.
+_cache: dict = {}
 
 
 class PlaidError(Exception):
@@ -40,42 +43,73 @@ class PlaidError(Exception):
         self.code = code
 
 
-def keys() -> dict:
-    """The client ID and the secret for
-    the environment, read once per
-    instance with it; plaid.sh restarts
-    the app after changing them. No
-    environment stored means Sandbox, as
-    in roadmap 5."""
-    if not _keys:
-        cid = vault.get("plaid-client-id")
-        secret = vault.get("plaid-secret")
-        env = vault.get(
-            "plaid-env") or SANDBOX
-        if not cid or not secret or \
-                env not in HOSTS:
-            raise PlaidError(
-                "NOT_CONFIGURED")
-        _env["name"] = env
-        _keys.update({
-            "PLAID-CLIENT-ID": cid,
-            "PLAID-SECRET": secret,
-        })
-    return _keys
+class Config(NamedTuple):
+    """Which environment, and its keys as
+    the headers Plaid takes."""
+    env: str
+    headers: dict
+
+
+def read() -> Config:
+    """plaid.sh's `plaid-config`: the
+    environment, client ID and secret as
+    one JSON secret, so a switch changes
+    all three at once or none. Before
+    roadmap 6 there were only
+    `plaid-client-id` and `plaid-secret`,
+    for Sandbox: read those when it's
+    missing."""
+    raw = vault.get("plaid-config")
+    if raw is None:
+        found = {
+            "env": SANDBOX,
+            "client_id":
+                vault.get("plaid-client-id"),
+            "secret":
+                vault.get("plaid-secret"),
+        }
+    else:
+        try:
+            found = json.loads(raw)
+        except ValueError:
+            found = None
+    if not isinstance(found, dict):
+        raise PlaidError("NOT_CONFIGURED")
+    env = found.get("env")
+    cid = found.get("client_id")
+    secret = found.get("secret")
+    if env not in HOSTS or not all(
+        isinstance(v, str) and v
+        for v in (cid, secret)
+    ):
+        raise PlaidError("NOT_CONFIGURED")
+    return Config(env, {
+        "PLAID-CLIENT-ID": cid,
+        "PLAID-SECRET": secret,
+    })
+
+
+def config() -> Config:
+    """The configuration, read once per
+    instance; plaid.sh restarts the app
+    after changing it."""
+    if "config" not in _cache:
+        _cache["config"] = read()
+    return _cache["config"]
 
 
 def env() -> str:
     """Which environment the keys are for:
     "sandbox" or "production"."""
-    keys()
-    return _env["name"]
+    return config().env
 
 
 def call(path: str, body: dict) -> dict:
+    now = config()
     try:
         reply = web.send(
-            "POST", HOSTS[env()] + path,
-            body, keys())
+            "POST", HOSTS[now.env] + path,
+            body, now.headers)
     except OSError as err:
         log.warning(
             "Plaid %s unreachable: %s",

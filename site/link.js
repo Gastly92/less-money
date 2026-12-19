@@ -8,6 +8,10 @@
 const tab = sessionStorage;
 const $ = (id) =>
   document.getElementById(id);
+// The Plaid environment the page shows
+// and warns for, from the last list:
+// null until one comes back.
+let shown = null;
 
 // The app's address and token. The app
 // can pass them as #api=…&token=…: a
@@ -59,6 +63,9 @@ const WHY = {
     "redirect URIs.",
   UNREACHABLE: "The app couldn't reach " +
     "Plaid. Try again later.",
+  env: "The app has switched Plaid " +
+    "environments. Read the note below, " +
+    "then tap again.",
 };
 
 async function post(path, body) {
@@ -93,8 +100,10 @@ async function post(path, body) {
   }
   if (!res.ok) {
     const code = data.error || res.status;
-    throw new Error(WHY[code] ||
+    const err = new Error(WHY[code] ||
       `Something went wrong (${code}).`);
+    err.code = code;
+    throw err;
   }
   return data;
 }
@@ -160,9 +169,27 @@ function done() {
 
 // A new bank, or with `item` that one's
 // sign-in again (Plaid's update mode).
+// The page sends the environment it
+// shows: the app makes no token for
+// another, so a stale page can't open
+// real banks without its warning. Then
+// the list and note update, and it waits
+// for another tap.
 async function start(item) {
-  const body = item ? { item } : {};
-  const res = await post("link/token", body);
+  if (!shown) {
+    throw new Error("Still checking the " +
+      "app. Try again in a moment.");
+  }
+  const body = item
+    ? { item, env: shown }
+    : { env: shown };
+  let res;
+  try {
+    res = await post("link/token", body);
+  } catch (err) {
+    if (err.code === "env") await list();
+    throw err;
+  }
   tab.setItem("link", res.link_token);
   tab.setItem("linkItem", item || "");
   launch(res.link_token);
@@ -224,6 +251,8 @@ function row(entry, live) {
 
 async function list() {
   const res = await post("items");
+  shown = res.env;
+  $("add").disabled = false;
   const live = res.env === "production";
   $("items").replaceChildren(
     ...res.items.map(
@@ -239,6 +268,8 @@ async function list() {
 function show() {
   const { api, token } = settings();
   const ready = Boolean(api && token);
+  shown = null;
+  $("add").disabled = true;
   $("signin").hidden = ready;
   $("linked").hidden = !ready;
   if (!ready) return;

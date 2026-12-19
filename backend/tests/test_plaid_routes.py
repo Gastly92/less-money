@@ -188,7 +188,9 @@ class Refusals(Base):
             "lessmoney.plaid.link_token",
             side_effect=plaid.PlaidError(
                 "INVALID_FIELD"))
-        res, body = call(api.link_token)
+        res, body = call(
+            api.link_token,
+            {"env": "sandbox"})
         self.assertEqual(
             res.status_code, 502)
         self.assertEqual(
@@ -211,7 +213,9 @@ class Linking(Base):
         made = self.patch(
             "lessmoney.plaid.link_token",
             return_value="lt")
-        res, body = call(api.link_token)
+        res, body = call(
+            api.link_token,
+            {"env": "sandbox"})
         self.assertEqual(
             body, {"link_token": "lt"})
         made.assert_called_once_with(
@@ -221,7 +225,8 @@ class Linking(Base):
         made = self.patch(
             "lessmoney.plaid.link_token",
             return_value="lt")
-        call(api.link_token, {"item": "A1"})
+        call(api.link_token, {
+            "item": "A1", "env": "sandbox"})
         made.assert_called_once_with(
             PAGE + "/x/link.html",
             "access-a")
@@ -231,8 +236,9 @@ class Linking(Base):
             api.link_token, api.remove,
             api.reset,
         ):
-            res, body = call(
-                route, {"item": "Z9"})
+            res, body = call(route, {
+                "item": "Z9",
+                "env": "sandbox"})
             self.assertEqual(
                 res.status_code, 404)
 
@@ -508,10 +514,29 @@ class Environments(Base):
             for route in (
                 api.link_token, api.remove,
             ):
-                res, _ = call(
-                    route, {"item": item})
+                res, _ = call(route, {
+                    "item": item,
+                    "env": "production"})
                 self.assertEqual(
                     res.status_code, 404)
+
+    def test_stale_page_gets_no_token(self):
+        # A page showing Sandbox, or one
+        # that hasn't heard yet.
+        made = self.patch(
+            "lessmoney.plaid.link_token")
+        for body in (
+            {"env": "sandbox"}, {},
+            {"item": "D4", "env": "sandbox"},
+        ):
+            res, out = call(
+                api.link_token, body)
+            self.assertEqual(
+                res.status_code, 409)
+            self.assertEqual(out, {
+                "error": "env",
+                "env": "production"})
+        made.assert_not_called()
 
     def test_odd_item_is_unknown(self):
         res, _ = call(
@@ -523,7 +548,9 @@ class Environments(Base):
         made = self.patch(
             "lessmoney.plaid.link_token",
             return_value="lt")
-        call(api.link_token, {"item": "D4"})
+        call(api.link_token, {
+            "item": "D4",
+            "env": "production"})
         made.assert_called_once_with(
             PAGE + "/x/link.html",
             "access-d")

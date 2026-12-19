@@ -171,7 +171,15 @@ def token(item: object) -> str | None:
 def link_token(body: dict) -> tuple:
     """POST /api/link/token: a Link token
     for a new Item, or {"item": id} to
-    reconnect that one."""
+    reconnect that one. `env` is the
+    environment the setup page showed:
+    if it isn't the one in use, no token
+    is made, so a stale page can't open
+    real banks without its warning."""
+    now = plaid.env()
+    if body.get("env") != now:
+        return 409, {
+            "error": "env", "env": now}
     redirect = os.environ.get(REDIRECT, "")
     item = body.get("item")
     access = None
