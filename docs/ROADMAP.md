@@ -291,10 +291,33 @@ behind `@available`). A Shortcuts
 personal automation at set times of day
 can then run it without asking, giving
 refreshes at times the maintainer picks
-on top of background refresh. Check on
-the iPhone that such an automation runs
-with the app closed and redraws the
-widget before relying on it.
+on top of background refresh. Only the
+widget's own button gets an automatic
+reload of the widget: a control's reload
+is for the control, and Shortcuts and
+Siri reload nothing. So the shared
+refresh saves the feed first, then asks
+WidgetKit to reload the Less Money
+widget itself.
+[Updating controls](https://developer.apple.com/documentation/widgetkit/updating-controls-locally-and-remotely)
+·
+[Keeping a widget up to date](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date/)
+
+**Locked phone.** App Intents may run
+while the phone is locked by default,
+and the timed automation and the Lock
+Screen control will. Decide which
+triggers may (the intent's
+`authenticationPolicy`) and keep the
+token's protection as it is: after first
+unlock, this device only. Before first
+unlock after a restart, or whenever the
+token can't be read, keep the last good
+feed and don't report success. What an
+action returns or Siri says stays
+generic: no balances, transactions or
+account details.
+[Intent authentication](https://developer.apple.com/documentation/appintents/appintent/authenticationpolicy)
 
 **Where the sync runs.** The widget
 extension now reads only the feed file
@@ -339,9 +362,16 @@ a false empty state.
 and what's stored, and snapshots of the
 refresh button and a failed refresh. On
 the phone: the widget updates with the
-app closed; the button, the Shortcuts
-action, a timed automation and the
-Control Center control work; with the
+app closed; after the button, the
+Shortcuts action, a timed automation and
+the Control Center control, the Home
+Screen widget's last-refreshed time
+changes, not just the action finishing;
+with the phone locked after first
+unlock, the Lock Screen control and a
+timed automation behave as decided;
+before first unlock, the last feed stays
+and nothing claims success; with the
 backend stopped the last feed stays;
 with Background App Refresh off, opening
 the app and the button still work. Note
