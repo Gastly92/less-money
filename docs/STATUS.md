@@ -9,8 +9,9 @@ opens; delete what's done.
 
 Last updated 2026-12-19: roadmap 5
 (Plaid Sandbox) is done; roadmap 6, the
-live pilot, is under way; then 7, bank
-connections in the app.
+live pilot, is under way; then 7, widget
+refresh, and 8, bank connections in the
+app.
 
 ## Shipped
 
@@ -169,12 +170,24 @@ The maintainer started it on 2026-12-18.
   (`docs/BACKEND.md`, "Checking the logs
   for secrets").
 
-## Then: roadmap 7, linking in the app
+## Then: roadmap 7, widget refresh
+
+The maintainer asked on 2026-12-19 for
+the widget to refresh itself through the
+day and on demand from a button on the
+widget: the main reasons for the app
+(`docs/ROADMAP.md`, 7). Today it shows
+only what the app last saved, and
+nothing refreshes it while the app stays
+closed. The pilot's timing checks inform
+the interval and approach.
+
+## After that: roadmap 8, linking in the app
 
 The maintainer wants linking, reconnecting
 and removing banks done in the app, with
 Plaid's iOS SDK, and the setup page
-retired (`docs/ROADMAP.md`, 7). It needs a
+retired (`docs/ROADMAP.md`, 8). It needs a
 domain for the Universal Link that Plaid's
 OAuth return uses; the maintainer prefers
 Azure, and the choice between the

@@ -16,17 +16,19 @@ Store launch.
 | 4 | Prove an authenticated Azure deploy | 1; can run after 3 | GitHub deploys a fake-data endpoint; phone maintenance and costs are verified. |
 | 5 | Plaid Sandbox end to end | 3, 4 | Safari links a fake card and the widget updates from its synced data. |
 | 6 | Private Amex/Citi pilot | 5 and maintainer approval | One real connection works first; both cards and freshness are then evaluated. |
-| 7 | Bank connections in the app | 5; after 6 | Linking, reconnecting and removing a bank all happen in the app, and the Safari setup page is retired. |
-| 8 | Transactions screen and filters | 2; 6 informs fixes | Newest-first transactions can be searched or filtered without changing the widget. |
-| 9 | Manual balances and CSV import | 2, 8 | An offline user can use both overview and transactions. |
-| 10 | Background freshness | 6 | On-device evidence justifies the chosen refresh behavior. |
+| 7 | Widget refresh | 6 | The widget refreshes through the day with the app closed, and from a button on the widget. |
+| 8 | Bank connections in the app | 5; after 7 | Linking, reconnecting and removing a bank all happen in the app, and the Safari setup page is retired. |
+| 9 | Transactions screen and filters | 2; 6 informs fixes | Newest-first transactions can be searched or filtered without changing the widget. |
+| 10 | Manual balances and CSV import | 2, 9 | An offline user can use both overview and transactions. |
 | 11 | Self-hosting and release documentation | 6–10 as applicable | Another person can reproduce a fake-data build and understand what live setup requires. |
 
 PRs 1–6 get the phone-only flow, overview and
-widget into use. PR 7 moves bank linking from
-Safari into the app. PR 8 builds the full
-history UI. PRs 9–11 can be trimmed or
-reordered based on the private pilot. Do
+widget into use. PR 7 keeps the widget
+fresh with the app closed and refreshes it
+from the widget. PR 8 moves bank linking
+from Safari into the app. PR 9 builds the
+full history UI. PRs 10–11 can be trimmed
+or reordered based on the private pilot. Do
 not put off the maintainer's iPhone checks
 until release.
 
@@ -244,7 +246,94 @@ staging and the production keys are
 stored (2026-12-19); the first card link
 comes next ([STATUS.md](STATUS.md)).
 
-## 7. Bank connections in the app
+## 7. Widget refresh
+
+The maintainer asked for this on
+2026-12-19: the widget refreshing itself
+through the day, and on demand from the
+widget, are the main reasons for the app.
+It comes right after the live pilot,
+whose timing checks inform the approach,
+and before linking moves into the app.
+
+Until then the widget shows only what
+the app last saved: the app syncs when
+it opens or comes back and on Refresh
+now, then redraws the widget. Nothing
+refreshes it while the app stays closed.
+
+**Through the day.** Best-effort refresh
+at a preferred interval: background app
+refresh (`BGAppRefreshTask`), the
+widget's own timeline asking iOS to
+reload it and syncing then, or both. iOS
+picks the times within a daily budget,
+so no exact schedule is promised. Choose
+the interval and the approach from the
+pilot's timings (issuer, Plaid, widget).
+
+**On demand.** A refresh button on the
+widget (an App Intent, iOS 17+) that
+syncs and redraws it without opening the
+app.
+
+**Where the sync runs.** The widget
+extension now reads only the feed file
+in the App Group
+(`group.com.gastly92.lessmoney`). The
+token and the backend address it was
+saved for are one Keychain record in the
+app's own access group, after first
+unlock, this device only (`Tokens`,
+`Pairing`), and only the app opens the
+store (`AppStore`). Prefer a sync the
+app runs itself, if it can run without
+bringing the app to the foreground. A
+widget button's App Intent runs in the
+extension by default, so prove the
+chosen no-open path on the iPhone, with
+the app suspended and with it
+force-quit, before relying on it. If the
+extension must sync, share that Keychain
+record through a Keychain access group
+(an entitlement, with its signing
+setup), keeping the token and address
+paired and device-only. Never put the
+token in the App Group's container, the
+feed file or shared settings. Check
+where SwiftData keeps the store too: if
+it has to move, that is a migration that
+must not lose data. Keep one sync at a
+time across app and widget, and store
+each bank's pages with its cursor in one
+save, as `Syncing` does now.
+[Keychain access groups](https://developer.apple.com/documentation/Security/sharing-access-to-keychain-items-among-a-collection-of-apps)
+·
+[Widget interactivity](https://developer.apple.com/documentation/WidgetKit/Adding-interactivity-to-widgets-and-Live-Activities)
+
+**What it shows.** When the data was
+last refreshed, and the last good feed
+on a failed refresh, marked stale, never
+a false empty state.
+
+**Tests.** Unit tests for when to sync
+and what's stored, and snapshots of the
+refresh button and a failed refresh. On
+the phone: the widget updates with the
+app closed; the button works; with the
+backend stopped the last feed stays;
+with Background App Refresh off, opening
+the app and the button still work. Note
+how fresh the widget stays over a normal
+day. If Plaid's own delay is the limit,
+record it: a scheduled Function or a
+Plaid webhook ([PLAN](PLAN.md)) is a
+separate decision, with its cost and
+the retention and cursor design first.
+No widget push infrastructure unless
+measured behavior warrants it.
+
+## 8. Bank connections in the app
 
 Move linking, reconnecting and removing a
 bank from the Safari setup page
@@ -253,7 +342,8 @@ screen, with Plaid's iOS SDK (LinkKit).
 The maintainer asked for this on
 2026-12-18. It comes after the live pilot,
 so the pilot runs on the setup page that
-step 5 proved. Until this ships, keep the
+step 5 proved, and after widget refresh
+(step 7). Until this ships, keep the
 setup page and its tests as they are.
 
 **The app.** The Bank screen gets Link a
@@ -412,7 +502,7 @@ entry in Plaid's Allowed redirect URIs,
 and update `docs/BACKEND.md`. No live
 institutions beyond what step 6 approved.
 
-## 8. Full transactions screen
+## 9. Full transactions screen
 
 Make the existing model browsable, sorted
 newest first by default. Add account and date
@@ -426,7 +516,7 @@ synthetic data and preserve the cache when
 offline. No spending reports or budget system
 in this PR.
 
-## 9. Offline and coverage gaps
+## 10. Offline and coverage gaps
 
 Let users enter balances with as-of dates and
 import a statement CSV via Files. Show a
@@ -442,21 +532,6 @@ transaction history, and permission
 boundaries before promising automatic
 investment data. Reassess checking and
 savings coverage separately as well.
-
-## 10. Background refresh only if needed
-
-First measure app-open and manual sync on the
-maintainer's real iPhone. If the widget still
-routinely goes stale, try best-effort
-background refresh with a preferred interval
-and observable last-success time. If polling
-or webhooks on Azure would help, record
-provider delays, the retention/cursor design,
-and cost first. Test stale data, disabled
-background refresh, and reopened-app
-recovery. No exact-schedule promise; no push
-infrastructure unless measured behavior
-warrants it.
 
 ## 11. Self-hosting and distribution
 
