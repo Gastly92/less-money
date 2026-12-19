@@ -306,10 +306,17 @@ widget itself.
 **Locked phone.** App Intents may run
 while the phone is locked by default,
 and the timed automation and the Lock
-Screen control will. Decide which
-triggers may (the intent's
-`authenticationPolicy`) and keep the
-token's protection as it is: after first
+Screen control would. Whether each may
+is decided here and proven as an
+acceptance test, not promised. The
+policy (`authenticationPolicy`) belongs
+to the intent, not to what invoked it:
+if the Lock Screen control should ask
+for unlock while the timer runs
+unattended, give them separate intents,
+each with its own policy, calling the
+same sync. Keep the token's protection
+as it is: after first
 unlock, this device only. Before first
 unlock after a restart, or whenever the
 token can't be read, keep the last good
