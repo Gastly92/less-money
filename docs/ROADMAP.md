@@ -275,7 +275,56 @@ pilot's timings (issuer, Plaid, widget).
 **On demand.** A refresh button on the
 widget (an App Intent, iOS 17+) that
 syncs and redraws it without opening the
-app.
+app: WidgetKit reloads the widget once
+the intent's `perform()` returns, and
+`.invalidatableContent()` dims what will
+change while it runs. iOS has no
+built-in refresh gesture for widgets;
+the button is the refresh.
+
+**The same intent elsewhere.** Offer it
+as a "Refresh Less Money" action in
+Shortcuts and Siri (an App Shortcut),
+and as a Control Center and Lock Screen
+control on iOS 18+ (`ControlWidget`,
+behind `@available`). A Shortcuts
+personal automation at set times of day
+can then run it without asking, giving
+refreshes at times the maintainer picks
+on top of background refresh. Only the
+widget's own button gets an automatic
+reload of the widget: a control's reload
+is for the control, and Shortcuts and
+Siri reload nothing. So the shared
+refresh saves the feed first, then asks
+WidgetKit to reload the Less Money
+widget itself.
+[Updating controls](https://developer.apple.com/documentation/widgetkit/updating-controls-locally-and-remotely)
+·
+[Keeping a widget up to date](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date/)
+
+**Locked phone.** App Intents may run
+while the phone is locked by default,
+and the timed automation and the Lock
+Screen control would. Whether each may
+is decided here and proven as an
+acceptance test, not promised. The
+policy (`authenticationPolicy`) belongs
+to the intent, not to what invoked it:
+if the Lock Screen control should ask
+for unlock while the timer runs
+unattended, give them separate intents,
+each with its own policy, calling the
+same sync. Keep the token's protection
+as it is: after first
+unlock, this device only. Before first
+unlock after a restart, or whenever the
+token can't be read, keep the last good
+feed and don't report success. What an
+action returns or Siri says stays
+generic: no balances, transactions or
+account details.
+[Intent authentication](https://developer.apple.com/documentation/appintents/appintent/authenticationpolicy)
 
 **Where the sync runs.** The widget
 extension now reads only the feed file
@@ -320,7 +369,16 @@ a false empty state.
 and what's stored, and snapshots of the
 refresh button and a failed refresh. On
 the phone: the widget updates with the
-app closed; the button works; with the
+app closed; after the button, the
+Shortcuts action, a timed automation and
+the Control Center control, the Home
+Screen widget's last-refreshed time
+changes, not just the action finishing;
+with the phone locked after first
+unlock, the Lock Screen control and a
+timed automation behave as decided;
+before first unlock, the last feed stays
+and nothing claims success; with the
 backend stopped the last feed stays;
 with Background App Refresh off, opening
 the app and the button still work. Note
