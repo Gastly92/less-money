@@ -11,6 +11,7 @@ tokens, accounts, merchants or
 amounts."""
 import json
 import logging
+import threading
 from typing import NamedTuple
 
 from . import vault, web
@@ -30,8 +31,12 @@ PAGE = 250
 log = logging.getLogger(__name__)
 
 # The configuration, once read: one
-# object, set in one step.
+# object, set once per instance. Requests
+# run on several threads, so the first
+# read happens under the lock and every
+# request after it gets the same object.
 _cache: dict = {}
+_lock = threading.Lock()
 
 
 class PlaidError(Exception):
@@ -91,11 +96,14 @@ def read() -> Config:
 
 def config() -> Config:
     """The configuration, read once per
-    instance; plaid.sh restarts the app
-    after changing it."""
-    if "config" not in _cache:
-        _cache["config"] = read()
-    return _cache["config"]
+    instance and never replaced, so no
+    request sees two environments;
+    plaid.sh restarts the app after
+    changing it."""
+    with _lock:
+        if "config" not in _cache:
+            _cache["config"] = read()
+        return _cache["config"]
 
 
 def env() -> str:

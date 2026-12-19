@@ -2,6 +2,8 @@
 refusals come back. Key Vault and Plaid
 are faked."""
 import json
+import threading
+import time
 import unittest
 from unittest import mock
 
@@ -123,6 +125,43 @@ class Configs(Base):
             plaid.remove("b")
         get.assert_called_once_with(
             "plaid-config")
+
+    def test_two_first_reads(self):
+        # A cutover between two cold
+        # requests' reads: the first read
+        # wins for both, and nothing reads
+        # again, so no request can pass
+        # one environment's checks and
+        # call the other.
+        sides = [
+            config(env="sandbox"), config()]
+        reads = []
+
+        def get(name):
+            reads.append(name)
+            side = sides[len(reads) - 1]
+            time.sleep(0.2)
+            return side
+
+        seen = []
+        with mock.patch(
+            "lessmoney.vault.get",
+            side_effect=get,
+        ):
+            runs = [threading.Thread(
+                target=lambda: seen.append(
+                    plaid.config()))
+                for _ in range(2)]
+            for run in runs:
+                run.start()
+            for run in runs:
+                run.join()
+        self.assertEqual(
+            reads, ["plaid-config"])
+        self.assertEqual(
+            [c.env for c in seen],
+            ["sandbox", "sandbox"])
+        self.assertIs(seen[0], seen[1])
 
     def test_sandbox_config(self):
         self.keys["plaid-config"] = config(
