@@ -166,7 +166,7 @@ final class OverviewTests: XCTestCase {
     )
     XCTAssertEqual(
       AccountSource.plaid.label,
-      "Plaid Sandbox"
+      "Plaid"
     )
   }
 

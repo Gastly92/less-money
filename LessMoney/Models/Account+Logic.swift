@@ -38,8 +38,8 @@ enum AccountSource: String {
   /// could save; this version leaves them
   /// to a reinstall.
   case sample
-  /// A bank linked through Plaid's test
-  /// environment.
+  /// A bank linked through Plaid: its
+  /// Sandbox or, from 0.6.0, a real one.
   case plaid
 
   /// Shown under the account.
@@ -48,7 +48,7 @@ enum AccountSource: String {
     case .sample:
       String(localized: "Sample data")
     case .plaid:
-      String(localized: "Plaid Sandbox")
+      String(localized: "Plaid")
     }
   }
 }

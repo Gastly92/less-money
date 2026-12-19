@@ -14,7 +14,7 @@ app.route(
     route="accounts", methods=["GET"],
 )(api.accounts)
 
-# Plaid Sandbox (docs/BACKEND.md): POST
+# Plaid (docs/BACKEND.md): POST
 # only. The setup page sends no
 # preflight (lessmoney/api.py).
 PLAID = {

@@ -7,9 +7,9 @@ each with the evidence behind it. Update
 it when an item closes or a new one
 opens; delete what's done.
 
-Last updated 2026-12-18: roadmap 5
-(Plaid Sandbox) is done; next is roadmap
-6, the live pilot, then 7, bank
+Last updated 2026-12-19: roadmap 5
+(Plaid Sandbox) is done; roadmap 6, the
+live pilot, is under way; then 7, bank
 connections in the app.
 
 ## Shipped
@@ -114,15 +114,45 @@ connections in the app.
   not confirmed; roadmap 6 compares real
   signs.
 
-## Next: roadmap 6, the live pilot
+## Now: roadmap 6, the live pilot
 
-Needs the maintainer's approval first
-(`docs/ROADMAP.md`, 6). Recheck Plaid's
-Trial eligibility and limits, Azure
-costs and the token handling, then link
-one real card (Amex or Citi) on the
-setup page, which roadmap 5 proved.
-Nothing is started.
+The maintainer started it on 2026-12-18.
+
+- Plaid's Trial plan covers it: free,
+  real banks for new US or Canada teams
+  made on or after 2026-04-15, with
+  identity verification and Plaid's
+  Master Services Agreement, usually
+  approved automatically. Transactions
+  and Balance are in it, and American
+  Express and Citi are among its OAuth
+  banks with no extra registration.
+  10 bank links for good; Remove frees
+  none. Upgrading is one-way and bills
+  per linked bank monthly
+  (`docs/BACKEND.md`, "Real banks").
+- 0.6.0 lets the backend use Plaid's
+  production environment beside Sandbox
+  (`plaid.sh` stores which), keeps each
+  environment's banks apart, hides Test
+  reconnecting on real banks, and labels
+  accounts "Plaid".
+- The maintainer's steps, each asked
+  for first: the Trial application at
+  https://dashboard.plaid.com/trial-plan,
+  then `plaid.sh` with the production
+  secret, then linking one card (Amex
+  or Citi) on the setup page.
+- Then check, per `docs/ROADMAP.md` 6:
+  the card's balance and sign, the
+  widget, when a new purchase shows up
+  (issuer, Plaid, widget), Remove
+  revoking access, real money in and
+  out signs (Sandbox showed a CD deposit
+  and a payroll credit as money out),
+  and the telemetry check
+  (`docs/BACKEND.md`, "Checking the logs
+  for secrets").
 
 ## Then: roadmap 7, linking in the app
 

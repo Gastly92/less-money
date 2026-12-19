@@ -178,7 +178,9 @@ function button(text, quiet, work) {
   return b;
 }
 
-function row(entry) {
+// `live`: real banks, where Plaid has no
+// Test reconnecting.
+function row(entry, live) {
   const make = (tag) =>
     document.createElement(tag);
   const li = make("li");
@@ -196,7 +198,7 @@ function row(entry) {
   if (entry.reconnect) {
     li.append(button("Reconnect", false,
       () => start(entry.item)));
-  } else {
+  } else if (!live) {
     // Sandbox only: makes the bank ask
     // for its sign-in again.
     li.append(button("Test reconnecting",
@@ -222,9 +224,13 @@ function row(entry) {
 
 async function list() {
   const res = await post("items");
+  const live = res.env === "production";
   $("items").replaceChildren(
-    ...res.items.map(row));
+    ...res.items.map(
+      (entry) => row(entry, live)));
   $("none").hidden = res.items.length > 0;
+  $("sandbox").hidden = live;
+  $("live").hidden = !live;
 }
 
 // Signed in or not; and if a bank's

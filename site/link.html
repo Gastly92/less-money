@@ -19,17 +19,16 @@
 </head>
 <body>
 <!-- The private setup page for linking
-  bank accounts through Plaid (Sandbox
-  for now: docs/BACKEND.md). Useless
+  bank accounts through Plaid, in the
+  environment the app's keys are for
+  (docs/BACKEND.md). Useless
   without the app's token: every call
   needs it. The token stays in this tab
   only (sessionStorage), never in a URL
   a server sees. -->
 <h1>Link accounts</h1>
 <p class="lead">
-  Less Money's private setup page. Plaid
-  Sandbox: test banks and made-up data
-  only.
+  Less Money's private setup page.
 </p>
 
 <p id="status" role="status"
@@ -62,9 +61,17 @@
     None yet.
   </p>
   <button id="add">Link a bank</button>
-  <p class="note">
-    In Sandbox, sign in to a test bank
-    with user_good and pass_good.
+  <p id="sandbox" class="note" hidden>
+    Plaid Sandbox: test banks and
+    made-up data only. Sign in to a test
+    bank with user_good and pass_good.
+  </p>
+  <p id="live" class="note" hidden>
+    Real banks. Each new link uses one
+    of the Plaid Trial's 10 links for
+    good, even after Remove: use
+    Reconnect for a bank that needs its
+    sign-in again.
   </p>
   <button id="forget" class="quiet">
     Forget the token

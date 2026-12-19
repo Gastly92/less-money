@@ -51,6 +51,15 @@ class LinkPage(unittest.TestCase):
         self.assertIn(
             "url.origin", found.group(1))
 
+    def test_sandbox_only_reset(self):
+        # Plaid has no Test reconnecting
+        # for real banks.
+        text = PAGE.read_text()
+        self.assertIn(
+            'res.env === "production"', text)
+        self.assertIn(
+            "} else if (!live) {", text)
+
 
 if __name__ == "__main__":
     unittest.main()

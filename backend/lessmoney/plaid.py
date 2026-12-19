@@ -1,15 +1,24 @@
-"""Plaid's API, Sandbox only (roadmap PR
-5): the keys come from Key Vault, and
-the base URL is fixed here, so no
-setting can point this at live data.
-Only error codes and request IDs are
-ever logged: never tokens, accounts,
-merchants or amounts."""
+"""Plaid's API. The keys and which of
+Plaid's environments to use come from
+Key Vault, where infra/plaid.sh puts
+them: Sandbox (made-up banks, roadmap 5)
+unless it says production (real banks,
+roadmap 6). The two addresses are fixed
+here, so no setting can point the app
+anywhere else. Only error codes and
+request IDs are ever logged: never
+tokens, accounts, merchants or
+amounts."""
 import logging
 
 from . import vault, web
 
-BASE = "https://sandbox.plaid.com"
+SANDBOX = "sandbox"
+HOSTS = {
+    SANDBOX: "https://sandbox.plaid.com",
+    "production":
+        "https://production.plaid.com",
+}
 NAME = "Less Money"
 # Fixed, and not personal: one owner.
 USER = "owner"
@@ -19,6 +28,7 @@ PAGE = 250
 log = logging.getLogger(__name__)
 
 _keys: dict = {}
+_env: dict = {}
 
 
 class PlaidError(Exception):
@@ -31,16 +41,22 @@ class PlaidError(Exception):
 
 
 def keys() -> dict:
-    """The client ID and Sandbox secret,
-    read once per instance; plaid.sh
-    restarts the app after changing them.
-    """
+    """The client ID and the secret for
+    the environment, read once per
+    instance with it; plaid.sh restarts
+    the app after changing them. No
+    environment stored means Sandbox, as
+    in roadmap 5."""
     if not _keys:
         cid = vault.get("plaid-client-id")
         secret = vault.get("plaid-secret")
-        if not cid or not secret:
+        env = vault.get(
+            "plaid-env") or SANDBOX
+        if not cid or not secret or \
+                env not in HOSTS:
             raise PlaidError(
                 "NOT_CONFIGURED")
+        _env["name"] = env
         _keys.update({
             "PLAID-CLIENT-ID": cid,
             "PLAID-SECRET": secret,
@@ -48,11 +64,18 @@ def keys() -> dict:
     return _keys
 
 
+def env() -> str:
+    """Which environment the keys are for:
+    "sandbox" or "production"."""
+    keys()
+    return _env["name"]
+
+
 def call(path: str, body: dict) -> dict:
     try:
         reply = web.send(
-            "POST", BASE + path, body,
-            keys())
+            "POST", HOSTS[env()] + path,
+            body, keys())
     except OSError as err:
         log.warning(
             "Plaid %s unreachable: %s",
