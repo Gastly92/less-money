@@ -190,18 +190,22 @@ class Items(Base):
     def test_save_tags_institution(self):
         web = self.fake((200, {}), (200, {}))
         vault.save_item(
-            "A1", "t", "B" * 150)
-        vault.save_item("B2", "t", None)
+            "A1", "t", "B" * 150, "sandbox")
+        vault.save_item(
+            "B2", "t", None, "production")
         self.assertEqual(
-            web.sent[1][2]["tags"],
-            {"institution": "B" * 100})
+            web.sent[1][2]["tags"], {
+                "env": "sandbox",
+                "institution": "B" * 100})
         self.assertEqual(
-            web.sent[2][2]["tags"], {})
+            web.sent[2][2]["tags"],
+            {"env": "production"})
 
     def test_save_bad_id(self):
         with self.assertRaises(
                 vault.VaultError):
-            vault.save_item("a/b", "t", None)
+            vault.save_item(
+                "a/b", "t", None, "sandbox")
 
     def test_forget(self):
         web = self.fake((200, {}))

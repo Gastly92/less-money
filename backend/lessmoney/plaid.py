@@ -1,15 +1,27 @@
-"""Plaid's API, Sandbox only (roadmap PR
-5): the keys come from Key Vault, and
-the base URL is fixed here, so no
-setting can point this at live data.
-Only error codes and request IDs are
-ever logged: never tokens, accounts,
-merchants or amounts."""
+"""Plaid's API. The keys and which of
+Plaid's environments to use come from
+Key Vault, where infra/plaid.sh puts
+them: Sandbox (made-up banks, roadmap 5)
+unless it says production (real banks,
+roadmap 6). The two addresses are fixed
+here, so no setting can point the app
+anywhere else. Only error codes and
+request IDs are ever logged: never
+tokens, accounts, merchants or
+amounts."""
+import json
 import logging
+import threading
+from typing import NamedTuple
 
 from . import vault, web
 
-BASE = "https://sandbox.plaid.com"
+SANDBOX = "sandbox"
+HOSTS = {
+    SANDBOX: "https://sandbox.plaid.com",
+    "production":
+        "https://production.plaid.com",
+}
 NAME = "Less Money"
 # Fixed, and not personal: one owner.
 USER = "owner"
@@ -18,7 +30,13 @@ PAGE = 250
 
 log = logging.getLogger(__name__)
 
-_keys: dict = {}
+# The configuration, once read: one
+# object, set once per instance. Requests
+# run on several threads, so the first
+# read happens under the lock and every
+# request after it gets the same object.
+_cache: dict = {}
+_lock = threading.Lock()
 
 
 class PlaidError(Exception):
@@ -30,29 +48,76 @@ class PlaidError(Exception):
         self.code = code
 
 
-def keys() -> dict:
-    """The client ID and Sandbox secret,
-    read once per instance; plaid.sh
-    restarts the app after changing them.
-    """
-    if not _keys:
-        cid = vault.get("plaid-client-id")
-        secret = vault.get("plaid-secret")
-        if not cid or not secret:
-            raise PlaidError(
-                "NOT_CONFIGURED")
-        _keys.update({
-            "PLAID-CLIENT-ID": cid,
-            "PLAID-SECRET": secret,
-        })
-    return _keys
+class Config(NamedTuple):
+    """Which environment, and its keys as
+    the headers Plaid takes."""
+    env: str
+    headers: dict
+
+
+def read() -> Config:
+    """plaid.sh's `plaid-config`: the
+    environment, client ID and secret as
+    one JSON secret, so a switch changes
+    all three at once or none. Before
+    roadmap 6 there were only
+    `plaid-client-id` and `plaid-secret`,
+    for Sandbox: read those when it's
+    missing."""
+    raw = vault.get("plaid-config")
+    if raw is None:
+        found = {
+            "env": SANDBOX,
+            "client_id":
+                vault.get("plaid-client-id"),
+            "secret":
+                vault.get("plaid-secret"),
+        }
+    else:
+        try:
+            found = json.loads(raw)
+        except ValueError:
+            found = None
+    if not isinstance(found, dict):
+        raise PlaidError("NOT_CONFIGURED")
+    env = found.get("env")
+    cid = found.get("client_id")
+    secret = found.get("secret")
+    if env not in HOSTS or not all(
+        isinstance(v, str) and v
+        for v in (cid, secret)
+    ):
+        raise PlaidError("NOT_CONFIGURED")
+    return Config(env, {
+        "PLAID-CLIENT-ID": cid,
+        "PLAID-SECRET": secret,
+    })
+
+
+def config() -> Config:
+    """The configuration, read once per
+    instance and never replaced, so no
+    request sees two environments;
+    plaid.sh restarts the app after
+    changing it."""
+    with _lock:
+        if "config" not in _cache:
+            _cache["config"] = read()
+        return _cache["config"]
+
+
+def env() -> str:
+    """Which environment the keys are for:
+    "sandbox" or "production"."""
+    return config().env
 
 
 def call(path: str, body: dict) -> dict:
+    now = config()
     try:
         reply = web.send(
-            "POST", BASE + path, body,
-            keys())
+            "POST", HOSTS[now.env] + path,
+            body, now.headers)
     except OSError as err:
         log.warning(
             "Plaid %s unreachable: %s",

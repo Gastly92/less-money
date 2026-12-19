@@ -235,6 +235,14 @@ telemetry check
 ([BACKEND.md](BACKEND.md#checking-the-logs-for-secrets))
 again after the first live link.
 
+Status: started on 2026-12-18. 0.6.0
+lets the backend switch to Plaid's
+production environment
+([BACKEND.md](BACKEND.md#real-banks-roadmap-6));
+the maintainer's Trial application and
+first link come next
+([STATUS.md](STATUS.md)).
+
 ## 7. Bank connections in the app
 
 Move linking, reconnecting and removing a

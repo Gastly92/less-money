@@ -89,9 +89,14 @@ All in the resource group
 Roadmap PR 5: link a test bank in
 Safari (part 1) and read its
 transactions in the app (part 2).
-Sandbox only: the Plaid address is
-fixed in `lessmoney/plaid.py`, so no
-setting can reach live data.
+Plaid's two addresses, Sandbox and
+production, are fixed in
+`lessmoney/plaid.py`; which one the app
+uses is stored in Key Vault with the
+keys (`plaid.sh`). Sandbox stays the
+default, so nothing reaches a real bank
+until the maintainer switches
+([Real banks](#real-banks-roadmap-6)).
 
 The routes, all `POST` with a JSON body
 and the app token, never data in a URL:
@@ -123,6 +128,68 @@ and the app token, never data in a URL:
   page, never investment ones.
   `preparing` says Plaid hasn't got a
   new bank's transactions yet.
+
+### Real banks (roadmap 6)
+
+The personal pilot uses Plaid's Trial
+plan: free, real banks for a new US or
+Canada team, with 10 bank links for the
+team's whole life. Removing one doesn't
+give its slot back, and linking the same
+login twice uses two, so a bank that
+needs its sign-in again gets Reconnect,
+never Remove and link again
+([Trial plan](https://support.plaid.com/hc/en-us/articles/39994173227159-What-is-the-Plaid-Trial-plan)).
+Moving to a paid plan is one-way and
+bills Transactions monthly per linked
+bank ([billing](https://plaid.com/docs/account/billing/)).
+
+- `plaid.sh` asks for the environment
+  (`sandbox` or `production`), the
+  client ID and that environment's
+  secret, and stores all three as one
+  JSON secret, `plaid-config`, in one
+  write: a failed or cut-off run leaves
+  the old set whole, and the app caches
+  the set as one. With no
+  `plaid-config` (roadmap 5's setup) the
+  app reads `plaid-client-id` and
+  `plaid-secret` as Sandbox. An unknown
+  environment or a missing key refuses
+  every Plaid call.
+- Each bank's token is tagged with the
+  environment it was linked in (`env`;
+  banks from roadmap 5 have none and
+  count as Sandbox). The routes list,
+  sync, reconnect and remove only the
+  current environment's banks, so after
+  a switch the app drops the other's
+  and the setup page doesn't show them.
+  Switching back brings them back.
+- `items` also says which environment
+  it is, and the setup page shows Test
+  reconnecting only in Sandbox
+  (`items/reset` refuses it elsewhere)
+  and warns that each link is for good.
+  Link a bank stays off until the page
+  knows the environment, and
+  `link/token` takes the one the page
+  shows: if it isn't the one in use, the
+  app makes no token (409), and the page
+  updates its note and waits for another
+  tap.
+- The app labels every Plaid account
+  "Plaid", in either environment.
+
+Switching, from Cloud Shell, once the
+Trial is approved: copy the production
+secret from
+https://dashboard.plaid.com/developers/keys,
+then run `backend/infra/plaid.sh` and
+answer `production`. Switch back the
+same way with `sandbox` and the Sandbox
+secret. The setup page's redirect URI
+stays the same.
 
 ### The setup page
 

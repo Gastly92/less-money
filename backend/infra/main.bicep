@@ -1,7 +1,7 @@
 // Less Money's staging backend, in one
 // resource group: a Flex Consumption
-// Function app (fake data and Plaid
-// Sandbox), its storage, logs and Key
+// Function app (fake data and Plaid,
+// Sandbox or real banks), its storage, logs and Key
 // Vault, the identity GitHub deploys
 // with, and a monthly budget alert.
 // setup.sh deploys it from Cloud Shell;
@@ -112,7 +112,8 @@ resource packages 'Microsoft.Storage/storageAccounts/blobServices/containers@202
   name: container
 }
 
-// Plaid's Sandbox keys (plaid.sh) and each
+// Plaid's keys and environment (plaid.sh,
+// Sandbox or production) and each
 // linked Item's access token, which only
 // the app reads. Access by Entra role
 // only (no access policies); deleted

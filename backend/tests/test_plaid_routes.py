@@ -61,6 +61,10 @@ class Base(unittest.TestCase):
         self.patch(
             "lessmoney.vault.items",
             side_effect=lambda: self.tags)
+        self.env = "sandbox"
+        self.patch(
+            "lessmoney.plaid.env",
+            side_effect=lambda: self.env)
 
     def patch(self, target, **kw):
         p = mock.patch(target, **kw)
@@ -184,7 +188,9 @@ class Refusals(Base):
             "lessmoney.plaid.link_token",
             side_effect=plaid.PlaidError(
                 "INVALID_FIELD"))
-        res, body = call(api.link_token)
+        res, body = call(
+            api.link_token,
+            {"env": "sandbox"})
         self.assertEqual(
             res.status_code, 502)
         self.assertEqual(
@@ -207,7 +213,9 @@ class Linking(Base):
         made = self.patch(
             "lessmoney.plaid.link_token",
             return_value="lt")
-        res, body = call(api.link_token)
+        res, body = call(
+            api.link_token,
+            {"env": "sandbox"})
         self.assertEqual(
             body, {"link_token": "lt"})
         made.assert_called_once_with(
@@ -217,7 +225,8 @@ class Linking(Base):
         made = self.patch(
             "lessmoney.plaid.link_token",
             return_value="lt")
-        call(api.link_token, {"item": "A1"})
+        call(api.link_token, {
+            "item": "A1", "env": "sandbox"})
         made.assert_called_once_with(
             PAGE + "/x/link.html",
             "access-a")
@@ -227,8 +236,9 @@ class Linking(Base):
             api.link_token, api.remove,
             api.reset,
         ):
-            res, body = call(
-                route, {"item": "Z9"})
+            res, body = call(route, {
+                "item": "Z9",
+                "env": "sandbox"})
             self.assertEqual(
                 res.status_code, 404)
 
@@ -246,7 +256,8 @@ class Linking(Base):
         self.assertNotIn(
             b"secret", res.get_body())
         saved.assert_called_once_with(
-            "C3", "secret", "Bank C")
+            "C3", "secret", "Bank C",
+            "sandbox")
 
     def test_exchange_odd_institution(self):
         self.patch(
@@ -258,7 +269,7 @@ class Linking(Base):
             "public_token": "pub",
             "institution": {"x": 1}})
         saved.assert_called_once_with(
-            "C3", "s", None)
+            "C3", "s", None, "sandbox")
 
     def store_fails(self, stored):
         self.patch(
@@ -382,6 +393,8 @@ class Items(Base):
              "institution": None,
              "reconnect": True},
         ])
+        self.assertEqual(
+            body["env"], "sandbox")
 
     def test_item_status_unavailable(self):
         self.patch(
@@ -441,6 +454,117 @@ class Items(Base):
             body, {"reset": "B2"})
         reset.assert_called_once_with(
             "access-b")
+
+    def test_reset_sandbox_only(self):
+        reset = self.patch(
+            "lessmoney.plaid.reset_login")
+        self.env = "production"
+        self.tags["B2"] = {
+            "env": "production"}
+        res, body = call(
+            api.reset, {"item": "B2"})
+        self.assertEqual(
+            res.status_code, 400)
+        self.assertEqual(
+            body, {"error": "sandbox only"})
+        reset.assert_not_called()
+
+
+class Environments(Base):
+    """After the switch to production,
+    Sandbox's Items (untagged, from
+    roadmap 5, or tagged) are left out
+    everywhere."""
+    def setUp(self):
+        super().setUp()
+        self.env = "production"
+        self.tags["C3"] = {
+            "env": "sandbox"}
+        self.tags["D4"] = {
+            "env": "production",
+            "institution": "Card D"}
+        self.tokens["C3"] = "access-c"
+        self.tokens["D4"] = "access-d"
+
+    def test_items_lists_this_env(self):
+        self.patch(
+            "lessmoney.plaid.item_error",
+            return_value=None)
+        _, body = call(api.items)
+        self.assertEqual(
+            [i["item"] for i in
+             body["items"]], ["D4"])
+        self.assertEqual(
+            body["env"], "production")
+
+    def test_sync_this_env(self):
+        got = self.patch(
+            "lessmoney.api.sync_one",
+            side_effect=lambda item, c: {
+                "item": item})
+        _, body = call(api.sync)
+        self.assertEqual(
+            body, {"items": [
+                {"item": "D4"}]})
+        self.assertEqual(
+            got.call_count, 1)
+
+    def test_other_env_is_unknown(self):
+        for item in ("A1", "C3"):
+            for route in (
+                api.link_token, api.remove,
+            ):
+                res, _ = call(route, {
+                    "item": item,
+                    "env": "production"})
+                self.assertEqual(
+                    res.status_code, 404)
+
+    def test_stale_page_gets_no_token(self):
+        # A page showing Sandbox, or one
+        # that hasn't heard yet.
+        made = self.patch(
+            "lessmoney.plaid.link_token")
+        for body in (
+            {"env": "sandbox"}, {},
+            {"item": "D4", "env": "sandbox"},
+        ):
+            res, out = call(
+                api.link_token, body)
+            self.assertEqual(
+                res.status_code, 409)
+            self.assertEqual(out, {
+                "error": "env",
+                "env": "production"})
+        made.assert_not_called()
+
+    def test_odd_item_is_unknown(self):
+        res, _ = call(
+            api.remove, {"item": ["D4"]})
+        self.assertEqual(
+            res.status_code, 404)
+
+    def test_reconnect_this_env(self):
+        made = self.patch(
+            "lessmoney.plaid.link_token",
+            return_value="lt")
+        call(api.link_token, {
+            "item": "D4",
+            "env": "production"})
+        made.assert_called_once_with(
+            PAGE + "/x/link.html",
+            "access-d")
+
+    def test_exchange_tags_env(self):
+        self.patch(
+            "lessmoney.plaid.exchange",
+            return_value=("E5", "s"))
+        saved = self.patch(
+            "lessmoney.vault.save_item")
+        call(api.exchange, {
+            "public_token": "pub"})
+        saved.assert_called_once_with(
+            "E5", "s", None, "production")
 
 
 PAGE_A = {

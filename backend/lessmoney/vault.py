@@ -7,7 +7,10 @@ managed identity; there is no key.
 
 Item tokens are secrets named
 `item-<item_id>`, tagged with the
-institution's name for the setup page.
+institution's name for the setup page
+and the Plaid environment the Item is
+in (`env`; none on Items linked before
+roadmap 6, all in Sandbox).
 """
 import os
 import re
@@ -20,6 +23,7 @@ SETTING = "KEY_VAULT_URL"
 API = "api-version=7.4"
 SCOPE = "https://vault.azure.net"
 PREFIX = "item-"
+ENV = "env"
 # Plaid's IDs are letters and digits;
 # anything else never reaches a URL.
 ITEM = re.compile(r"[A-Za-z0-9]{1,100}")
@@ -156,10 +160,10 @@ def item_token(item: str) -> str | None:
 
 def save_item(item: str, token: str,
               institution: str | None,
-              ) -> None:
+              env: str) -> None:
     if not valid(item):
         raise VaultError("bad item id")
-    tags = {}
+    tags = {ENV: env}
     if institution:
         tags["institution"] = (
             institution[:100])

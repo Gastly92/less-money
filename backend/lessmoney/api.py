@@ -144,21 +144,52 @@ def unknown() -> tuple:
     return 404, {"error": "unknown item"}
 
 
+def linked() -> dict[str, dict]:
+    """The Items in the environment the
+    keys are for, ID to tags: after a
+    switch to production, Sandbox's are
+    neither listed, synced nor used."""
+    env = plaid.env()
+    return {
+        item: tags for item, tags in
+        vault.items().items()
+        if tags.get(
+            vault.ENV, plaid.SANDBOX) == env
+    }
+
+
+def token(item: object) -> str | None:
+    """A linked Item's access token in
+    this environment, or None."""
+    if not isinstance(item, str) or \
+            item not in linked():
+        return None
+    return vault.item_token(item)
+
+
 @route
 def link_token(body: dict) -> tuple:
     """POST /api/link/token: a Link token
     for a new Item, or {"item": id} to
-    reconnect that one."""
+    reconnect that one. `env` is the
+    environment the setup page showed:
+    if it isn't the one in use, no token
+    is made, so a stale page can't open
+    real banks without its warning."""
+    now = plaid.env()
+    if body.get("env") != now:
+        return 409, {
+            "error": "env", "env": now}
     redirect = os.environ.get(REDIRECT, "")
     item = body.get("item")
     access = None
     if item is not None:
-        access = vault.item_token(item)
+        access = token(item)
         if not access:
             return unknown()
-    token = plaid.link_token(
+    link = plaid.link_token(
         redirect, access)
-    return 200, {"link_token": token}
+    return 200, {"link_token": link}
 
 
 @route
@@ -175,7 +206,8 @@ def exchange(body: dict) -> tuple:
         name = None
     item, access = plaid.exchange(public)
     try:
-        vault.save_item(item, access, name)
+        vault.save_item(
+            item, access, name, plaid.env())
     except vault.VaultError:
         # Plaid has used up the public
         # token, so this is our only copy
@@ -240,7 +272,7 @@ def items(body: dict) -> tuple:
     which need reconnecting."""
     out = []
     for item, tags in sorted(
-            vault.items().items()):
+            linked().items()):
         entry = {
             "item": item,
             "institution":
@@ -254,7 +286,8 @@ def items(body: dict) -> tuple:
         except plaid.PlaidError:
             entry["error"] = "unavailable"
         out.append(entry)
-    return 200, {"items": out}
+    return 200, {
+        "items": out, "env": plaid.env()}
 
 
 @route
@@ -262,7 +295,7 @@ def remove(body: dict) -> tuple:
     """POST /api/items/remove: ends the
     Item at Plaid and deletes its token."""
     item = body.get("item")
-    access = vault.item_token(item)
+    access = token(item)
     if not access:
         return unknown()
     try:
@@ -280,9 +313,11 @@ def remove(body: dict) -> tuple:
 def reset(body: dict) -> tuple:
     """POST /api/items/reset: Sandbox's
     way to make an Item need
-    reconnecting."""
+    reconnecting; refused outside it."""
+    if plaid.env() != plaid.SANDBOX:
+        return 400, {"error": "sandbox only"}
     item = body.get("item")
-    access = vault.item_token(item)
+    access = token(item)
     if not access:
         return unknown()
     plaid.reset_login(access)
@@ -333,7 +368,7 @@ def sync(body: dict) -> tuple:
     if not isinstance(cursors, dict):
         return 400, {"error": "cursors"}
     out = []
-    for item in sorted(vault.items()):
+    for item in sorted(linked()):
         cursor = cursors.get(item)
         if not isinstance(cursor, str):
             cursor = None

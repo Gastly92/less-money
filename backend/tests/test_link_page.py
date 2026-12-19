@@ -51,6 +51,26 @@ class LinkPage(unittest.TestCase):
         self.assertIn(
             "url.origin", found.group(1))
 
+    def test_sandbox_only_reset(self):
+        # Plaid has no Test reconnecting
+        # for real banks.
+        text = PAGE.read_text()
+        self.assertIn(
+            'res.env === "production"', text)
+        self.assertIn(
+            "} else if (!live) {", text)
+
+    def test_link_names_the_env(self):
+        # No Link before the page knows
+        # which environment it warns for,
+        # and the app checks what it saw.
+        text = PAGE.read_text()
+        self.assertIn("if (!shown) {", text)
+        self.assertIn("env: shown", text)
+        self.assertIn(
+            'if (err.code === "env") '
+            "await list();", text)
+
 
 if __name__ == "__main__":
     unittest.main()

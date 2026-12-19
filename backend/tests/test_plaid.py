@@ -1,6 +1,9 @@
 """Plaid calls: what each sends, and how
 refusals come back. Key Vault and Plaid
 are faked."""
+import json
+import threading
+import time
 import unittest
 from unittest import mock
 
@@ -15,10 +18,13 @@ KEYS = {
 
 class Base(unittest.TestCase):
     def setUp(self):
-        plaid._keys.clear()
-        self.addCleanup(plaid._keys.clear)
+        plaid._cache.clear()
+        self.addCleanup(plaid._cache.clear)
+        self.keys = dict(KEYS)
         patch = mock.patch(
-            "lessmoney.vault.get", KEYS.get)
+            "lessmoney.vault.get",
+            side_effect=lambda n:
+                self.keys.get(n))
         patch.start()
         self.addCleanup(patch.stop)
 
@@ -57,7 +63,9 @@ class Keys(Base):
         ) as get:
             plaid.remove("a")
             plaid.remove("b")
-        self.assertEqual(get.call_count, 2)
+        # plaid-config, then the two keys
+        # from before roadmap 6.
+        self.assertEqual(get.call_count, 3)
 
     def test_missing_keys(self):
         with mock.patch(
@@ -69,6 +77,122 @@ class Keys(Base):
         self.assertEqual(
             err.exception.code,
             "NOT_CONFIGURED")
+
+    def test_sandbox_before_config(self):
+        # Roadmap 5's two keys, no
+        # plaid-config: Sandbox.
+        self.fake((200, {}))
+        plaid.remove("a")
+        self.assertEqual(
+            plaid.env(), "sandbox")
+
+
+def config(**kw) -> str:
+    return json.dumps({
+        "env": "production",
+        "client_id": "pid",
+        "secret": "psec"} | kw)
+
+
+class Configs(Base):
+    def test_production(self):
+        self.keys["plaid-config"] = config()
+        web = self.fake((200, {}))
+        plaid.remove("a")
+        method, url, body, head = \
+            web.sent[0]
+        self.assertEqual(
+            url,
+            "https://production.plaid.com"
+            "/item/remove")
+        # The config's keys, never the
+        # old Sandbox pair beside it.
+        self.assertEqual(head, {
+            "PLAID-CLIENT-ID": "pid",
+            "PLAID-SECRET": "psec",
+        })
+        self.assertEqual(
+            plaid.env(), "production")
+
+    def test_config_read_once(self):
+        self.keys["plaid-config"] = config()
+        self.fake((200, {}), (200, {}))
+        with mock.patch(
+            "lessmoney.vault.get",
+            side_effect=self.keys.get,
+        ) as get:
+            plaid.remove("a")
+            plaid.remove("b")
+        get.assert_called_once_with(
+            "plaid-config")
+
+    def test_two_first_reads(self):
+        # A cutover between two cold
+        # requests' reads: the first read
+        # wins for both, and nothing reads
+        # again, so no request can pass
+        # one environment's checks and
+        # call the other.
+        sides = [
+            config(env="sandbox"), config()]
+        reads = []
+
+        def get(name):
+            reads.append(name)
+            side = sides[len(reads) - 1]
+            time.sleep(0.2)
+            return side
+
+        seen = []
+        with mock.patch(
+            "lessmoney.vault.get",
+            side_effect=get,
+        ):
+            runs = [threading.Thread(
+                target=lambda: seen.append(
+                    plaid.config()))
+                for _ in range(2)]
+            for run in runs:
+                run.start()
+            for run in runs:
+                run.join()
+        self.assertEqual(
+            reads, ["plaid-config"])
+        self.assertEqual(
+            [c.env for c in seen],
+            ["sandbox", "sandbox"])
+        self.assertIs(seen[0], seen[1])
+
+    def test_sandbox_config(self):
+        self.keys["plaid-config"] = config(
+            env="sandbox")
+        web = self.fake((200, {}))
+        plaid.remove("a")
+        self.assertTrue(web.sent[0][1]
+            .startswith(
+                "https://sandbox.plaid.com/"))
+
+    def test_bad_configs(self):
+        for raw in (
+            "not json",
+            "[1]",
+            config(env="https://x.test"),
+            config(secret=""),
+            config(client_id=None),
+            json.dumps({"env": "sandbox"}),
+        ):
+            plaid._cache.clear()
+            self.keys["plaid-config"] = raw
+            web = self.fake()
+            with self.subTest(raw=raw), \
+                    self.assertRaises(
+                        plaid.PlaidError
+                    ) as err:
+                plaid.remove("a")
+            self.assertEqual(
+                err.exception.code,
+                "NOT_CONFIGURED")
+            self.assertEqual(web.sent, [])
 
 
 class Errors(Base):
