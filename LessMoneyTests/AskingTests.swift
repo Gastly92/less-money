@@ -2,22 +2,6 @@
 import SwiftData
 import XCTest
 
-/// The pauses a refresh took, and what a
-/// test does during each.
-@MainActor
-final class Pauses {
-  private(set) var waits: [TimeInterval] = []
-  /// What a test noted during them.
-  var seen: [String?] = []
-  var taps: [Task<Void, Never>] = []
-  var during: (@MainActor () -> Void)?
-
-  func pause(_ wait: TimeInterval) {
-    waits.append(wait)
-    during?()
-  }
-}
-
 /// A refresh on demand: the banks asked
 /// first, further refreshes while Plaid
 /// fetches, and what stops them.
@@ -59,30 +43,16 @@ final class AskingTests: XCTestCase,
     }
   }
 
-  /// The backend's answer when it asked a
-  /// bank, or didn't.
-  private func asked(
-    _ asked: Bool
-  ) throws -> TestWeb.Reply {
-    try TestWeb.reply("""
-      {"items": [{"item": "i0", \
-      "asked": \(asked)}]}
-      """)
-  }
-
-  private func synced()
-    throws -> TestWeb.Reply {
-    try TestWeb.sync([SyncPages.page()])
-  }
-
   /// Asked first, then a refresh, then one
   /// more after each wait, saying so
   /// meanwhile.
   func testAskedRefreshesAgain()
     async throws {
     let web = try TestWeb([
-      asked(true), synced(), synced(),
-      synced(),
+      AskWeb.asked(true),
+      AskWeb.synced(),
+      AskWeb.synced(),
+      AskWeb.synced(),
     ])
     watch()
     try await make(web).refreshNow(
@@ -111,75 +81,17 @@ final class AskingTests: XCTestCase,
     )
   }
 
-  /// A bank asked a few minutes ago: one
-  /// refresh. A call that failed, or a
-  /// bank that couldn't be asked: one
-  /// refresh, and the screen says so.
-  func testNotAskedRefreshesOnce()
-    async throws {
-    let answers = try [
-      (asked(false), "done"),
-      (
-        TestWeb.reply("{}", status: 500),
-        "unasked"
-      ),
-      (TestWeb.reply("{}"), "unasked"),
-      (
-        TestWeb.reply("""
-          {"items": [{"item": "i0", \
-          "error": "reconnect"}]}
-          """),
-        "unasked"
-      ),
-    ]
-    for (answer, expected) in answers {
-      let web = try TestWeb([
-        answer, synced(),
-      ])
-      try await make(web).refreshNow(
-        in: context(), now: now
-      )
-      let sent = await web.sent
-      XCTAssertEqual(sent.count, 2)
-      XCTAssertEqual(result, expected)
-    }
-    XCTAssertEqual(pauses.waits, [])
-  }
-
-  /// One bank asked and one that couldn't
-  /// be: the refreshes follow, then the
-  /// screen says a bank wasn't asked.
-  func testPartFailedSaysSo()
-    async throws {
-    let web = try TestWeb([
-      TestWeb.reply("""
-        {"items": [{"item": "i0", \
-        "asked": true}, {"item": "i1", \
-        "error": "unavailable"}]}
-        """),
-      synced(), synced(), synced(),
-    ])
-    watch()
-    try await make(web).refreshNow(
-      in: context(), now: now
-    )
-    XCTAssertEqual(
-      pauses.seen, ["asked", "asked"]
-    )
-    XCTAssertEqual(result, "unasked")
-  }
-
   /// A new bank Plaid is still getting:
   /// the refreshes go on, saying so, until
   /// it's ready.
   func testPreparingKeepsRefreshing()
     async throws {
     let web = try TestWeb([
-      asked(true),
+      AskWeb.asked(true),
       TestWeb.sync([
         SyncPages.page(preparing: true),
       ]),
-      synced(), synced(),
+      AskWeb.synced(), AskWeb.synced(),
     ])
     watch()
     try await make(web).refreshNow(
@@ -199,7 +111,7 @@ final class AskingTests: XCTestCase,
       "{}", status: 500
     )
     let first = try TestWeb([
-      asked(true), failed,
+      AskWeb.asked(true), failed,
     ])
     try await make(first).refreshNow(
       in: context(), now: now
@@ -207,7 +119,9 @@ final class AskingTests: XCTestCase,
     XCTAssertEqual(result, "failed")
     XCTAssertEqual(pauses.waits, [])
     let later = try TestWeb([
-      asked(true), synced(), failed,
+      AskWeb.asked(true),
+      AskWeb.synced(),
+      failed,
     ])
     try await make(later).refreshNow(
       in: context(), now: now
@@ -223,7 +137,7 @@ final class AskingTests: XCTestCase,
   func testTokenChangeStops()
     async throws {
     let web = try TestWeb([
-      asked(true), synced(),
+      AskWeb.asked(true), AskWeb.synced(),
     ])
     let refresher = make(web)
     pauses.during = {
@@ -244,8 +158,12 @@ final class AskingTests: XCTestCase,
   func testSecondTapOnlyRefreshes()
     async throws {
     let web = try TestWeb([
-      asked(true), synced(), synced(),
-      synced(), synced(), synced(),
+      AskWeb.asked(true),
+      AskWeb.synced(),
+      AskWeb.synced(),
+      AskWeb.synced(),
+      AskWeb.synced(),
+      AskWeb.synced(),
     ])
     let refresher = make(web)
     let context = try context()

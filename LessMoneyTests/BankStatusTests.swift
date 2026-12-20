@@ -90,25 +90,48 @@ final class BankStatusTests: XCTestCase {
   /// answer is awaited, and a problem if
   /// one couldn't be asked.
   func testAsking() {
-    let unasked = BankStatus(
-      banks: [],
-      accounts: [],
-      result: "unasked"
-    )
-    XCTAssertEqual(
-      unasked.problem,
-      "Couldn't ask every bank for new "
+    let expected: [String: String?] = [
+      "done":
+        "Couldn't ask every bank for new "
         + "transactions. Showing what "
-        + "Plaid already has."
-    )
-    XCTAssertNil(unasked.note)
-    XCTAssertNil(
-      BankStatus(
+        + "Plaid already has.",
+      "preparing":
+        "Couldn't ask every bank for new "
+        + "transactions, and Plaid is "
+        + "still getting a new bank's. "
+        + "Refresh again in a minute.",
+      "failed":
+        "Couldn't refresh. Showing "
+        + "what's saved.",
+      "": nil,
+    ]
+    for (result, problem) in expected {
+      let status = BankStatus(
         banks: [],
         accounts: [],
-        result: "done"
-      ).note
+        result: result,
+        unasked: true
+      )
+      XCTAssertEqual(
+        status.problem, problem
+      )
+      XCTAssertNil(status.note)
+    }
+    let preparing = BankStatus(
+      banks: [],
+      accounts: [],
+      result: "preparing"
     )
+    XCTAssertEqual(
+      preparing.problem,
+      "Plaid is still getting the "
+        + "transactions. Refresh again in "
+        + "a minute."
+    )
+  }
+
+  /// While the banks' answer is awaited.
+  func testAskedNote() {
     let asked = BankStatus(
       banks: [],
       accounts: [],

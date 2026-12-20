@@ -209,6 +209,8 @@ class Errors(Base):
         self.assertEqual(
             err.exception.code,
             "ITEM_LOGIN_REQUIRED")
+        self.assertEqual(
+            err.exception.status, 400)
         self.assertNotIn(
             "secret-access",
             "".join(logs.output))
@@ -222,6 +224,8 @@ class Errors(Base):
             plaid.remove("a")
         self.assertEqual(
             err.exception.code, "500")
+        self.assertEqual(
+            err.exception.status, 500)
 
     def test_unreachable(self):
         self.fake(TimeoutError())

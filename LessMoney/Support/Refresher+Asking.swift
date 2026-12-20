@@ -20,8 +20,9 @@ extension Refresher {
   /// time waited. Stops once a refresh
   /// fails or the token changes. A bank
   /// that couldn't be asked is recorded
-  /// once the refreshes worked. Asked for
-  /// again meanwhile, it only refreshes.
+  /// with each refresh that worked. Asked
+  /// for again meanwhile, it only
+  /// refreshes.
   func refreshNow(
     in context: ModelContext,
     now: Date
@@ -36,25 +37,13 @@ extension Refresher {
     }
     let begun = setup
     let ask = await askBanks()
-    await run(in: context, now: now)
-    if ask.asked {
-      await follow(
-        in: context, now: now, setup: begun
-      )
-    }
-    if ask.failed, begun == setup {
-      noteUnasked()
-    }
-  }
-
-  /// The refreshes after the banks were
-  /// asked, one after each wait.
-  private func follow(
-    in context: ModelContext,
-    now: Date,
-    setup begun: Int
-  ) async {
     var later = now
+    await sync(
+      in: context, now: later, after: ask
+    )
+    guard ask.asked else {
+      return
+    }
     for wait in waits {
       guard begun == setup, noteAsked()
       else {
@@ -65,7 +54,27 @@ extension Refresher {
         return
       }
       later += wait
-      await run(in: context, now: later)
+      await sync(
+        in: context, now: later, after: ask
+      )
+    }
+  }
+
+  /// A refresh; if it worked and a bank
+  /// couldn't be asked, says so.
+  private func sync(
+    in context: ModelContext,
+    now: Date,
+    after ask: Ask
+  ) async {
+    let begun = setup
+    await run(in: context, now: now)
+    let worked = last == .done
+      || last == .preparing
+    if ask.failed, worked, begun == setup {
+      defaults.set(
+        true, forKey: SyncResult.unaskedKey
+      )
     }
   }
 
@@ -88,13 +97,6 @@ extension Refresher {
       .flatMap(SyncResult.init(rawValue:))
   }
 
-  private func note(_ result: SyncResult) {
-    defaults.set(
-      result.rawValue,
-      forKey: SyncResult.key
-    )
-  }
-
   /// Records that the banks were asked, if
   /// the last refresh worked; one still
   /// waiting on Plaid for a new bank keeps
@@ -102,20 +104,15 @@ extension Refresher {
   private func noteAsked() -> Bool {
     switch last {
     case .done:
-      note(.asked)
+      defaults.set(
+        SyncResult.asked.rawValue,
+        forKey: SyncResult.key
+      )
       return true
     case .preparing:
       return true
     default:
       return false
-    }
-  }
-
-  /// Records that a bank couldn't be
-  /// asked, if the last refresh worked.
-  private func noteUnasked() {
-    if last == .done {
-      note(.unasked)
     }
   }
 }

@@ -20,6 +20,7 @@ struct BankView: View {
   @Query private var banks: [Bank]
   @AppStorage private var result: String
   @AppStorage private var syncedAt: Double
+  @AppStorage private var unasked: Bool
   /// The address and token being typed.
   @State private var draft: String
   @State private var token = ""
@@ -41,6 +42,11 @@ struct BankView: View {
       SyncResult.timeKey,
       store: defaults
     )
+    _unasked = AppStorage(
+      wrappedValue: false,
+      SyncResult.unaskedKey,
+      store: defaults
+    )
     let stored = refresher.pairing
     _draft = State(
       initialValue: stored?.address
@@ -56,7 +62,8 @@ struct BankView: View {
       banks: banks,
       accounts: accounts,
       result: result,
-      syncedAt: syncedAt
+      syncedAt: syncedAt,
+      unasked: unasked
     )
     Form {
       if status.needsSignIn {

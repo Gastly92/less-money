@@ -119,6 +119,9 @@ final class Refresher {
     defaults.removeObject(
       forKey: SyncResult.key
     )
+    defaults.removeObject(
+      forKey: SyncResult.unaskedKey
+    )
   }
 
   /// Fetches and stores every linked bank's
@@ -175,6 +178,12 @@ final class Refresher {
     defaults.set(
       result.rawValue,
       forKey: SyncResult.key
+    )
+    // What a refresh on demand found
+    // about asking the banks is its to
+    // say again (`refreshNow`).
+    defaults.removeObject(
+      forKey: SyncResult.unaskedKey
     )
     if result != .failed,
       result != .refused {

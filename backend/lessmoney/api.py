@@ -403,13 +403,13 @@ def due(item: str) -> bool:
         return True
 
 
-def rejected(code: str) -> bool:
-    """Whether Plaid answered with an
-    error of its own, rather than not
-    being reached or a bare status (a
-    gateway's, say)."""
-    return code != "UNREACHABLE" \
-        and not code.isdigit()
+def rejected(err: plaid.PlaidError) -> bool:
+    """Whether Plaid turned the request
+    down (a 4xx answer), rather than not
+    being reached or failing on its side
+    (5xx), where it may still act."""
+    return err.status is not None \
+        and 400 <= err.status < 500
 
 
 def refresh_one(item: str) -> dict:
@@ -425,9 +425,10 @@ def refresh_one(item: str) -> dict:
     except plaid.PlaidError as err:
         # Plaid said no: the next try
         # needn't wait. With no answer
-        # read, Plaid may have taken the
+        # read, or an error on Plaid's
+        # side, it may have taken the
         # request, so the wait stays.
-        if rejected(err.code):
+        if rejected(err):
             with _asking:
                 _asked.pop(item, None)
         return {"item": item, "error": (
