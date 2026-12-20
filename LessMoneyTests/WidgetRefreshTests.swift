@@ -119,6 +119,44 @@ final class WidgetRefreshTests: XCTestCase,
     XCTAssertNil(fixed?.problem)
   }
 
+  /// A reply that says Plaid is still
+  /// getting a bank's transactions is no
+  /// finished refresh: after a failure
+  /// the feed stays dated when one last
+  /// got everything, marked as waiting,
+  /// until one does again.
+  func testPreparingIsNotFresh()
+    async throws {
+    let web = try TestWeb([
+      synced(),
+      TestWeb.reply("", status: 500),
+      TestWeb.sync([
+        SyncPages.page(
+          cursor: "c2", preparing: true
+        ),
+      ]),
+      TestWeb.sync([
+        SyncPages.page(cursor: "c3"),
+      ]),
+    ])
+    let button = try refresh(web)
+    var problems: [WidgetFeed.Problem?] = []
+    var times: [Date?] = []
+    for wait in [0.0, 60, 120, 180] {
+      await button.run(now: now + wait)
+      let feed = file.read()
+      problems.append(feed?.problem)
+      times.append(feed?.updated)
+    }
+    XCTAssertEqual(
+      problems,
+      [nil, .failed, .preparing, nil]
+    )
+    XCTAssertEqual(
+      times, [now, now, now, now + 180]
+    )
+  }
+
   /// If no refresh ever worked, a failed
   /// one's feed is as old as the try.
   func testFirstFailureIsDatedNow()

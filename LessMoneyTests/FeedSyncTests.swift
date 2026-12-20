@@ -63,7 +63,7 @@ final class FeedSyncTests: XCTestCase {
     )
     defaults.set(
       good.timeIntervalSinceReferenceDate,
-      forKey: SyncResult.timeKey
+      forKey: SyncResult.doneKey
     )
     let feed = try await saved()
     XCTAssertEqual(feed?.problem, .failed)

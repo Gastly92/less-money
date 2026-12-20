@@ -48,21 +48,28 @@ extension WidgetFeed {
   /// This feed as the last refresh left
   /// it, from what settings record
   /// (`SyncResult.key`'s value, and
-  /// `timeKey`'s: when one last worked, 0
-  /// for never). After one that failed
+  /// `doneKey`'s: when one last got every
+  /// bank up to date, 0 for never). After
+  /// one that failed, or that found Plaid
+  /// still getting a bank's transactions,
   /// it's marked so and dated when one
-  /// last worked, whoever saves it, until
-  /// a refresh works.
+  /// last got everything, whoever saves
+  /// it, until one does again.
   func after(
     refresh result: String?,
     good time: Double
   ) -> Self {
+    let marks: [SyncResult: Problem] = [
+      .failed: .failed,
+      .refused: .failed,
+      .preparing: .preparing,
+    ]
     let last = result.flatMap(
       SyncResult.init(rawValue:)
     )
-    guard last == .failed
-      || last == .refused
-    else { return self }
+    guard let mark = last.flatMap({
+      marks[$0]
+    }) else { return self }
     let good = Date(
       timeIntervalSinceReferenceDate: time
     )
@@ -70,7 +77,7 @@ extension WidgetFeed {
       isOn: isOn,
       updated: time > 0 ? good : updated,
       rows: rows,
-      problem: .failed
+      problem: mark
     )
   }
 

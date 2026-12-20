@@ -88,10 +88,10 @@ struct FeedView: View {
         in Less Money to see them here.
         """)
       .font(.footnote)
-      if feed?.problem != nil {
-        Text("Couldn't refresh")
+      if let feed {
+        note(feed, stale: false)
           .font(.caption2)
-          .foregroundStyle(.orange)
+          .foregroundStyle(.secondary)
       }
     case .rows(let stale):
       if let feed {
@@ -167,15 +167,30 @@ struct FeedView: View {
     )
     return HStack(spacing: 4) {
       Text("Updated \(when)")
-      if feed.problem != nil {
-        Text("Couldn't refresh")
-          .foregroundStyle(.orange)
-      } else if stale {
+      note(feed, stale: stale)
+    }
+    .font(.caption2)
+    .foregroundStyle(.secondary)
+  }
+
+  /// Why the rows may be behind, if they
+  /// may.
+  @ViewBuilder
+  private func note(
+    _ feed: WidgetFeed,
+    stale: Bool
+  ) -> some View {
+    switch feed.problem {
+    case .failed:
+      Text("Couldn't refresh")
+        .foregroundStyle(.orange)
+    case .preparing:
+      Text("Getting transactions")
+    case nil:
+      if stale {
         Text("Out of date")
           .foregroundStyle(.orange)
       }
     }
-    .font(.caption2)
-    .foregroundStyle(.secondary)
   }
 }

@@ -265,9 +265,12 @@ parts:
    and the store stay the app's alone.
    After a failed refresh the widget
    keeps the rows, dated when one last
-   worked, and says "Couldn't refresh",
-   also with no transactions and when
-   the open app saves the feed. To
+   got every bank up to date, and says
+   "Couldn't refresh" ("Getting
+   transactions" while Plaid prepares a
+   new bank), also with no transactions
+   and when the open app saves the
+   feed. To
    prove on the phone, with the app
    suspended and with it force-quit:
    the button changes the widget's

@@ -38,7 +38,9 @@ final class SnapshotTests: XCTestCase {
   }
 
   /// The widget after a refresh failed,
-  /// with transactions and with none.
+  /// with transactions and with none, and
+  /// after one that found Plaid still
+  /// getting a bank's transactions.
   func testFailedWidget() throws {
     guard try SnapshotOS.matches() else {
       return
@@ -53,9 +55,13 @@ final class SnapshotTests: XCTestCase {
       rows: [],
       problem: .failed
     )
+    let waiting = WidgetFeed
+      .sample(at: now - 3600)
+      .after(refresh: "preparing", good: 0)
     for (name, shown) in [
       "widgetFailed": feed,
       "widgetFailedEmpty": empty,
+      "widgetPreparing": waiting,
     ] {
       let widget = FeedView(
         feed: shown, now: now

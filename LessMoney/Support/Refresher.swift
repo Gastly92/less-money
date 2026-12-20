@@ -201,6 +201,12 @@ final class Refresher {
     if !asking {
       forgetAsking()
     }
+    if result == .done {
+      defaults.set(
+        now.timeIntervalSinceReferenceDate,
+        forKey: SyncResult.doneKey
+      )
+    }
     if result != .failed,
       result != .refused {
       defaults.set(

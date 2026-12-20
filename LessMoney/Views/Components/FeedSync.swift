@@ -12,7 +12,7 @@ struct FeedSync: View {
   @AppStorage private var hides: Bool
   @AppStorage private var unsaved: Bool
   /// How the last refresh went, and when
-  /// one last worked.
+  /// one last got every bank up to date.
   @AppStorage private var result: String
   @AppStorage private var synced: Double
   @Environment(\.now)
@@ -46,7 +46,7 @@ struct FeedSync: View {
     )
     _synced = AppStorage(
       wrappedValue: 0,
-      SyncResult.timeKey,
+      SyncResult.doneKey,
       store: defaults
     )
   }

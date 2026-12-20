@@ -7,10 +7,12 @@ import SwiftData
 /// screen: refreshes the linked banks,
 /// then saves the widget's feed and has
 /// the widget drawn again. If the refresh
-/// fails, the feed keeps what's stored,
-/// dated when a refresh last worked, and
-/// says so (as `FeedSync` does when the
-/// app is open). Without a
+/// fails, or Plaid is still getting a
+/// bank's transactions, the feed keeps
+/// what's stored, dated when a refresh
+/// last got everything, and says so (as
+/// `FeedSync` does when the app is
+/// open). Without a
 /// token to read (none saved, or the
 /// iPhone not unlocked since it started),
 /// it leaves the feed as it is.
@@ -62,7 +64,7 @@ struct WidgetRefresh {
         forKey: SyncResult.key
       ),
       good: defaults.double(
-        forKey: SyncResult.timeKey
+        forKey: SyncResult.doneKey
       )
     )
   }

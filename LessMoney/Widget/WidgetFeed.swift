@@ -39,10 +39,13 @@ struct WidgetFeed: Codable, Equatable {
 
   /// Why the rows may be behind.
   enum Problem: String, Codable {
-    /// The widget's refresh button
-    /// couldn't refresh: the rows are the
-    /// last ones saved.
+    /// The last refresh failed: the rows
+    /// are the last ones saved.
     case failed
+    /// The last refresh worked, but Plaid
+    /// is still getting a new bank's
+    /// transactions.
+    case preparing
   }
 
   /// What the widget draws.
