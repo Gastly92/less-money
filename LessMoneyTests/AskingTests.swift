@@ -41,15 +41,14 @@ final class AskingTests: XCTestCase,
   /// stands during each pause.
   private func watch() {
     pauses.during = { [pauses, defaults] in
-      let result = defaults.string(
-        forKey: SyncResult.key
-      )
-      let phase = defaults.string(
-        forKey: AskPhase.key
-      )
+      let keys = [
+        SyncResult.key, AskPhase.key,
+      ]
       pauses.seen.append(
-        [result, phase]
-          .compactMap { $0 }
+        keys
+          .compactMap(
+            defaults.string(forKey:)
+          )
           .joined(separator: ", ")
       )
     }
