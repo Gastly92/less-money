@@ -1,8 +1,11 @@
+import AppIntents
 import SwiftUI
 
 /// The widget's face for any feed: off,
 /// empty, or the newest transactions with
-/// when they were updated. Payees and
+/// when they were updated, and a button
+/// that refreshes them (`RefreshIntent`)
+/// unless it's off. Payees and
 /// amounts are marked private, so iOS hides
 /// them where the widget is redacted (e.g.
 /// a locked phone). Compiled into the app
@@ -27,9 +30,15 @@ struct FeedView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      Text("Recent transactions")
-        .font(.caption.bold())
-        .foregroundStyle(.secondary)
+      HStack(alignment: .top) {
+        Text("Recent transactions")
+          .font(.caption.bold())
+          .foregroundStyle(.secondary)
+        Spacer()
+        if look != .off {
+          refresh
+        }
+      }
       content
     }
     .frame(
@@ -39,11 +48,34 @@ struct FeedView: View {
     )
   }
 
+  private var look: WidgetFeed.Look {
+    WidgetFeed.look(of: feed, now: now)
+  }
+
+  /// Refreshes without opening the app;
+  /// a tap anywhere else opens it.
+  private var refresh: some View {
+    Button(intent: RefreshIntent()) {
+      Label(
+        "Refresh",
+        systemImage: "arrow.clockwise"
+      )
+      .labelStyle(.iconOnly)
+      .font(.subheadline.bold())
+      .foregroundStyle(.tint)
+      .frame(
+        minWidth: 36,
+        minHeight: 24,
+        alignment: .topTrailing
+      )
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+  }
+
   @ViewBuilder
   private var content: some View {
-    switch WidgetFeed.look(
-      of: feed, now: now
-    ) {
+    switch look {
     case .off:
       Text("""
         Turn on the widget in Less Money \
@@ -58,8 +90,13 @@ struct FeedView: View {
       .font(.footnote)
     case .rows(let stale):
       if let feed {
-        rows(feed)
-        updated(feed, stale: stale)
+        // Dimmed while a refresh from the
+        // button runs.
+        Group {
+          rows(feed)
+          updated(feed, stale: stale)
+        }
+        .invalidatableContent()
       }
     }
   }
@@ -125,7 +162,10 @@ struct FeedView: View {
     )
     return HStack(spacing: 4) {
       Text("Updated \(when)")
-      if stale {
+      if feed.problem != nil {
+        Text("Couldn't refresh")
+          .foregroundStyle(.orange)
+      } else if stale {
         Text("Out of date")
           .foregroundStyle(.orange)
       }

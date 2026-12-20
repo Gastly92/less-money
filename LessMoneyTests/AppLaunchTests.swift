@@ -213,6 +213,32 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertThrowsError(
       try failed.store.get()
     )
+    XCTAssertNil(failed.widgetRefresh)
+  }
+
+  /// The widget's refresh button uses
+  /// the launch's refresher and feed: in
+  /// UI tests there's no network, so the
+  /// feed says the refresh failed.
+  func testWidgetRefreshUsesTheLaunch()
+    async {
+    let linked = launch([
+      "-uiTesting",
+      "-showScreen",
+      "bankLinked",
+    ])
+    let time = TestScreens.now
+    await linked.widgetRefresh?(time)
+    let feed = linked.writer.store.read()
+    XCTAssertEqual(
+      feed?.problem, .refreshFailed
+    )
+    XCTAssertEqual(
+      linked.defaults.string(
+        forKey: SyncResult.key
+      ),
+      "failed"
+    )
   }
 }
 

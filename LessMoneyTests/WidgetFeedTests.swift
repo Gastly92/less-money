@@ -140,4 +140,32 @@ final class WidgetFeedTests: XCTestCase {
     XCTAssertFalse(off.isOn)
     XCTAssertTrue(off.rows.isEmpty)
   }
+
+  /// A feed saved before the widget had a
+  /// refresh button still opens.
+  func testOlderFeedsStillRead() throws {
+    let old = """
+      {"isOn":true,"updated":0,"rows":[]}
+      """
+    let read = try JSONDecoder().decode(
+      WidgetFeed.self,
+      from: Data(old.utf8)
+    )
+    XCTAssertNil(read.problem)
+    XCTAssertTrue(read.isOn)
+    let marked = read.unrefreshed(
+      since: nil
+    )
+    XCTAssertEqual(
+      marked.problem, .refreshFailed
+    )
+    XCTAssertEqual(
+      marked.updated, read.updated
+    )
+    let copy = try JSONDecoder().decode(
+      WidgetFeed.self,
+      from: JSONEncoder().encode(marked)
+    )
+    XCTAssertEqual(copy, marked)
+  }
 }

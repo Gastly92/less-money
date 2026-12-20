@@ -57,7 +57,14 @@ uploading) runs in CI.
   details hidden): then the last feed is
   removed, and if that fails too the
   Widget screen says so and offers Try
-  again (`FeedWriter.Saved`). Its
+  again (`FeedWriter.Saved`). The
+  widget's refresh button
+  (`RefreshIntent`) runs in the app's
+  process, started in the background if
+  need be: `WidgetRefresh` syncs, saves
+  the feed and reloads the widget; a
+  failed refresh keeps the rows and
+  marks the feed. Its
   code is in `LessMoney/Widget/`,
   compiled into the app so tests run it;
   only `LessMoneyWidget/` is untested

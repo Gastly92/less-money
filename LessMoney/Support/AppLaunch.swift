@@ -93,6 +93,20 @@ struct AppLaunch {
     )
   }
 
+  /// What the widget's refresh button
+  /// runs; nil if the store didn't open.
+  var widgetRefresh: RefreshIntent.Action? {
+    guard let opened = try? store.get()
+    else { return nil }
+    let refresh = WidgetRefresh(
+      refresher: refresher,
+      writer: writer,
+      defaults: defaults,
+      context: opened.mainContext
+    )
+    return { await refresh.run(now: $0) }
+  }
+
   /// UI tests' refresher: no network, and
   /// a token in memory for linked screens.
   private static func offline(

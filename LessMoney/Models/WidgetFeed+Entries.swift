@@ -45,6 +45,20 @@ extension WidgetFeed {
     )
   }
 
+  /// This feed after a refresh that
+  /// failed: marked so, and no newer than
+  /// `last`, the feed it replaces.
+  func unrefreshed(
+    since last: Self?
+  ) -> Self {
+    Self(
+      isOn: isOn,
+      updated: last?.updated ?? updated,
+      rows: rows,
+      problem: .refreshFailed
+    )
+  }
+
   /// Whether `old`, if the widget still
   /// showed it, would show what this feed
   /// leaves out: any transaction when this

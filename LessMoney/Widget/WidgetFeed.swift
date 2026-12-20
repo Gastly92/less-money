@@ -37,6 +37,14 @@ struct WidgetFeed: Codable, Equatable {
       Locale(identifier: "en_US_POSIX")
   }
 
+  /// Why the rows may be behind.
+  enum Problem: String, Codable {
+    /// The widget's refresh button
+    /// couldn't refresh: the rows are the
+    /// last ones saved.
+    case refreshFailed
+  }
+
   /// What the widget draws.
   enum Look: Equatable {
     /// Turned off in the app, or never
@@ -67,6 +75,9 @@ struct WidgetFeed: Codable, Equatable {
   /// When the app last wrote it.
   let updated: Date
   let rows: [Row]
+  /// Nil when all is well (and in feeds
+  /// saved before 0.6.3).
+  var problem: Problem?
 
   /// Made-up transactions for the widget
   /// gallery's preview, as of `now`.

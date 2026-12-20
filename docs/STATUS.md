@@ -247,14 +247,35 @@ parts:
    it, and the note showed. Still to
    check: does a new pending purchase
    show within minutes of Refresh now?
-   0.6.2 (in review) makes the button
+   0.6.2 (#26, merged, no TestFlight
+   build of its own) makes the button
    answer at once: it says the banks
    are being asked from the tap, syncs
    without waiting for Plaid's answer
    (about 4 s on the phone), and keeps
    the note if the app is left and
    reopened.
-2. A refresh button on the widget.
+2. A refresh button on the widget
+   (0.6.3, in review): it syncs what
+   Plaid has, without asking the banks,
+   and redraws the widget with the app
+   closed. iOS runs it in the app's
+   process (`RefreshIntent`, a
+   `LiveActivityIntent`), so the token
+   and the store stay the app's alone.
+   A failed refresh keeps the rows and
+   their time and says "Couldn't
+   refresh". To prove on the phone,
+   with the app suspended and with it
+   force-quit: the button changes the
+   widget's Updated time without
+   opening the app; with the backend
+   stopped it says "Couldn't refresh"
+   and keeps the rows. If iOS doesn't
+   run it with the app force-quit, the
+   fallback is a sync in the widget's
+   own process (`docs/ROADMAP.md`,
+   "Where the sync runs").
 3. Refreshing through the day.
 4. Shortcuts, Siri and Control Center,
    with the locked-phone rules.

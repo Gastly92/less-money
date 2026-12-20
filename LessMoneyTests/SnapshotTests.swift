@@ -36,4 +36,24 @@ final class SnapshotTests: XCTestCase {
     .padding()
     Looks.check(widget, named: "widgetStale")
   }
+
+  /// The widget after its refresh button
+  /// couldn't refresh.
+  func testFailedWidget() throws {
+    guard try SnapshotOS.matches() else {
+      return
+    }
+    let now = TestScreens.now
+    let feed = WidgetFeed
+      .sample(at: now - 3600)
+      .unrefreshed(since: nil)
+    let widget = FeedView(
+      feed: feed, now: now
+    )
+    .frame(height: 170)
+    .padding()
+    Looks.check(
+      widget, named: "widgetFailed"
+    )
+  }
 }
