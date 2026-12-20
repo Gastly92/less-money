@@ -1,9 +1,11 @@
 import Foundation
 import SwiftData
 
-/// A refresh on demand, which also asks
-/// the banks for their newest transactions
-/// (`POST /api/refresh`). Plaid fetches
+/// A refresh that also asks the banks for
+/// their newest transactions (`POST
+/// /api/refresh`): when the app opens or
+/// comes back, on Refresh now and from
+/// the widget's button. Plaid fetches
 /// them after it answers, so further
 /// refreshes follow, `waits` apart.
 extension Refresher {
@@ -33,23 +35,62 @@ extension Refresher {
   /// A bank that couldn't be asked is
   /// recorded with each refresh that
   /// worked. Asked for again meanwhile,
-  /// it only refreshes.
+  /// it only refreshes. `rounds` are the
+  /// waits to use in place of `waits`,
+  /// and `synced` is told the time of
+  /// each refresh as it ends. A task
+  /// that's cancelled (the app left)
+  /// stops before the next wait.
   func refreshNow(
     in context: ModelContext,
-    now: Date
+    now: Date,
+    waits rounds: [TimeInterval]? = nil,
+    synced: ((Date) -> Void)? = nil
   ) async {
     guard !asking else {
       await run(in: context, now: now)
+      synced?(now)
       return
     }
     asking = true
-    forgetAsking()
-    note(.asking)
     defer {
       asking = false
       note(nil)
     }
     let begun = setup
+    let ask = await start(
+      in: context, now: now, setup: begun
+    )
+    synced?(now)
+    guard ask.asked else {
+      return
+    }
+    var later = now
+    for wait in rounds ?? waits {
+      guard begun == setup, worked,
+        !Task.isCancelled
+      else { return }
+      await pause(wait)
+      guard begun == setup else {
+        return
+      }
+      later += wait
+      await run(in: context, now: later)
+      warn(after: ask, setup: begun)
+      synced?(later)
+    }
+  }
+
+  /// Asks the banks and runs the first
+  /// refresh, both at once, noting where
+  /// asking stands.
+  private func start(
+    in context: ModelContext,
+    now: Date,
+    setup begun: Int
+  ) async -> Ask {
+    forgetAsking()
+    note(.asking)
     let first = Task {
       await run(in: context, now: now)
     }
@@ -60,22 +101,7 @@ extension Refresher {
     note(ask.asked ? .asked : nil)
     await first.value
     warn(after: ask, setup: begun)
-    guard ask.asked else {
-      return
-    }
-    var later = now
-    for wait in waits {
-      guard begun == setup, worked else {
-        return
-      }
-      await pause(wait)
-      guard begun == setup else {
-        return
-      }
-      later += wait
-      await run(in: context, now: later)
-      warn(after: ask, setup: begun)
-    }
+    return ask
   }
 
   /// Says a bank couldn't be asked, if

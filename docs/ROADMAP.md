@@ -285,9 +285,14 @@ fetches after it answers. The backend
 asks a bank at most once in five
 minutes. If a bank
 couldn't be asked, the screen says so
-even when the sync worked. The
+even when the sync worked. At first the
 refresh the app runs when it opens only
-syncs. The widget button, the timed
+synced; since 0.6.4 it asks the banks
+too, like the widget's button: on the
+phone (2026-12-20) new purchases showed
+after Refresh now but not after opening
+the app, though Last refreshed moved.
+The widget button, the timed
 refresh and the Shortcuts action below
 build on this call. To prove on the
 phone: a card purchase the issuer
@@ -323,9 +328,11 @@ is shared with the widget's process
 ([Adding interactivity to widgets](https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities)).
 The app syncs (`WidgetRefresh`), saves
 the feed itself, since no screen is up
-to do it, and reloads the widget. It
-only syncs: asking the banks stays with
-Refresh now in the app. The feed is
+to do it, and reloads the widget. At
+first it only synced; since 0.6.4 it
+asks the banks too and syncs twice more
+(5 and 15 seconds on), saving the feed
+each time. The feed is
 dated when a refresh last got every
 bank up to date, whoever saves it (the
 widget's button or the open app,

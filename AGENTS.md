@@ -61,7 +61,8 @@ uploading) runs in CI.
   widget's refresh button
   (`RefreshIntent`) runs in the app's
   process, started in the background if
-  need be: `WidgetRefresh` syncs, saves
+  need be: `WidgetRefresh` asks the
+  banks and syncs, saves
   the feed and reloads the widget.
   Either dates the feed when a
   refresh last got every bank up to

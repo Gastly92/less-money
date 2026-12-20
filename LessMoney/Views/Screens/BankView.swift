@@ -190,10 +190,11 @@ struct BankView: View {
       )
     } footer: {
       Text("""
-        Refresh now also asks your banks \
-        for new transactions, at most once \
-        every few minutes. Opening Less \
-        Money shows what Plaid already has.
+        Less Money asks your banks for new \
+        transactions when it opens, on \
+        Refresh now and from the widget's \
+        refresh button, at most once every \
+        few minutes.
         """)
     }
   }

@@ -270,20 +270,27 @@ only there, a record without both is
 never used, and changing the address
 means removing the token and saving it
 again. Each time the app opens or comes
-back, and on Refresh now, `Refresher`
+back, on Refresh now and from the
+widget's refresh button, `Refresher`
 asks `sync` for pages until no bank has
-more (at most 100 replies). Refresh now
-also calls `refresh`, at the same time
-as its first sync, so Plaid fetches the
-banks' newest; the screen says the banks
-are being asked from the tap on. If a
+more (at most 100 replies). It also
+calls `refresh`, at the same time as its
+first sync, so Plaid fetches the banks'
+newest (since 0.6.4 on every one of
+those, not only Refresh now: a sync
+alone showed nothing new until Plaid's
+own schedule came round); the Bank
+screen says the banks are being asked
+from the start. If a
 bank was asked, it syncs again 5, 15, 30
 and 60 seconds after the answer and says
 the banks were asked meanwhile (kept
 apart from the sync's own result, so
 opening the app in between doesn't wipe
 it), stopping if a
-sync fails or the token changes. If a
+sync fails, the token changes or the app
+is left; the widget's button follows up
+twice (5 and 15 seconds). If a
 bank couldn't be asked, the screen says
 so whenever the sync worked, also while
 Plaid is still getting a new bank's. One
