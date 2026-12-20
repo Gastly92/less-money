@@ -10,6 +10,10 @@ struct LessMoneyApp: App {
     launch = AppLaunch(
       arguments: info.arguments
     )
+    // The widget's refresh button runs
+    // here, in the app.
+    RefreshIntent.action =
+      launch.widgetRefresh
     if launch.isUITesting {
       // No UIKit animations (screen pushes,
       // sheets, menus): a long-press that

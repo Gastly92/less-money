@@ -314,6 +314,31 @@ change while it runs. iOS has no
 built-in refresh gesture for widgets;
 the button is the refresh.
 
+Part 2 (0.6.3) builds it:
+`RefreshIntent` is a
+`LiveActivityIntent`, which iOS runs in
+the app's process, starting the app in
+the background if need be, so nothing
+is shared with the widget's process
+([Adding interactivity to widgets](https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities)).
+The app syncs (`WidgetRefresh`), saves
+the feed itself, since no screen is up
+to do it, and reloads the widget. It
+only syncs: asking the banks stays with
+Refresh now in the app. The feed is
+dated when a refresh last got every
+bank up to date, whoever saves it (the
+widget's button or the open app,
+`FeedSync`), so only a finished refresh
+makes it newer. One that fails keeps
+the rows and marks it "Couldn't
+refresh"; one that finds Plaid still
+getting a bank's transactions marks it
+"Getting transactions". With no token
+to read, the feed stays as it is. Still
+to prove on the phone, with the app
+suspended and with it force-quit.
+
 **The same intent elsewhere.** Offer it
 as a "Refresh Less Money" action in
 Shortcuts and Siri (an App Shortcut),

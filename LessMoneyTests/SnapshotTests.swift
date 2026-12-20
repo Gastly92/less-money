@@ -36,4 +36,39 @@ final class SnapshotTests: XCTestCase {
     .padding()
     Looks.check(widget, named: "widgetStale")
   }
+
+  /// The widget after a refresh failed,
+  /// with transactions and with none, and
+  /// after one that found Plaid still
+  /// getting a bank's transactions.
+  func testFailedWidget() throws {
+    guard try SnapshotOS.matches() else {
+      return
+    }
+    let now = TestScreens.now
+    let feed = WidgetFeed
+      .sample(at: now - 3600)
+      .after(refresh: "failed", good: 0)
+    let empty = WidgetFeed(
+      isOn: true,
+      updated: now,
+      rows: [],
+      problem: .failed
+    )
+    let waiting = WidgetFeed
+      .sample(at: now - 3600)
+      .after(refresh: "preparing", good: 0)
+    for (name, shown) in [
+      "widgetFailed": feed,
+      "widgetFailedEmpty": empty,
+      "widgetPreparing": waiting,
+    ] {
+      let widget = FeedView(
+        feed: shown, now: now
+      )
+      .frame(height: 170)
+      .padding()
+      Looks.check(widget, named: name)
+    }
+  }
 }

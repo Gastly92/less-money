@@ -20,6 +20,12 @@ enum SyncResult: String {
   /// refresh that worked ended (seconds
   /// since 2001; 0 for never).
   static let timeKey = "syncedAt"
+  /// The setting with when the last
+  /// refresh that got every bank up to
+  /// date (`done`) ended, in the same
+  /// form: what the widget's feed is
+  /// dated after one that didn't.
+  static let doneKey = "syncDoneAt"
   /// The setting that says a bank
   /// couldn't be asked for its newest
   /// transactions in the last refresh on

@@ -140,4 +140,76 @@ final class WidgetFeedTests: XCTestCase {
     XCTAssertFalse(off.isOn)
     XCTAssertTrue(off.rows.isEmpty)
   }
+
+  /// A feed saved before the widget had a
+  /// refresh button still opens.
+  func testOlderFeedsStillRead() throws {
+    let old = """
+      {"isOn":true,"updated":0,"rows":[]}
+      """
+    let read = try JSONDecoder().decode(
+      WidgetFeed.self,
+      from: Data(old.utf8)
+    )
+    XCTAssertNil(read.problem)
+    XCTAssertTrue(read.isOn)
+    let marked = read.after(
+      refresh: "refused", good: 0
+    )
+    XCTAssertEqual(
+      marked.problem, .failed
+    )
+    XCTAssertEqual(
+      marked.updated, read.updated
+    )
+    let copy = try JSONDecoder().decode(
+      WidgetFeed.self,
+      from: JSONEncoder().encode(marked)
+    )
+    XCTAssertEqual(copy, marked)
+  }
+
+  /// A feed is dated when a refresh last
+  /// got everything, with the settings
+  /// applied, and says so if the last
+  /// one failed or found Plaid still
+  /// preparing; with none on record it's
+  /// as made.
+  func testFailedRefreshMarksTheFeed() {
+    let good = now - 3600
+    let time =
+      good.timeIntervalSinceReferenceDate
+    let hidden = WidgetFeed.make(
+      from: [],
+      isOn: true,
+      hidesDetails: true,
+      now: now
+    )
+    let failed = hidden.after(
+      refresh: "failed", good: time
+    )
+    XCTAssertEqual(failed.problem, .failed)
+    XCTAssertEqual(failed.updated, good)
+    XCTAssertTrue(failed.isOn)
+    let pending = hidden.after(
+      refresh: "preparing", good: time
+    )
+    XCTAssertEqual(
+      pending.problem, .preparing
+    )
+    XCTAssertEqual(pending.updated, good)
+    let done = hidden.after(
+      refresh: "done", good: time
+    )
+    XCTAssertNil(done.problem)
+    XCTAssertEqual(done.updated, good)
+    let never = hidden.after(
+      refresh: "done", good: 0
+    )
+    XCTAssertEqual(never, hidden)
+    let unlinked = hidden.after(
+      refresh: nil, good: time
+    )
+    XCTAssertEqual(unlinked, hidden)
+  }
 }

@@ -45,6 +45,41 @@ extension WidgetFeed {
     )
   }
 
+  /// This feed as the last refresh left
+  /// it, from what settings record
+  /// (`SyncResult.key`'s value, and
+  /// `doneKey`'s: when one last got every
+  /// bank up to date, 0 for never). It's
+  /// dated then, whoever saves it and
+  /// whenever, so only a finished refresh
+  /// makes it newer; after one that
+  /// failed, or that found Plaid still
+  /// getting a bank's transactions, it's
+  /// marked so too. With no refresh on
+  /// record it stays as made.
+  func after(
+    refresh result: String?,
+    good time: Double
+  ) -> Self {
+    let marks: [SyncResult: Problem] = [
+      .failed: .failed,
+      .refused: .failed,
+      .preparing: .preparing,
+    ]
+    guard let last = result.flatMap(
+      SyncResult.init(rawValue:)
+    ) else { return self }
+    let good = Date(
+      timeIntervalSinceReferenceDate: time
+    )
+    return Self(
+      isOn: isOn,
+      updated: time > 0 ? good : updated,
+      rows: rows,
+      problem: marks[last]
+    )
+  }
+
   /// Whether `old`, if the widget still
   /// showed it, would show what this feed
   /// leaves out: any transaction when this

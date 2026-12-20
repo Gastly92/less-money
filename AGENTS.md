@@ -57,7 +57,19 @@ uploading) runs in CI.
   details hidden): then the last feed is
   removed, and if that fails too the
   Widget screen says so and offers Try
-  again (`FeedWriter.Saved`). Its
+  again (`FeedWriter.Saved`). The
+  widget's refresh button
+  (`RefreshIntent`) runs in the app's
+  process, started in the background if
+  need be: `WidgetRefresh` syncs, saves
+  the feed and reloads the widget.
+  Either dates the feed when a
+  refresh last got every bank up to
+  date, and marks it after one that
+  failed or found Plaid still getting a
+  bank's transactions
+  (`WidgetFeed.after`,
+  `SyncResult.doneKey`). Its
   code is in `LessMoney/Widget/`,
   compiled into the app so tests run it;
   only `LessMoneyWidget/` is untested

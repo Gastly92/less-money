@@ -2,14 +2,19 @@ import SwiftData
 import SwiftUI
 
 /// Keeps the widget's feed in step with the
-/// transactions and the widget settings:
-/// saves it when the app opens and after
-/// each change. Draws nothing.
+/// transactions, the widget settings and
+/// how the last refresh went: saves it
+/// when the app opens and after each
+/// change. Draws nothing.
 struct FeedSync: View {
   @Query private var entries: [Entry]
   @AppStorage private var isOn: Bool
   @AppStorage private var hides: Bool
   @AppStorage private var unsaved: Bool
+  /// How the last refresh went, and when
+  /// one last got every bank up to date.
+  @AppStorage private var result: String
+  @AppStorage private var synced: Double
   @Environment(\.now)
   private var now
   private let writer: FeedWriter
@@ -32,6 +37,16 @@ struct FeedSync: View {
     _unsaved = AppStorage(
       wrappedValue: false,
       WidgetFeed.unsavedKey,
+      store: defaults
+    )
+    _result = AppStorage(
+      wrappedValue: "",
+      SyncResult.key,
+      store: defaults
+    )
+    _synced = AppStorage(
+      wrappedValue: 0,
+      SyncResult.doneKey,
       store: defaults
     )
   }
@@ -59,5 +74,6 @@ struct FeedSync: View {
       hidesDetails: hides,
       now: date
     )
+    .after(refresh: result, good: synced)
   }
 }
