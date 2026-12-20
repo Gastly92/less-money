@@ -111,6 +111,12 @@ final class BackendTests: XCTestCase {
         Data("{}".utf8)
       )
     }
+  }
+
+  /// An answer without the banks can't be
+  /// read.
+  func testAskBanksUnreadable()
+    async throws {
     let web = try TestWeb([
       TestWeb.reply("{}"),
     ])

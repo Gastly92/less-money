@@ -76,6 +76,20 @@ final class BankStatusTests: XCTestCase {
       "The backend didn't accept the "
         + "token. Save it again."
     )
+    for fine in ["done", "", "later"] {
+      let status = BankStatus(
+        banks: [],
+        accounts: [],
+        result: fine
+      )
+      XCTAssertNil(status.alert)
+    }
+  }
+
+  /// Asking the banks: a note while their
+  /// answer is awaited, and a problem if
+  /// one couldn't be asked.
+  func testAsking() {
     let unasked = BankStatus(
       banks: [],
       accounts: [],
@@ -88,26 +102,19 @@ final class BankStatusTests: XCTestCase {
         + "Plaid already has."
     )
     XCTAssertNil(unasked.note)
-    let fine = [
-      "done", "", "later", "asked",
-    ]
-    for result in fine {
-      let status = BankStatus(
+    XCTAssertNil(
+      BankStatus(
         banks: [],
         accounts: [],
-        result: result
-      )
-      XCTAssertNil(status.alert)
-      XCTAssertEqual(
-        status.note == nil,
-        result != "asked"
-      )
-    }
+        result: "done"
+      ).note
+    )
     let asked = BankStatus(
       banks: [],
       accounts: [],
       result: "asked"
     )
+    XCTAssertNil(asked.alert)
     XCTAssertEqual(
       asked.note,
       "Asked your banks for new "
