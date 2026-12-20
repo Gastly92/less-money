@@ -24,8 +24,9 @@ extension Refresher {
   }
 
   /// Asks the banks and refreshes, both
-  /// at once, saying so from the start;
-  /// if a bank was asked, refreshes again
+  /// at once, saying so from the start
+  /// and until the banks answer; if a
+  /// bank was asked, refreshes again
   /// after each wait, with `now` moved on
   /// by the time waited. Stops once a
   /// refresh fails or the token changes.
@@ -49,16 +50,19 @@ extension Refresher {
       note(nil)
     }
     let begun = setup
-    async let answer = askBanks(
-      setup: begun
-    )
-    await run(in: context, now: now)
-    let ask = await answer
+    let first = Task {
+      await run(in: context, now: now)
+    }
+    let ask = await askBanks(setup: begun)
+    // The banks' answer shows as soon as
+    // it comes, however long the first
+    // refresh takes.
+    note(ask.asked ? .asked : nil)
+    await first.value
     warn(after: ask, setup: begun)
     guard ask.asked else {
       return
     }
-    note(.asked)
     var later = now
     for wait in waits {
       guard begun == setup, worked else {

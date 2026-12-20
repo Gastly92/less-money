@@ -116,4 +116,82 @@ final class AskingEdgeTests: XCTestCase,
       )
     )
   }
+
+  /// The banks' answer shows as soon as
+  /// it comes, while the first refresh is
+  /// still going.
+  func testAnswerShowsBeforeSync()
+    async throws {
+    let web = HeldWeb()
+    let refresher = make(
+      web, record: "https://x.example\nt0"
+    )
+    let context = try context()
+    let day = now
+    let answered = XCTKVOExpectation(
+      keyPath: AskPhase.key,
+      object: defaults,
+      expectedValue: "asked"
+    )
+    let tap = Task {
+      await refresher.refreshNow(
+        in: context, now: day
+      )
+    }
+    await web.wait(for: 2)
+    XCTAssertEqual(phase, "asking")
+    let sent = await web.sent
+    let ask = sent.firstIndex {
+      $0.url?.lastPathComponent
+        == "refresh"
+    } ?? 0
+    try await web.answer(
+      ask, with: AskWeb.asked(true)
+    )
+    await fulfillment(
+      of: [answered], timeout: 5
+    )
+    XCTAssertNil(result)
+    try await web.answer(
+      1 - ask, with: AskWeb.synced()
+    )
+    await web.wait(for: 3)
+    try await web.answer(
+      2, with: AskWeb.synced()
+    )
+    await tap.value
+    XCTAssertEqual(result, "done")
+    XCTAssertNil(phase)
+  }
+
+  /// An app closed while asking leaves the
+  /// phase behind: a new launch drops it
+  /// at once, not after its first
+  /// refresh.
+  func testLaunchDropsStalePhase()
+    async throws {
+    defaults.set(
+      AskPhase.asking.rawValue,
+      forKey: AskPhase.key
+    )
+    let web = HeldWeb()
+    let refresher = make(
+      web, record: "https://x.example\nt0"
+    )
+    XCTAssertNil(phase)
+    let context = try context()
+    let day = now
+    let opened = Task {
+      await refresher.run(
+        in: context, now: day
+      )
+    }
+    await web.wait(for: 1)
+    XCTAssertNil(phase)
+    try await web.answer(
+      0, with: AskWeb.synced()
+    )
+    await opened.value
+    XCTAssertEqual(result, "done")
+  }
 }

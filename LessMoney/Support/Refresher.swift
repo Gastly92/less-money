@@ -66,6 +66,12 @@ final class Refresher {
     self.transport = transport
     self.waits = waits
     self.pause = pause
+    // No refresh on demand is under way
+    // yet: a phase left by an app that
+    // was closed mid-ask is stale.
+    defaults.removeObject(
+      forKey: AskPhase.key
+    )
   }
 
   /// The saved token and its address, read
