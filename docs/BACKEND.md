@@ -533,10 +533,10 @@ shape: AppExceptions `Details` known
 name-shaped x13, AppTraces `Message`
 name-shaped x4, none unverified. So no
 confirmed secret match; a shape class
-doesn't verify the value itself. All 4 exceptions (Dec 13
-to 19) were the web server's
-`ConnectionAbortedException`, with no
-function name: a client hung up
+doesn't verify the value itself. All 4
+exceptions (Dec 13 to 19) were the web
+server's `ConnectionAbortedException`,
+with no function name: a client hung up
 mid-request. The newest came between
 two successful syncs, during app
 switching; every request that day
