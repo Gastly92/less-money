@@ -269,9 +269,10 @@ parts:
    also with no transactions and when
    the open app saves the feed. To
    prove on the phone, with the app
-   suspended and with it force-quit: the button changes the
-   widget's Updated time without
-   opening the app; with the backend
+   suspended and with it force-quit:
+   the button changes the widget's
+   Updated time without opening the
+   app; with the backend
    stopped it says "Couldn't refresh"
    and keeps the rows. If iOS doesn't
    run it with the app force-quit, the
