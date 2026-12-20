@@ -21,6 +21,8 @@ account ever goes in a URL."""
 import json
 import logging
 import os
+import threading
+import time
 
 import azure.functions as func
 
@@ -45,6 +47,15 @@ GONE = (
     "ITEM_NOT_FOUND",
     "INVALID_ACCESS_TOKEN",
 )
+# Seconds before the same Item's bank may
+# be asked again (`refresh`). Plaid bills
+# each ask on a paid plan.
+REFRESH_WAIT = 300
+# When each Item was last asked, by this
+# instance's clock. Requests run on
+# several threads.
+_asked: dict[str, float] = {}
+_asking = threading.Lock()
 
 
 def cors(req: func.HttpRequest) -> dict:
@@ -374,3 +385,70 @@ def sync(body: dict) -> tuple:
             cursor = None
         out.append(sync_one(item, cursor))
     return 200, {"items": out}
+
+
+def due(item: str) -> bool:
+    """Whether the Item's bank may be
+    asked now; if so, it counts as asked
+    from this moment. Kept in memory: the
+    one instance forgets on a restart,
+    which at worst allows one ask early."""
+    now = time.monotonic()
+    with _asking:
+        last = _asked.get(item)
+        if last is not None and \
+                now - last < REFRESH_WAIT:
+            return False
+        _asked[item] = now
+        return True
+
+
+def rejected(err: plaid.PlaidError) -> bool:
+    """Whether Plaid turned the request
+    down (a 4xx answer), rather than not
+    being reached or failing on its side
+    (5xx), where it may still act."""
+    return err.status is not None \
+        and 400 <= err.status < 500
+
+
+def refresh_one(item: str) -> dict:
+    access = vault.item_token(item)
+    if not access:
+        return {"item": item,
+                "error": "unavailable"}
+    if not due(item):
+        return {"item": item,
+                "asked": False}
+    try:
+        plaid.refresh(access)
+    except plaid.PlaidError as err:
+        # Plaid said no: the next try
+        # needn't wait. With no answer
+        # read, or an error on Plaid's
+        # side, it may have taken the
+        # request, so the wait stays.
+        if rejected(err):
+            with _asking:
+                _asked.pop(item, None)
+        return {"item": item, "error": (
+            "reconnect"
+            if err.code == RECONNECT
+            else "unavailable")}
+    return {"item": item, "asked": True}
+
+
+@route
+def refresh(body: dict) -> tuple:
+    """POST /api/refresh: asks Plaid to
+    fetch every linked Item's newest
+    transactions from its bank now. Plaid
+    fetches after it answers, so the app
+    syncs again a little later. Per Item:
+    `asked` is true, or false when it was
+    asked in the last REFRESH_WAIT
+    seconds; `error` is `reconnect` or
+    `unavailable`, as for sync."""
+    return 200, {"items": [
+        refresh_one(item)
+        for item in sorted(linked())]}

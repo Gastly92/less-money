@@ -209,6 +209,8 @@ class Errors(Base):
         self.assertEqual(
             err.exception.code,
             "ITEM_LOGIN_REQUIRED")
+        self.assertEqual(
+            err.exception.status, 400)
         self.assertNotIn(
             "secret-access",
             "".join(logs.output))
@@ -222,6 +224,8 @@ class Errors(Base):
             plaid.remove("a")
         self.assertEqual(
             err.exception.code, "500")
+        self.assertEqual(
+            err.exception.status, 500)
 
     def test_unreachable(self):
         self.fake(TimeoutError())
@@ -313,6 +317,15 @@ class Calls(Base):
             "ITEM_LOGIN_REQUIRED")
         self.assertIsNone(
             plaid.item_error("a"))
+
+    def test_refresh(self):
+        web = self.fake((200, {}))
+        plaid.refresh("acc")
+        path, body = web.sent[0][1:3]
+        self.assertTrue(path.endswith(
+            "/transactions/refresh"))
+        self.assertEqual(
+            body, {"access_token": "acc"})
 
     def test_reset_login(self):
         web = self.fake((200, {}))

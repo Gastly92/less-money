@@ -41,3 +41,5 @@ BankView.swift
   Task {
   await refresher.run(
   in: context, now: now
+  private func refreshNow() {
+  await refresher.refreshNow(

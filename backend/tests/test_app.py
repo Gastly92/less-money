@@ -26,6 +26,7 @@ class Routes(unittest.TestCase):
             "link/token", "link/exchange",
             "items", "items/remove",
             "items/reset", "sync",
+            "refresh",
         ]
         want = [(
             "accounts", ["GET"], "ANONYMOUS",

@@ -128,6 +128,23 @@ and the app token, never data in a URL:
   page, never investment ones.
   `preparing` says Plaid hasn't got a
   new bank's transactions yet.
+- `refresh`: asks Plaid to fetch each
+  bank's newest transactions from the
+  bank now (`/transactions/refresh`),
+  instead of on Plaid's own schedule.
+  Plaid fetches after it answers, so a
+  `sync` a little later has them. Each
+  bank is asked at most once in five
+  minutes (`"asked": false` in between;
+  the count is kept in memory, so a
+  restarted instance may ask once more).
+  An ask Plaid turns down (a 4xx)
+  doesn't count; one whose answer was
+  lost, or that Plaid answered with an
+  error on its side (5xx), does, since
+  Plaid may have taken it.
+  Plaid bills this per request outside
+  the Trial.
 
 ### Real banks (roadmap 6)
 
@@ -255,8 +272,19 @@ means removing the token and saving it
 again. Each time the app opens or comes
 back, and on Refresh now, `Refresher`
 asks `sync` for pages until no bank has
-more (at most 100 replies). One refresh
-runs at a time, and one begun before the
+more (at most 100 replies). Refresh now
+first calls `refresh`, so Plaid fetches
+the banks' newest; if a bank was asked,
+it syncs again 5, 15, 30 and 60 seconds
+on and says the banks were asked
+meanwhile (or that Plaid is still
+getting a new bank's), stopping if a
+sync fails or the token changes. If a
+bank couldn't be asked, the screen says
+so whenever the sync worked, also while
+Plaid is still getting a new bank's. One
+refresh runs at a time, and one begun
+before the
 token was saved or removed stores
 nothing. `Syncing` keeps a bank's pages
 until its last one comes, then stores

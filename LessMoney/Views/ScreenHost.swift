@@ -44,7 +44,8 @@ struct ScreenHost: View {
           refresher: refresher
         )
       }
-    case .bank, .bankLinked, .bankProblems:
+    case .bank, .bankLinked, .bankProblems,
+      .bankAsked:
       NavigationStack {
         BankView(refresher: refresher)
       }

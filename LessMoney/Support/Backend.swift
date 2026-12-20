@@ -30,9 +30,11 @@ struct NoNetwork: Transport {
 
 /// The app's backend (`backend/`,
 /// `docs/BACKEND.md`): where it is, the app
-/// token, and the call that fetches each
-/// linked bank's changes. The token goes
-/// only in the Authorization header.
+/// token, the call that fetches each
+/// linked bank's changes, and the one that
+/// asks the banks for their newest. The
+/// token goes only in the Authorization
+/// header.
 struct Backend {
   /// Why a call failed, apart from the
   /// network's own errors.
@@ -70,6 +72,23 @@ struct Backend {
     do {
       return try JSONDecoder().decode(
         SyncReply.self, from: data
+      )
+    } catch {
+      throw Failure.unreadable
+    }
+  }
+
+  /// Asks every linked bank for its newest
+  /// transactions (`POST /api/refresh`).
+  /// The backend leaves out a bank asked
+  /// a few minutes ago.
+  func askBanks() async throws -> AskReply {
+    let data = try await post(
+      "api/refresh", body: Data("{}".utf8)
+    )
+    do {
+      return try JSONDecoder().decode(
+        AskReply.self, from: data
       )
     } catch {
       throw Failure.unreadable

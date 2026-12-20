@@ -24,6 +24,7 @@ PLAID = {
     "items/remove": api.remove,
     "items/reset": api.reset,
     "sync": api.sync,
+    "refresh": api.refresh,
 }
 for path, handler in PLAID.items():
     app.route(

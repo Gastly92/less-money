@@ -159,6 +159,7 @@ class Refusals(Base):
             api.link_token, api.exchange,
             api.items, api.remove,
             api.reset, api.sync,
+            api.refresh,
         ]
         for route in routes:
             res, body = call(
@@ -698,6 +699,121 @@ class Sync(Base):
             [i["error"] for i in
              body["items"]],
             ["unavailable", "unavailable"])
+
+
+class Refresh(Base):
+    def setUp(self):
+        super().setUp()
+        api._asked.clear()
+        self.addCleanup(api._asked.clear)
+        self.clock = 1000.0
+        self.patch(
+            "lessmoney.api.time.monotonic",
+            side_effect=lambda: self.clock)
+        self.asks = self.patch(
+            "lessmoney.plaid.refresh")
+
+    def asked(self):
+        _, body = call(api.refresh, {})
+        return [
+            (i["item"], i.get("asked"))
+            for i in body["items"]]
+
+    def test_asks_every_item(self):
+        self.assertEqual(self.asked(), [
+            ("A1", True), ("B2", True)])
+        self.assertEqual(
+            self.asks.call_args_list, [
+                mock.call("access-a"),
+                mock.call("access-b"),
+            ])
+
+    def test_waits_between_asks(self):
+        self.asked()
+        self.clock += api.REFRESH_WAIT - 1
+        self.assertEqual(self.asked(), [
+            ("A1", False), ("B2", False)])
+        self.assertEqual(
+            self.asks.call_count, 2)
+        self.clock += 1
+        self.assertEqual(self.asked(), [
+            ("A1", True), ("B2", True)])
+        self.assertEqual(
+            self.asks.call_count, 4)
+
+    def test_a_failed_ask_doesnt_wait(self):
+        self.asks.side_effect = [
+            plaid.PlaidError(
+                "ITEM_LOGIN_REQUIRED", 400),
+            plaid.PlaidError(
+                "INVALID_PRODUCT", 400),
+            None, None,
+        ]
+        _, body = call(api.refresh, {})
+        self.assertEqual(body["items"], [
+            {"item": "A1",
+             "error": "reconnect"},
+            {"item": "B2",
+             "error": "unavailable"},
+        ])
+        self.assertEqual(self.asked(), [
+            ("A1", True), ("B2", True)])
+
+    def test_a_lost_answer_waits(self):
+        # Plaid may have taken a request
+        # whose answer never came, or that
+        # it answered with an error of its
+        # own side's.
+        lost = [
+            plaid.PlaidError("UNREACHABLE"),
+            plaid.PlaidError("502", 502),
+            plaid.PlaidError(
+                "INTERNAL_SERVER_ERROR",
+                500),
+            plaid.PlaidError("UNREACHABLE"),
+        ]
+        for first in (0, 2):
+            api._asked.clear()
+            self.asks.reset_mock()
+            self.asks.side_effect = lost[
+                first:first + 2]
+            _, body = call(api.refresh, {})
+            self.assertEqual(body["items"], [
+                {"item": "A1",
+                 "error": "unavailable"},
+                {"item": "B2",
+                 "error": "unavailable"},
+            ])
+            self.assertEqual(self.asked(), [
+                ("A1", False),
+                ("B2", False)])
+            self.assertEqual(
+                self.asks.call_count, 2)
+            self.clock += api.REFRESH_WAIT
+            self.asks.side_effect = None
+            self.assertEqual(self.asked(), [
+                ("A1", True),
+                ("B2", True)])
+
+    def test_token_gone(self):
+        self.tokens.pop("A1")
+        _, body = call(api.refresh, {})
+        self.assertEqual(body["items"], [
+            {"item": "A1",
+             "error": "unavailable"},
+            {"item": "B2", "asked": True},
+        ])
+        self.asks.assert_called_once_with(
+            "access-b")
+
+    def test_this_env_only(self):
+        self.tags["B2"] = {
+            "env": "production"}
+        self.assertEqual(
+            self.asked(), [("A1", True)])
+        self.env = "production"
+        self.assertEqual(
+            self.asked(), [("B2", True)])
 
 
 if __name__ == "__main__":

@@ -13,6 +13,10 @@ enum SyncResult: String {
   /// It worked, but Plaid hasn't got a
   /// newly linked bank's transactions yet.
   case preparing
+  /// It worked, and the banks were asked
+  /// for their newest transactions:
+  /// further refreshes follow.
+  case asked
 
   /// The setting with the last result.
   static let key = "syncResult"
@@ -20,6 +24,11 @@ enum SyncResult: String {
   /// refresh that worked ended (seconds
   /// since 2001; 0 for never).
   static let timeKey = "syncedAt"
+  /// The setting that says a bank
+  /// couldn't be asked for its newest
+  /// transactions in the last refresh on
+  /// demand, though the refresh worked.
+  static let unaskedKey = "banksUnasked"
 }
 
 /// Where linked banks stand, for the Bank
@@ -40,12 +49,41 @@ struct BankStatus {
     Date.FormatStyle = .dateTime
       .month().day().hour().minute()
 
+  private static var preparing: String {
+    String(localized: """
+      Plaid is still getting the \
+      transactions. Refresh again in a \
+      minute.
+      """)
+  }
+
+  private static var notAsked: String {
+    String(localized: """
+      Couldn't ask every bank for new \
+      transactions. Showing what Plaid \
+      already has.
+      """)
+  }
+
+  /// Not asked, and still preparing.
+  private static var both: String {
+    String(localized: """
+      Couldn't ask every bank for new \
+      transactions, and Plaid is still \
+      getting a new bank's. Refresh again \
+      in a minute.
+      """)
+  }
+
   /// The names of linked accounts whose
   /// bank wants its sign-in again, A to Z.
   let signIn: [String]
   /// A bank wants its sign-in again.
   let needsSignIn: Bool
   private let result: SyncResult?
+  /// A bank couldn't be asked for its
+  /// newest transactions.
+  private let unasked: Bool
   /// When the last refresh that worked
   /// ended, if one has.
   private let syncedAt: Date?
@@ -56,8 +94,10 @@ struct BankStatus {
     banks: [Bank],
     accounts: [Account],
     result: String,
-    syncedAt: Double = 0
+    syncedAt: Double = 0,
+    unasked: Bool = false
   ) {
+    self.unasked = unasked
     let stuck = Set(
       banks.filter(\.needsSignIn)
         .map(\.itemID)
@@ -121,14 +161,24 @@ struct BankStatus {
         token. Save it again.
         """)
     case .preparing:
-      String(localized: """
-        Plaid is still getting the \
-        transactions. Refresh again in a \
-        minute.
-        """)
-    case .done, nil:
+      unasked ? Self.both : Self.preparing
+    case .done, .asked:
+      unasked ? Self.notAsked : nil
+    case nil:
       nil
     }
+  }
+
+  /// What a refresh still under way is
+  /// doing.
+  var note: String? {
+    result == .asked
+      ? String(localized: """
+        Asked your banks for new \
+        transactions. They can take a \
+        minute to show.
+        """)
+      : nil
   }
 
   /// When the last refresh that worked

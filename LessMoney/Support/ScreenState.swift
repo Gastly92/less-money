@@ -19,7 +19,7 @@ extension ScreenID {
       .card
     case .overviewLinked, .bankProblems:
       .signIn
-    case .bankLinked:
+    case .bankLinked, .bankAsked:
       .linked
     case .overviewEmpty, .widgetEmpty,
       .storeError, .bank:
@@ -32,7 +32,7 @@ extension ScreenID {
   var isLinked: Bool {
     let linked: [Self] = [
       .overviewLinked, .bankLinked,
-      .bankProblems,
+      .bankProblems, .bankAsked,
     ]
     return linked.contains(self)
   }
@@ -88,8 +88,11 @@ extension ScreenID {
     guard isLinked else {
       return
     }
-    let result: SyncResult =
-      self == .bankLinked ? .done : .failed
+    let results: [Self: SyncResult] = [
+      .bankLinked: .done,
+      .bankAsked: .asked,
+    ]
+    let result = results[self] ?? .failed
     defaults.set(
       result.rawValue,
       forKey: SyncResult.key

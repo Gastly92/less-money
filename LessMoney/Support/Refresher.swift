@@ -11,6 +11,8 @@ import SwiftData
 /// for the screens to show. One refresh
 /// runs at a time, and one begun before
 /// the token changed stores nothing.
+/// Asking the banks themselves is in
+/// `Refresher+Asking.swift`.
 @MainActor
 final class Refresher {
   /// The most replies one refresh asks
@@ -18,14 +20,31 @@ final class Refresher {
   /// them is dropped, and the refresh
   /// counts as failed.
   static let rounds = 100
+  /// After the banks were asked for their
+  /// newest transactions: how many seconds
+  /// to wait before each further refresh.
+  /// Plaid fetches them after it answers,
+  /// most within a minute.
+  static let waits: [TimeInterval] = [
+    5, 10, 15, 30,
+  ]
+
+  /// Waits this many seconds.
+  typealias Pause =
+    @Sendable (TimeInterval) async -> Void
 
   let tokens: any TokenStore
   /// Where the last result is kept.
   let defaults: UserDefaults
   private let transport: any Transport
+  let waits: [TimeInterval]
+  let pause: Pause
+  /// Whether a refresh that asks the banks
+  /// is under way.
+  var asking = false
   /// Goes up each time the token is saved
   /// or removed.
-  private var setup = 0
+  private(set) var setup = 0
   /// The refresh under way, and the setup
   /// it began with.
   private var current:
@@ -34,11 +53,19 @@ final class Refresher {
   init(
     tokens: any TokenStore,
     defaults: UserDefaults,
-    transport: any Transport
+    transport: any Transport,
+    waits: [TimeInterval] = Refresher.waits,
+    pause: @escaping Pause = {
+      try? await Task.sleep(
+        for: .seconds($0)
+      )
+    }
   ) {
     self.tokens = tokens
     self.defaults = defaults
     self.transport = transport
+    self.waits = waits
+    self.pause = pause
   }
 
   /// The saved token and its address, read
@@ -47,6 +74,17 @@ final class Refresher {
     tokens.read().flatMap(
       Pairing.init(record:)
     )
+  }
+
+  /// The backend the saved token is for.
+  var backend: Backend? {
+    pairing.map {
+      Backend(
+        address: $0.address,
+        token: $0.token,
+        transport: transport
+      )
+    }
   }
 
   /// Keeps `token`, trimmed, with the
@@ -80,6 +118,9 @@ final class Refresher {
     tokens.delete()
     defaults.removeObject(
       forKey: SyncResult.key
+    )
+    defaults.removeObject(
+      forKey: SyncResult.unaskedKey
     )
   }
 
@@ -115,14 +156,9 @@ final class Refresher {
     now: Date,
     setup begun: Int
   ) async {
-    guard let saved = pairing else {
+    guard let backend else {
       return
     }
-    let backend = Backend(
-      address: saved.address,
-      token: saved.token,
-      transport: transport
-    )
     let result: SyncResult
     do {
       result = try await pull(
@@ -142,6 +178,12 @@ final class Refresher {
     defaults.set(
       result.rawValue,
       forKey: SyncResult.key
+    )
+    // What a refresh on demand found
+    // about asking the banks is its to
+    // say again (`refreshNow`).
+    defaults.removeObject(
+      forKey: SyncResult.unaskedKey
     )
     if result != .failed,
       result != .refused {

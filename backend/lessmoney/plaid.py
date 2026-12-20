@@ -41,11 +41,15 @@ _lock = threading.Lock()
 
 class PlaidError(Exception):
     """Plaid refused, or couldn't be
-    reached (code "UNREACHABLE")."""
+    reached (code "UNREACHABLE"). `status`
+    is Plaid's HTTP status, if it
+    answered."""
 
-    def __init__(self, code: str):
+    def __init__(self, code: str,
+                 status: int | None = None):
         super().__init__(code)
         self.code = code
+        self.status = status
 
 
 class Config(NamedTuple):
@@ -131,7 +135,7 @@ def call(path: str, body: dict) -> dict:
     log.warning(
         "Plaid %s: %s (request %s)", path,
         code, reply.body.get("request_id"))
-    raise PlaidError(code)
+    raise PlaidError(code, reply.status)
 
 
 def link_token(redirect: str,
@@ -191,6 +195,19 @@ def accounts(access: str) -> list:
         "/accounts/get",
         {"access_token": access},
     ).get("accounts", [])
+
+
+def refresh(access: str) -> None:
+    """Asks Plaid to fetch the Item's
+    newest transactions from its bank
+    now, not on Plaid's own schedule
+    (the Transactions Refresh add-on:
+    in the Trial, billed per request on
+    paid plans). Plaid answers at once
+    and fetches after; a later sync has
+    what it found."""
+    call("/transactions/refresh",
+         {"access_token": access})
 
 
 def item_error(access: str) -> str | None:

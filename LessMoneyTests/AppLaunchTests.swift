@@ -104,6 +104,7 @@ final class AppLaunchTests: XCTestCase {
       .overviewLinked: 3,
       .bankLinked: 3,
       .bankProblems: 3,
+      .bankAsked: 3,
       .bank: 0,
     ]
     for (screen, expected) in counts {
@@ -171,6 +172,7 @@ final class AppLaunchTests: XCTestCase {
       .bank: nil,
       .bankLinked: "done",
       .bankProblems: "failed",
+      .bankAsked: "asked",
       .overviewLinked: "failed",
     ]
     for (screen, result) in expected {

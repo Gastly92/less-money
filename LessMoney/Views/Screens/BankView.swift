@@ -7,7 +7,9 @@ import SwiftUI
 /// removing the token, a
 /// link to the setup page in Safari where
 /// banks are linked, banks that want their
-/// sign-in again, and a refresh on demand.
+/// sign-in again, and a refresh on demand
+/// that also asks the banks for their
+/// newest transactions.
 struct BankView: View {
   @Environment(\.modelContext)
   private var context
@@ -18,6 +20,7 @@ struct BankView: View {
   @Query private var banks: [Bank]
   @AppStorage private var result: String
   @AppStorage private var syncedAt: Double
+  @AppStorage private var unasked: Bool
   /// The address and token being typed.
   @State private var draft: String
   @State private var token = ""
@@ -39,6 +42,11 @@ struct BankView: View {
       SyncResult.timeKey,
       store: defaults
     )
+    _unasked = AppStorage(
+      wrappedValue: false,
+      SyncResult.unaskedKey,
+      store: defaults
+    )
     let stored = refresher.pairing
     _draft = State(
       initialValue: stored?.address
@@ -54,7 +62,8 @@ struct BankView: View {
       banks: banks,
       accounts: accounts,
       result: result,
-      syncedAt: syncedAt
+      syncedAt: syncedAt,
+      unasked: unasked
     )
     Form {
       if status.needsSignIn {
@@ -162,12 +171,20 @@ struct BankView: View {
       if let last = status.lastRefresh {
         Text(last)
       }
-      Button("Refresh now", action: refresh)
-        .disabled(saved == nil)
+      if let note = status.note {
+        Text(note)
+          .foregroundStyle(.secondary)
+      }
+      Button(
+        "Refresh now", action: refreshNow
+      )
+      .disabled(saved == nil)
     } footer: {
       Text("""
-        Less Money also refreshes each time \
-        you open it.
+        Refresh now also asks your banks \
+        for new transactions, at most once \
+        every few minutes. Opening Less \
+        Money shows what Plaid already has.
         """)
     }
   }
@@ -191,6 +208,14 @@ struct BankView: View {
   private func refresh() {
     Task {
       await refresher.run(
+        in: context, now: now
+      )
+    }
+  }
+
+  private func refreshNow() {
+    Task {
+      await refresher.refreshNow(
         in: context, now: now
       )
     }
