@@ -335,9 +335,9 @@ the rows and marks it "Couldn't
 refresh"; one that finds Plaid still
 getting a bank's transactions marks it
 "Getting transactions". With no token
-to read, the feed stays as it is. Still to prove on the phone, with
-the app suspended and with it
-force-quit.
+to read, the feed stays as it is. Still
+to prove on the phone, with the app
+suspended and with it force-quit.
 
 **The same intent elsewhere.** Offer it
 as a "Refresh Less Money" action in
