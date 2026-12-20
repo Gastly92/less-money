@@ -240,11 +240,20 @@ parts:
 1. Refresh now asks Plaid to fetch from
    the banks, then syncs again over the
    next minute (0.6.1, `POST
-   /api/refresh`; in review). Not yet
-   deployed or on TestFlight. Then on
-   the phone: does a new pending
-   purchase show within minutes of
-   Refresh now?
+   /api/refresh`, #25): on staging and
+   TestFlight build 8. On the phone
+   (2026-12-20) Plaid's log showed the
+   refresh request and the syncs after
+   it, and the note showed. Still to
+   check: does a new pending purchase
+   show within minutes of Refresh now?
+   0.6.2 (in review) makes the button
+   answer at once: it says the banks
+   are being asked from the tap, syncs
+   without waiting for Plaid's answer
+   (about 4 s on the phone), and keeps
+   the note if the app is left and
+   reopened.
 2. A refresh button on the widget.
 3. Refreshing through the day.
 4. Shortcuts, Siri and Control Center,

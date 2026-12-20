@@ -88,11 +88,17 @@ extension ScreenID {
     guard isLinked else {
       return
     }
-    let results: [Self: SyncResult] = [
-      .bankLinked: .done,
-      .bankAsked: .asked,
+    let done: [Self] = [
+      .bankLinked, .bankAsked,
     ]
-    let result = results[self] ?? .failed
+    let result: SyncResult =
+      done.contains(self) ? .done : .failed
+    if self == .bankAsked {
+      defaults.set(
+        AskPhase.asked.rawValue,
+        forKey: AskPhase.key
+      )
+    }
     defaults.set(
       result.rawValue,
       forKey: SyncResult.key

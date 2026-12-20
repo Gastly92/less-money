@@ -56,9 +56,9 @@ final class AskFailedTests: XCTestCase,
       (AskWeb.failed(), true),
     ]
     for (answer, expected) in answers {
-      let web = try TestWeb([
-        answer, AskWeb.synced(),
-      ])
+      let web = try RoutedWeb(
+        answer, [AskWeb.synced()]
+      )
       try await make(web).refreshNow(
         in: context(), now: now
       )
@@ -75,12 +75,13 @@ final class AskFailedTests: XCTestCase,
   /// both.
   func testPartFailedSaysSo()
     async throws {
-    let web = try TestWeb([
+    let web = try RoutedWeb(
       AskWeb.failed(asked: true),
-      AskWeb.synced(),
-      AskWeb.synced(),
-      AskWeb.synced(),
-    ])
+      Array(
+        repeating: AskWeb.synced(),
+        count: 3
+      )
+    )
     pauses.during = { [pauses, defaults] in
       pauses.seen.append(
         defaults.bool(
@@ -107,19 +108,19 @@ final class AskFailedTests: XCTestCase,
     let preparing = try TestWeb.sync([
       SyncPages.page(preparing: true),
     ])
-    let alone = try TestWeb([
-      AskWeb.failed(), preparing,
-    ])
+    let alone = try RoutedWeb(
+      AskWeb.failed(), [preparing]
+    )
     try await make(alone).refreshNow(
       in: context(), now: now
     )
     XCTAssertEqual(result, "preparing")
     XCTAssertTrue(unasked)
     XCTAssertEqual(pauses.waits, [])
-    let part = try TestWeb([
+    let part = try RoutedWeb(
       AskWeb.failed(asked: true),
-      preparing, preparing, preparing,
-    ])
+      [preparing, preparing, preparing]
+    )
     try await make(part).refreshNow(
       in: context(), now: now
     )
@@ -133,13 +134,15 @@ final class AskFailedTests: XCTestCase,
   /// that wasn't asked.
   func testPlainRefreshForgets()
     async throws {
-    let web = try TestWeb([
-      AskWeb.failed(),
-      AskWeb.synced(),
-      AskWeb.synced(),
-      AskWeb.failed(),
-      AskWeb.synced(),
-    ])
+    let web = try RoutedWeb(
+      asks: [
+        AskWeb.failed(), AskWeb.failed(),
+      ],
+      syncs: Array(
+        repeating: AskWeb.synced(),
+        count: 3
+      )
+    )
     let refresher = make(web)
     let context = try context()
     await refresher.refreshNow(

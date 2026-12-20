@@ -13,10 +13,6 @@ enum SyncResult: String {
   /// It worked, but Plaid hasn't got a
   /// newly linked bank's transactions yet.
   case preparing
-  /// It worked, and the banks were asked
-  /// for their newest transactions:
-  /// further refreshes follow.
-  case asked
 
   /// The setting with the last result.
   static let key = "syncResult"
@@ -29,6 +25,22 @@ enum SyncResult: String {
   /// transactions in the last refresh on
   /// demand, though the refresh worked.
   static let unaskedKey = "banksUnasked"
+}
+
+/// Where a refresh on demand stands with
+/// asking the banks for their newest
+/// transactions, kept in settings while it
+/// runs.
+enum AskPhase: String {
+  /// The banks are being asked.
+  case asking
+  /// A bank was asked: further refreshes
+  /// follow while Plaid fetches.
+  case asked
+
+  /// The setting with the phase; unset
+  /// when no such refresh is under way.
+  static let key = "bankAsk"
 }
 
 /// Where linked banks stand, for the Bank
@@ -84,6 +96,7 @@ struct BankStatus {
   /// A bank couldn't be asked for its
   /// newest transactions.
   private let unasked: Bool
+  private let phase: AskPhase?
   /// When the last refresh that worked
   /// ended, if one has.
   private let syncedAt: Date?
@@ -95,9 +108,11 @@ struct BankStatus {
     accounts: [Account],
     result: String,
     syncedAt: Double = 0,
-    unasked: Bool = false
+    unasked: Bool = false,
+    ask: String = ""
   ) {
     self.unasked = unasked
+    phase = AskPhase(rawValue: ask)
     let stuck = Set(
       banks.filter(\.needsSignIn)
         .map(\.itemID)
@@ -162,23 +177,37 @@ struct BankStatus {
         """)
     case .preparing:
       unasked ? Self.both : Self.preparing
-    case .done, .asked:
+    case .done:
       unasked ? Self.notAsked : nil
     case nil:
       nil
     }
   }
 
-  /// What a refresh still under way is
-  /// doing.
+  /// What a refresh on demand still under
+  /// way is doing.
   var note: String? {
-    result == .asked
-      ? String(localized: """
+    switch phase {
+    case .asking:
+      String(localized: """
+        Asking your banks for new \
+        transactions…
+        """)
+    case .asked:
+      String(localized: """
         Asked your banks for new \
         transactions. They can take a \
         minute to show.
         """)
-      : nil
+    case nil:
+      nil
+    }
+  }
+
+  /// Whether a refresh can be asked for:
+  /// not while the banks are being asked.
+  var canRefresh: Bool {
+    phase != .asking
   }
 
   /// When the last refresh that worked

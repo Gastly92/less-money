@@ -15,6 +15,10 @@ final class AskingEdgeTests: XCTestCase,
     defaults.string(forKey: SyncResult.key)
   }
 
+  private var phase: String? {
+    defaults.string(forKey: AskPhase.key)
+  }
+
   private func make(
     _ web: any Transport,
     record: String?
@@ -44,13 +48,9 @@ final class AskingEdgeTests: XCTestCase,
     let synced = try TestWeb.sync([
       SyncPages.page(),
     ])
-    let web = try TestWeb([
-      TestWeb.reply("""
-        {"items": [{"item": "i0", \
-        "asked": true}]}
-        """),
-      synced, synced,
-    ])
+    let web = try RoutedWeb(
+      AskWeb.asked(true), [synced, synced]
+    )
     let refresher = make(
       web, record: "https://x.example\nt0"
     )
@@ -62,10 +62,11 @@ final class AskingEdgeTests: XCTestCase,
     XCTAssertEqual(result, "done")
   }
 
-  /// The token changed while the banks
-  /// were being asked: the old backend's
-  /// answer is dropped, and the refresh
-  /// goes to the new one.
+  /// From the tap, the screen says the
+  /// banks are being asked. If the token
+  /// changes meanwhile, the old backend's
+  /// answers are dropped: no warning, no
+  /// further refreshes, nothing stored.
   func testAnswerAfterTokenChange()
     async throws {
     let web = HeldWeb()
@@ -79,7 +80,15 @@ final class AskingEdgeTests: XCTestCase,
         in: context, now: day
       )
     }
-    await web.wait(for: 1)
+    // Asking and the first refresh go
+    // out together, in either order.
+    await web.wait(for: 2)
+    XCTAssertEqual(phase, "asking")
+    let sent = await web.sent
+    let ask = sent.firstIndex {
+      $0.url?.lastPathComponent
+        == "refresh"
+    } ?? 0
     XCTAssertTrue(
       refresher.save(
         token: "t1",
@@ -87,22 +96,20 @@ final class AskingEdgeTests: XCTestCase,
       )
     )
     try await web.answer(
-      0, with: AskWeb.failed(asked: true)
+      ask,
+      with: AskWeb.failed(asked: true)
     )
-    await web.wait(for: 2)
     try await web.answer(
-      1, with: AskWeb.synced()
+      1 - ask, with: AskWeb.synced()
     )
     await tap.value
-    let sent = await web.sent
+    let after = await web.sent
     XCTAssertEqual(
-      sent.map(\.url?.absoluteString),
-      [
-        "https://x.example/api/refresh",
-        "https://y.example/api/sync",
-      ]
+      after.map { $0.url?.host() },
+      ["x.example", "x.example"]
     )
-    XCTAssertEqual(result, "done")
+    XCTAssertNil(result)
+    XCTAssertNil(phase)
     XCTAssertFalse(
       defaults.bool(
         forKey: SyncResult.unaskedKey

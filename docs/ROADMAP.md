@@ -278,11 +278,12 @@ fetches nothing newer. Refresh now on
 the Bank screen first asks Plaid to
 fetch each bank's newest transactions
 (`POST /api/refresh`, Plaid's
-`/transactions/refresh`), then syncs,
+`/transactions/refresh`) while it syncs,
 and syncs again 5, 15, 30 and 60 seconds
-on, since Plaid fetches after it
-answers. The backend asks a bank at
-most once in five minutes. If a bank
+after Plaid's answer, since Plaid
+fetches after it answers. The backend
+asks a bank at most once in five
+minutes. If a bank
 couldn't be asked, the screen says so
 even when the sync worked. The
 refresh the app runs when it opens only
