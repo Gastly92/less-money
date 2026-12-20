@@ -109,16 +109,28 @@ final class AskingTests: XCTestCase,
     )
   }
 
-  /// A bank asked a few minutes ago, or a
-  /// call that failed: one refresh.
+  /// A bank asked a few minutes ago: one
+  /// refresh. A call that failed, or a
+  /// bank that couldn't be asked: one
+  /// refresh, and the screen says so.
   func testNotAskedRefreshesOnce()
     async throws {
     let answers = try [
-      asked(false),
-      TestWeb.reply("{}", status: 500),
-      TestWeb.reply("{}"),
+      (asked(false), "done"),
+      (
+        TestWeb.reply("{}", status: 500),
+        "unasked"
+      ),
+      (TestWeb.reply("{}"), "unasked"),
+      (
+        TestWeb.reply("""
+          {"items": [{"item": "i0", \
+          "error": "reconnect"}]}
+          """),
+        "unasked"
+      ),
     ]
-    for answer in answers {
+    for (answer, expected) in answers {
       let web = try TestWeb([
         answer, synced(),
       ])
@@ -127,9 +139,67 @@ final class AskingTests: XCTestCase,
       )
       let sent = await web.sent
       XCTAssertEqual(sent.count, 2)
-      XCTAssertEqual(result, "done")
+      XCTAssertEqual(result, expected)
     }
     XCTAssertEqual(pauses.waits, [])
+  }
+
+  /// One bank asked and one that couldn't
+  /// be: the refreshes follow, then the
+  /// screen says a bank wasn't asked.
+  func testPartFailedSaysSo()
+    async throws {
+    let web = try TestWeb([
+      TestWeb.reply("""
+        {"items": [{"item": "i0", \
+        "asked": true}, {"item": "i1", \
+        "error": "unavailable"}]}
+        """),
+      synced(), synced(), synced(),
+    ])
+    pauses.during = { [pauses, defaults] in
+      pauses.seen.append(
+        defaults.string(
+          forKey: SyncResult.key
+        )
+      )
+    }
+    try await make(web).refreshNow(
+      in: context(), now: now
+    )
+    XCTAssertEqual(
+      pauses.seen, ["asked", "asked"]
+    )
+    XCTAssertEqual(result, "unasked")
+  }
+
+  /// A new bank Plaid is still getting:
+  /// the refreshes go on, saying so, until
+  /// it's ready.
+  func testPreparingKeepsRefreshing()
+    async throws {
+    let web = try TestWeb([
+      asked(true),
+      TestWeb.sync([
+        SyncPages.page(preparing: true),
+      ]),
+      synced(), synced(),
+    ])
+    pauses.during = { [pauses, defaults] in
+      pauses.seen.append(
+        defaults.string(
+          forKey: SyncResult.key
+        )
+      )
+    }
+    try await make(web).refreshNow(
+      in: context(), now: now
+    )
+    XCTAssertEqual(pauses.waits, [5, 10])
+    XCTAssertEqual(
+      pauses.seen, ["preparing", "asked"]
+    )
+    XCTAssertEqual(result, "done")
   }
 
   /// A refresh that fails ends it, first

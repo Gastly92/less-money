@@ -17,6 +17,9 @@ enum SyncResult: String {
   /// for their newest transactions:
   /// further refreshes follow.
   case asked
+  /// It worked, but a bank couldn't be
+  /// asked for its newest transactions.
+  case unasked
 
   /// The setting with the last result.
   static let key = "syncResult"
@@ -129,6 +132,12 @@ struct BankStatus {
         Plaid is still getting the \
         transactions. Refresh again in a \
         minute.
+        """)
+    case .unasked:
+      String(localized: """
+        Couldn't ask every bank for new \
+        transactions. Showing what Plaid \
+        already has.
         """)
     case .done, .asked, nil:
       nil

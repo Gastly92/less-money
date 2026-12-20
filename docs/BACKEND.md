@@ -138,6 +138,9 @@ and the app token, never data in a URL:
   minutes (`"asked": false` in between;
   the count is kept in memory, so a
   restarted instance may ask once more).
+  An ask Plaid rejects doesn't count;
+  one whose answer was lost does, since
+  Plaid may have taken it.
   Plaid bills this per request outside
   the Trial.
 
@@ -272,8 +275,11 @@ first calls `refresh`, so Plaid fetches
 the banks' newest; if a bank was asked,
 it syncs again 5, 15, 30 and 60 seconds
 on and says the banks were asked
-meanwhile, stopping if a sync fails or
-the token changes. One refresh
+meanwhile (or that Plaid is still
+getting a new bank's), stopping if a
+sync fails or the token changes. If a
+bank couldn't be asked, the screen says
+so once the syncs worked. One refresh
 runs at a time, and one begun before the
 token was saved or removed stores
 nothing. `Syncing` keeps a bank's pages

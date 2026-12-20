@@ -282,7 +282,9 @@ fetch each bank's newest transactions
 and syncs again 5, 15, 30 and 60 seconds
 on, since Plaid fetches after it
 answers. The backend asks a bank at
-most once in five minutes. The
+most once in five minutes. If a bank
+couldn't be asked, the screen says so
+even when the sync worked. The
 refresh the app runs when it opens only
 syncs. The widget button, the timed
 refresh and the Shortcuts action below

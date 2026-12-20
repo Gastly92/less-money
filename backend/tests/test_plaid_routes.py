@@ -759,6 +759,29 @@ class Refresh(Base):
         self.assertEqual(self.asked(), [
             ("A1", True), ("B2", True)])
 
+    def test_a_lost_answer_waits(self):
+        # Plaid may have taken a request
+        # whose answer never came.
+        self.asks.side_effect = [
+            plaid.PlaidError("UNREACHABLE"),
+            plaid.PlaidError("502"),
+        ]
+        _, body = call(api.refresh, {})
+        self.assertEqual(body["items"], [
+            {"item": "A1",
+             "error": "unavailable"},
+            {"item": "B2",
+             "error": "unavailable"},
+        ])
+        self.assertEqual(self.asked(), [
+            ("A1", False), ("B2", False)])
+        self.assertEqual(
+            self.asks.call_count, 2)
+        self.clock += api.REFRESH_WAIT
+        self.asks.side_effect = None
+        self.assertEqual(self.asked(), [
+            ("A1", True), ("B2", True)])
+
     def test_token_gone(self):
         self.tokens.pop("A1")
         _, body = call(api.refresh, {})

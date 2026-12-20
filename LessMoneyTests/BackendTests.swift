@@ -69,16 +69,17 @@ final class BackendTests: XCTestCase {
   }
 
   /// Asking the banks: a POST with an
-  /// empty body; true if any was asked.
+  /// empty body; whether any was asked,
+  /// and whether any couldn't be.
   func testAskBanks() async throws {
-    let answers: [(String, Bool)] = [
+    let answers: [(String, [Bool])] = [
       (
         """
         {"items": [{"item": "i0", \
         "asked": false}, {"item": "i1", \
         "asked": true}]}
         """,
-        true
+        [true, false]
       ),
       (
         """
@@ -86,17 +87,20 @@ final class BackendTests: XCTestCase {
         "asked": false}, {"item": "i1", \
         "error": "unavailable"}]}
         """,
-        false
+        [false, true]
       ),
-      (#"{"items": []}"#, false),
+      (#"{"items": []}"#, [false, false]),
     ]
     for (body, expected) in answers {
       let web = try TestWeb([
         TestWeb.reply(body),
       ])
-      let asked = try await backend(web)
+      let reply = try await backend(web)
         .askBanks()
-      XCTAssertEqual(asked, expected)
+      XCTAssertEqual(
+        [reply.asked, reply.failed],
+        expected
+      )
       let sent = await web.sent
       XCTAssertEqual(
         sent.first?.url?.absoluteString,

@@ -403,6 +403,15 @@ def due(item: str) -> bool:
         return True
 
 
+def rejected(code: str) -> bool:
+    """Whether Plaid answered with an
+    error of its own, rather than not
+    being reached or a bare status (a
+    gateway's, say)."""
+    return code != "UNREACHABLE" \
+        and not code.isdigit()
+
+
 def refresh_one(item: str) -> dict:
     access = vault.item_token(item)
     if not access:
@@ -414,10 +423,13 @@ def refresh_one(item: str) -> dict:
     try:
         plaid.refresh(access)
     except plaid.PlaidError as err:
-        # Not asked after all: the next
-        # try needn't wait.
-        with _asking:
-            _asked.pop(item, None)
+        # Plaid said no: the next try
+        # needn't wait. With no answer
+        # read, Plaid may have taken the
+        # request, so the wait stays.
+        if rejected(err.code):
+            with _asking:
+                _asked.pop(item, None)
         return {"item": item, "error": (
             "reconnect"
             if err.code == RECONNECT

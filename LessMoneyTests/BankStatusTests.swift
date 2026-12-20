@@ -76,6 +76,18 @@ final class BankStatusTests: XCTestCase {
       "The backend didn't accept the "
         + "token. Save it again."
     )
+    let unasked = BankStatus(
+      banks: [],
+      accounts: [],
+      result: "unasked"
+    )
+    XCTAssertEqual(
+      unasked.problem,
+      "Couldn't ask every bank for new "
+        + "transactions. Showing what "
+        + "Plaid already has."
+    )
+    XCTAssertNil(unasked.note)
     let fine = [
       "done", "", "later", "asked",
     ]

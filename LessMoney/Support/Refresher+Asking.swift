@@ -7,11 +7,20 @@ import SwiftData
 /// them after it answers, so further
 /// refreshes follow, `waits` apart.
 extension Refresher {
+  /// How asking the banks went: whether
+  /// any was asked, and whether any
+  /// couldn't be.
+  private typealias Ask = (
+    asked: Bool, failed: Bool
+  )
+
   /// Asks the banks, then refreshes; if a
   /// bank was asked, refreshes again after
   /// each wait, with `now` moved on by the
   /// time waited. Stops once a refresh
-  /// fails or the token changes. Asked for
+  /// fails or the token changes. A bank
+  /// that couldn't be asked is recorded
+  /// once the refreshes worked. Asked for
   /// again meanwhile, it only refreshes.
   func refreshNow(
     in context: ModelContext,
@@ -26,11 +35,25 @@ extension Refresher {
       asking = false
     }
     let begun = setup
-    let asked = await askBanks()
+    let ask = await askBanks()
     await run(in: context, now: now)
-    guard asked else {
-      return
+    if ask.asked {
+      await follow(
+        in: context, now: now, setup: begun
+      )
     }
+    if ask.failed, begun == setup {
+      noteUnasked()
+    }
+  }
+
+  /// The refreshes after the banks were
+  /// asked, one after each wait.
+  private func follow(
+    in context: ModelContext,
+    now: Date,
+    setup begun: Int
+  ) async {
     var later = now
     for wait in waits {
       guard begun == setup, noteAsked()
@@ -46,33 +69,53 @@ extension Refresher {
     }
   }
 
-  /// Whether a bank was asked. A failed
-  /// call counts as none: the refresh
-  /// that follows says what's wrong.
-  private func askBanks() async -> Bool {
+  /// A call that fails counts as a bank
+  /// that couldn't be asked.
+  private func askBanks() async -> Ask {
     guard let backend else {
-      return false
+      return (false, false)
     }
-    let asked = try? await backend
+    guard let reply = try? await backend
       .askBanks()
-    return asked ?? false
+    else {
+      return (false, true)
+    }
+    return (reply.asked, reply.failed)
+  }
+
+  private var last: SyncResult? {
+    defaults.string(forKey: SyncResult.key)
+      .flatMap(SyncResult.init(rawValue:))
+  }
+
+  private func note(_ result: SyncResult) {
+    defaults.set(
+      result.rawValue,
+      forKey: SyncResult.key
+    )
   }
 
   /// Records that the banks were asked, if
-  /// the last refresh worked. False if it
-  /// didn't.
+  /// the last refresh worked; one still
+  /// waiting on Plaid for a new bank keeps
+  /// saying so. False if it failed.
   private func noteAsked() -> Bool {
-    let last = defaults.string(
-      forKey: SyncResult.key
-    )
-    guard last == SyncResult.done.rawValue
-    else {
+    switch last {
+    case .done:
+      note(.asked)
+      return true
+    case .preparing:
+      return true
+    default:
       return false
     }
-    defaults.set(
-      SyncResult.asked.rawValue,
-      forKey: SyncResult.key
-    )
-    return true
+  }
+
+  /// Records that a bank couldn't be
+  /// asked, if the last refresh worked.
+  private func noteUnasked() {
+    if last == .done {
+      note(.unasked)
+    }
   }
 }

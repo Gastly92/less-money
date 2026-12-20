@@ -80,17 +80,16 @@ struct Backend {
 
   /// Asks every linked bank for its newest
   /// transactions (`POST /api/refresh`).
-  /// True if any was asked: the backend
-  /// leaves out a bank asked a few minutes
-  /// ago.
-  func askBanks() async throws -> Bool {
+  /// The backend leaves out a bank asked
+  /// a few minutes ago.
+  func askBanks() async throws -> AskReply {
     let data = try await post(
       "api/refresh", body: Data("{}".utf8)
     )
     do {
       return try JSONDecoder().decode(
         AskReply.self, from: data
-      ).asked
+      )
     } catch {
       throw Failure.unreadable
     }
