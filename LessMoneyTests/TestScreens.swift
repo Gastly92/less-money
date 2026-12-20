@@ -45,6 +45,16 @@ enum TestScreens {
     defaults.removePersistentDomain(
       forName: suite
     )
+    // Snapshots fetch nothing. As at
+    // launch, the refresher comes first:
+    // it drops a stale ask phase.
+    let refresher = Refresher(
+      tokens: MemoryTokens(
+        screen.savedToken
+      ),
+      defaults: defaults,
+      transport: NoNetwork()
+    )
     screen.prepare(defaults, now: now)
     return ScreenHost(
       screen: screen,
@@ -53,14 +63,7 @@ enum TestScreens {
       writer: FeedWriter(
         store: FeedFile(url: nil)
       ),
-      // Nor fetch anything.
-      refresher: Refresher(
-        tokens: MemoryTokens(
-          screen.savedToken
-        ),
-        defaults: defaults,
-        transport: NoNetwork()
-      )
+      refresher: refresher
     )
     .modelContainer(store)
     .environment(\.now, now)
