@@ -76,14 +76,32 @@ final class BankStatusTests: XCTestCase {
       "The backend didn't accept the "
         + "token. Save it again."
     )
-    for fine in ["done", "", "later"] {
+    let fine = [
+      "done", "", "later", "asked",
+    ]
+    for result in fine {
       let status = BankStatus(
         banks: [],
         accounts: [],
-        result: fine
+        result: result
       )
       XCTAssertNil(status.alert)
+      XCTAssertEqual(
+        status.note == nil,
+        result != "asked"
+      )
     }
+    let asked = BankStatus(
+      banks: [],
+      accounts: [],
+      result: "asked"
+    )
+    XCTAssertEqual(
+      asked.note,
+      "Asked your banks for new "
+        + "transactions. They can take a "
+        + "minute to show."
+    )
   }
 
   func testLastRefresh() {

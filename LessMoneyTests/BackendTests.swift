@@ -68,6 +68,59 @@ final class BackendTests: XCTestCase {
     )
   }
 
+  /// Asking the banks: a POST with an
+  /// empty body; true if any was asked.
+  func testAskBanks() async throws {
+    let answers: [(String, Bool)] = [
+      (
+        """
+        {"items": [{"item": "i0", \
+        "asked": false}, {"item": "i1", \
+        "asked": true}]}
+        """,
+        true
+      ),
+      (
+        """
+        {"items": [{"item": "i0", \
+        "asked": false}, {"item": "i1", \
+        "error": "unavailable"}]}
+        """,
+        false
+      ),
+      (#"{"items": []}"#, false),
+    ]
+    for (body, expected) in answers {
+      let web = try TestWeb([
+        TestWeb.reply(body),
+      ])
+      let asked = try await backend(web)
+        .askBanks()
+      XCTAssertEqual(asked, expected)
+      let sent = await web.sent
+      XCTAssertEqual(
+        sent.first?.url?.absoluteString,
+        "https://api.example/api/refresh"
+      )
+      XCTAssertEqual(
+        sent.first?.httpBody,
+        Data("{}".utf8)
+      )
+    }
+    let web = try TestWeb([
+      TestWeb.reply("{}"),
+    ])
+    do {
+      _ = try await backend(web).askBanks()
+      XCTFail("No error")
+    } catch {
+      XCTAssertEqual(
+        error as? Backend.Failure,
+        .unreadable
+      )
+    }
+  }
+
   /// Each answer but 200 is a failure.
   func testFailures() async throws {
     let answers: [Case] = try [

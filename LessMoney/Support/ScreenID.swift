@@ -19,10 +19,12 @@ enum ScreenID: String, CaseIterable {
   /// again, and a refresh that failed.
   case overviewLinked
   /// Linking banks: nothing set yet, a
-  /// bank linked and refreshed, and a bank
+  /// bank linked and refreshed, a bank
   /// that wants its sign-in after a failed
-  /// refresh.
+  /// refresh, and the banks just asked for
+  /// their newest transactions.
   case bank, bankLinked, bankProblems
+  case bankAsked
   /// The widget's settings: off, on, with
   /// details hidden, on with no
   /// transactions, and a change not

@@ -232,6 +232,24 @@ Shortcuts and Siri (so a timed personal
 automation can run it) and for Control
 Center on iOS 18+.
 
+Plaid's dashboard marks Transactions
+Refresh as part of the Trial
+(2026-12-20). The step is built in four
+parts:
+
+1. Refresh now asks Plaid to fetch from
+   the banks, then syncs again over the
+   next minute (0.6.1, `POST
+   /api/refresh`; in review). Not yet
+   deployed or on TestFlight. Then on
+   the phone: does a new pending
+   purchase show within minutes of
+   Refresh now?
+2. A refresh button on the widget.
+3. Refreshing through the day.
+4. Shortcuts, Siri and Control Center,
+   with the locked-phone rules.
+
 ## After that: roadmap 8, linking in the app
 
 The maintainer wants linking, reconnecting

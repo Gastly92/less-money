@@ -193,6 +193,19 @@ def accounts(access: str) -> list:
     ).get("accounts", [])
 
 
+def refresh(access: str) -> None:
+    """Asks Plaid to fetch the Item's
+    newest transactions from its bank
+    now, not on Plaid's own schedule
+    (the Transactions Refresh add-on:
+    in the Trial, billed per request on
+    paid plans). Plaid answers at once
+    and fetches after; a later sync has
+    what it found."""
+    call("/transactions/refresh",
+         {"access_token": access})
+
+
 def item_error(access: str) -> str | None:
     """The Item's error code, if any, e.g.
     ITEM_LOGIN_REQUIRED."""

@@ -271,6 +271,26 @@ it opens or comes back and on Refresh
 now, then redraws the widget. Nothing
 refreshes it while the app stays closed.
 
+**Asking the bank (part 1, 0.6.1).**
+The pilot found Plaid's own schedule the
+delay, so a refresh that only syncs
+fetches nothing newer. Refresh now on
+the Bank screen first asks Plaid to
+fetch each bank's newest transactions
+(`POST /api/refresh`, Plaid's
+`/transactions/refresh`), then syncs,
+and syncs again 5, 15, 30 and 60 seconds
+on, since Plaid fetches after it
+answers. The backend asks a bank at
+most once in five minutes. The
+refresh the app runs when it opens only
+syncs. The widget button, the timed
+refresh and the Shortcuts action below
+build on this call. To prove on the
+phone: a card purchase the issuer
+shows as pending appears within minutes
+of Refresh now, not hours.
+
 **Through the day.** Best-effort refresh
 at a preferred interval: background app
 refresh (`BGAppRefreshTask`), the
@@ -395,14 +415,14 @@ how fresh the widget stays over a normal
 day. The pilot found Plaid's own delay
 the limit (step 6): refreshing more
 often only fetches what Plaid has.
-Plaid's Trial lists "Transactions with
-Transactions Refresh" among its
-products, while its billing page bills
-`/transactions/refresh` per request:
-confirm whether the Trial includes it,
-and its cost after, before a refresh
-button calls it, and then limit how
-often. A scheduled Function or a Plaid
+Plaid's dashboard marks Transactions
+Refresh as part of the Trial (seen
+2026-12-20), while its billing page
+bills `/transactions/refresh` per
+request on paid plans: check the price
+before leaving the Trial, and before a
+timed refresh calls it many times a
+day. A scheduled Function or a Plaid
 webhook ([PLAN](PLAN.md)) stays a
 separate decision, with its cost and
 the retention and cursor design first.

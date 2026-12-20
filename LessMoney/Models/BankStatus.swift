@@ -13,6 +13,10 @@ enum SyncResult: String {
   /// It worked, but Plaid hasn't got a
   /// newly linked bank's transactions yet.
   case preparing
+  /// It worked, and the banks were asked
+  /// for their newest transactions:
+  /// further refreshes follow.
+  case asked
 
   /// The setting with the last result.
   static let key = "syncResult"
@@ -126,9 +130,21 @@ struct BankStatus {
         transactions. Refresh again in a \
         minute.
         """)
-    case .done, nil:
+    case .done, .asked, nil:
       nil
     }
+  }
+
+  /// What a refresh still under way is
+  /// doing.
+  var note: String? {
+    result == .asked
+      ? String(localized: """
+        Asked your banks for new \
+        transactions. They can take a \
+        minute to show.
+        """)
+      : nil
   }
 
   /// When the last refresh that worked

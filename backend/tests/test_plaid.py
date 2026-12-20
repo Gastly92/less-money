@@ -314,6 +314,15 @@ class Calls(Base):
         self.assertIsNone(
             plaid.item_error("a"))
 
+    def test_refresh(self):
+        web = self.fake((200, {}))
+        plaid.refresh("acc")
+        path, body = web.sent[0][1:3]
+        self.assertTrue(path.endswith(
+            "/transactions/refresh"))
+        self.assertEqual(
+            body, {"access_token": "acc"})
+
     def test_reset_login(self):
         web = self.fake((200, {}))
         plaid.reset_login("a")
