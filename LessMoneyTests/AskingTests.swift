@@ -10,11 +10,11 @@ final class Pauses {
   /// What a test noted during them.
   var seen: [String?] = []
   var taps: [Task<Void, Never>] = []
-  var during: @MainActor () -> Void = {}
+  var during: (@MainActor () -> Void)?
 
   func pause(_ wait: TimeInterval) {
     waits.append(wait)
-    during()
+    during?()
   }
 }
 
