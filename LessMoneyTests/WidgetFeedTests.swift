@@ -153,8 +153,8 @@ final class WidgetFeedTests: XCTestCase {
     )
     XCTAssertNil(read.problem)
     XCTAssertTrue(read.isOn)
-    let marked = read.unrefreshed(
-      since: nil
+    let marked = read.after(
+      refresh: "refused", good: 0
     )
     XCTAssertEqual(
       marked.problem, .failed
@@ -167,5 +167,33 @@ final class WidgetFeedTests: XCTestCase {
       from: JSONEncoder().encode(marked)
     )
     XCTAssertEqual(copy, marked)
+  }
+
+  /// A feed made after a refresh failed
+  /// says so and is dated when one last
+  /// worked, with the settings applied;
+  /// after one that worked it's plain.
+  func testFailedRefreshMarksTheFeed() {
+    let good = now - 3600
+    let time =
+      good.timeIntervalSinceReferenceDate
+    let hidden = WidgetFeed.make(
+      from: [],
+      isOn: true,
+      hidesDetails: true,
+      now: now
+    )
+    let failed = hidden.after(
+      refresh: "failed", good: time
+    )
+    XCTAssertEqual(failed.problem, .failed)
+    XCTAssertEqual(failed.updated, good)
+    XCTAssertTrue(failed.isOn)
+    for fine in ["done", "preparing", nil] {
+      let plain = hidden.after(
+        refresh: fine, good: time
+      )
+      XCTAssertEqual(plain, hidden)
+    }
   }
 }

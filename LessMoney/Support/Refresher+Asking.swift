@@ -14,6 +14,15 @@ extension Refresher {
     asked: Bool, failed: Bool
   )
 
+  /// Whether the last refresh worked.
+  private var worked: Bool {
+    let last = defaults
+      .string(forKey: SyncResult.key)
+      .flatMap(SyncResult.init(rawValue:))
+    return last == .done
+      || last == .preparing
+  }
+
   /// Asks the banks and refreshes, both
   /// at once, saying so from the start
   /// and until the banks answer; if a

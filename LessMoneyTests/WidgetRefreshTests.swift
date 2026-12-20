@@ -88,8 +88,9 @@ final class WidgetRefreshTests: XCTestCase,
     )
   }
 
-  /// A failed refresh keeps the rows and
-  /// the last feed's time, and says so;
+  /// A failed refresh keeps the rows,
+  /// dated when one last worked, and says
+  /// so;
   /// the next that works clears it.
   func testFailureKeepsTheLastTime()
     async throws {
@@ -118,8 +119,8 @@ final class WidgetRefreshTests: XCTestCase,
     XCTAssertNil(fixed?.problem)
   }
 
-  /// With no feed yet, a failed refresh's
-  /// feed is as old as the try.
+  /// If no refresh ever worked, a failed
+  /// one's feed is as old as the try.
   func testFirstFailureIsDatedNow()
     async throws {
     let web = TestWeb([])

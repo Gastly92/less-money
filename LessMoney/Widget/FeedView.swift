@@ -88,6 +88,11 @@ struct FeedView: View {
         in Less Money to see them here.
         """)
       .font(.footnote)
+      if feed?.problem != nil {
+        Text("Couldn't refresh")
+          .font(.caption2)
+          .foregroundStyle(.orange)
+      }
     case .rows(let stale):
       if let feed {
         // Dimmed while a refresh from the

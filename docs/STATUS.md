@@ -263,11 +263,13 @@ parts:
    process (`RefreshIntent`, a
    `LiveActivityIntent`), so the token
    and the store stay the app's alone.
-   A failed refresh keeps the rows and
-   their time and says "Couldn't
-   refresh". To prove on the phone,
-   with the app suspended and with it
-   force-quit: the button changes the
+   After a failed refresh the widget
+   keeps the rows, dated when one last
+   worked, and says "Couldn't refresh",
+   also with no transactions and when
+   the open app saves the feed. To
+   prove on the phone, with the app
+   suspended and with it force-quit: the button changes the
    widget's Updated time without
    opening the app; with the backend
    stopped it says "Couldn't refresh"

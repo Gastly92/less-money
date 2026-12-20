@@ -326,8 +326,11 @@ the feed itself, since no screen is up
 to do it, and reloads the widget. It
 only syncs: asking the banks stays with
 Refresh now in the app. A refresh that
-fails keeps the rows and their time and
-marks the feed "Couldn't refresh"; with
+fails keeps the rows, dates the feed
+when a refresh last worked and marks it
+"Couldn't refresh", from the widget or
+with the app open (`FeedSync`), until
+one works; with
 no token to read, the feed stays as it
 is. Still to prove on the phone, with
 the app suspended and with it

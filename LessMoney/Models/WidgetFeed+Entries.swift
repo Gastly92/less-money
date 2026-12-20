@@ -45,15 +45,30 @@ extension WidgetFeed {
     )
   }
 
-  /// This feed after a refresh that
-  /// failed: marked so, and no newer than
-  /// `last`, the feed it replaces.
-  func unrefreshed(
-    since last: Self?
+  /// This feed as the last refresh left
+  /// it, from what settings record
+  /// (`SyncResult.key`'s value, and
+  /// `timeKey`'s: when one last worked, 0
+  /// for never). After one that failed
+  /// it's marked so and dated when one
+  /// last worked, whoever saves it, until
+  /// a refresh works.
+  func after(
+    refresh result: String?,
+    good time: Double
   ) -> Self {
-    Self(
+    let last = result.flatMap(
+      SyncResult.init(rawValue:)
+    )
+    guard last == .failed
+      || last == .refused
+    else { return self }
+    let good = Date(
+      timeIntervalSinceReferenceDate: time
+    )
+    return Self(
       isOn: isOn,
-      updated: last?.updated ?? updated,
+      updated: time > 0 ? good : updated,
       rows: rows,
       problem: .failed
     )

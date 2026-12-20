@@ -15,6 +15,10 @@ struct WidgetSettingsView: View {
   @AppStorage private var isOn: Bool
   @AppStorage private var hides: Bool
   @AppStorage private var unsaved: Bool
+  /// How the last refresh went, and when
+  /// one last worked.
+  @AppStorage private var result: String
+  @AppStorage private var synced: Double
   private let writer: FeedWriter
 
   init(
@@ -35,6 +39,16 @@ struct WidgetSettingsView: View {
     _unsaved = AppStorage(
       wrappedValue: false,
       WidgetFeed.unsavedKey,
+      store: defaults
+    )
+    _result = AppStorage(
+      wrappedValue: "",
+      SyncResult.key,
+      store: defaults
+    )
+    _synced = AppStorage(
+      wrappedValue: 0,
+      SyncResult.timeKey,
       store: defaults
     )
   }
@@ -96,6 +110,7 @@ struct WidgetSettingsView: View {
       hidesDetails: hides,
       now: now
     )
+    .after(refresh: result, good: synced)
   }
 
   private func retry() {

@@ -93,15 +93,6 @@ final class Refresher {
     }
   }
 
-  /// Whether the last refresh worked.
-  var worked: Bool {
-    let last = defaults
-      .string(forKey: SyncResult.key)
-      .flatMap(SyncResult.init(rawValue:))
-    return last == .done
-      || last == .preparing
-  }
-
   /// Keeps `token`, trimmed, with the
   /// https `address` it's for: the token
   /// only ever goes there. False if either

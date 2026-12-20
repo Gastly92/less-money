@@ -7,8 +7,10 @@ import SwiftData
 /// screen: refreshes the linked banks,
 /// then saves the widget's feed and has
 /// the widget drawn again. If the refresh
-/// fails, the feed keeps what's stored and
-/// its last time, and says so. Without a
+/// fails, the feed keeps what's stored,
+/// dated when a refresh last worked, and
+/// says so (as `FeedSync` does when the
+/// app is open). Without a
 /// token to read (none saved, or the
 /// iPhone not unlocked since it started),
 /// it leaves the feed as it is.
@@ -27,11 +29,8 @@ struct WidgetRefresh {
     await refresher.run(
       in: context, now: now
     )
-    let last = writer.store.read()
     let saved = writer.save {
-      let made = try feed(at: now)
-      return refresher.worked ? made
-        : made.unrefreshed(since: last)
+      try feed(at: now)
     }
     let key = WidgetFeed.unsavedKey
     let before = defaults.bool(forKey: key)
@@ -41,7 +40,8 @@ struct WidgetRefresh {
   }
 
   /// The feed for what's stored, as the
-  /// widget's settings have it.
+  /// widget's settings have it and the
+  /// refresh left it.
   private func feed(
     at now: Date
   ) throws -> WidgetFeed {
@@ -56,6 +56,14 @@ struct WidgetRefresh {
         forKey: WidgetFeed.hidesKey
       ),
       now: now
+    )
+    .after(
+      refresh: defaults.string(
+        forKey: SyncResult.key
+      ),
+      good: defaults.double(
+        forKey: SyncResult.timeKey
+      )
     )
   }
 }

@@ -62,9 +62,11 @@ uploading) runs in CI.
   (`RefreshIntent`) runs in the app's
   process, started in the background if
   need be: `WidgetRefresh` syncs, saves
-  the feed and reloads the widget; a
-  failed refresh keeps the rows and
-  marks the feed. Its
+  the feed and reloads the widget.
+  After a refresh that failed, either
+  saves the rows marked and dated when
+  one last worked
+  (`WidgetFeed.after`). Its
   code is in `LessMoney/Widget/`,
   compiled into the app so tests run it;
   only `LessMoneyWidget/` is untested
