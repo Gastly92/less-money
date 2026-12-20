@@ -238,9 +238,14 @@ telemetry check
 again after the first live link.
 
 Status: one Citi card linked on
-2026-12-19. Balance and sign, money in
-and out, pending charges, the widget,
-timing and telemetry passed; Plaid's
+2026-12-19. Balance and sign, a
+purchase and a refund's signs, pending
+charges, the widget and timing passed;
+the telemetry check found no confirmed
+secret match (shape classes only). The
+Sandbox CD deposit and payroll credit
+signs stay likely Plaid's test data, not
+confirmed. Plaid's
 schedule, not the app, made a purchase
 take 7½ to 12 hours to show
 ([STATUS.md](STATUS.md)). Deferred by the

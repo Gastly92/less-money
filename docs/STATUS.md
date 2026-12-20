@@ -111,9 +111,13 @@ app.
     logs for secrets", has the queries
     and the result).
 - In Sandbox a CD deposit and a Gusto
-  payroll credit showed as money out:
-  Plaid's test data, as real signs in
-  roadmap 6 showed.
+  payroll credit showed as money out.
+  Likely Plaid's test data: real signs
+  in roadmap 6 were right for a purchase
+  and a refund, but that doesn't explain
+  those two entries. Not confirmed until
+  their original Plaid amounts are
+  checked against the signs shown.
 
 ## Roadmap 6, the live pilot
 
@@ -158,10 +162,12 @@ until a plan to launch it for others.
     pending charges, and they still
     matched after new pending ones.
   - Signs: purchases show as money out,
-    a refund as money in. That settles
-    Sandbox's CD deposit and payroll
-    credit as Plaid's test data, not the
-    app's signs.
+    a refund as money in. That covers
+    those two directions only; why
+    Sandbox showed a CD deposit and a
+    payroll credit as money out is still
+    likely, not confirmed, Plaid's test
+    data (above).
   - Pending charges show, marked
     Pending, refunds included; nothing in
     Citi's app was missing.
@@ -182,8 +188,17 @@ until a plan to launch it for others.
     hour after the link. The delay is
     Plaid's schedule, not the app's.
   - Telemetry after the first live
-    link: clean (`docs/BACKEND.md`,
-    "Checking the logs for secrets").
+    link: no confirmed secret match in
+    7 days of stored telemetry. Every
+    count was 0 except 15 "37-char" rows,
+    whose matches the second query
+    classed by shape only: 8 known .NET
+    frames, 17 name-shaped, none
+    unverified. Shape alone doesn't
+    prove what the value was or that
+    nothing sensitive was logged
+    (`docs/BACKEND.md`, "Checking the
+    logs for secrets").
 - Deferred by the maintainer:
   - Pending to posted (each charge shows
     once when it posts): the overview

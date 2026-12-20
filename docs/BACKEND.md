@@ -526,10 +526,14 @@ No Plaid ID, so no redaction was needed.
 Result on 2026-12-19 (7 days, after the
 first live link): AppRequests 113 rows,
 AppTraces 321, AppExceptions 4, every
-count 0 except 15 "37-char" rows; the
-second query sorted every match as a
-known .NET frame or name-shaped, none
-unverified. All 4 exceptions (Dec 13
+count 0 except 15 "37-char" rows. The
+second query classed their matches by
+shape: AppExceptions `Details` known
+.NET frame x8, AppTraces `Properties`
+name-shaped x13, AppTraces `Message`
+name-shaped x4, none unverified. So no
+confirmed secret match; a shape class
+doesn't verify the value itself. All 4 exceptions (Dec 13
 to 19) were the web server's
 `ConnectionAbortedException`, with no
 function name: a client hung up
