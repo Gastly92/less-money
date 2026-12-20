@@ -1,4 +1,3 @@
-@testable import LessMoney
 import XCTest
 
 /// The pauses a refresh took, and what a
