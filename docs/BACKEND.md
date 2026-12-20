@@ -191,6 +191,27 @@ same way with `sandbox` and the Sandbox
 secret. The setup page's redirect URI
 stays the same.
 
+What the first real link showed
+(2026-12-19, one Citi card):
+- An OAuth bank names the app that has
+  access by its own registration: on
+  the Trial that is Plaid's, so Citi
+  lists "Plaid Trial", not Less Money.
+  Revoke it there by that name.
+- Plaid fetches new transactions on its
+  own schedule (one to four times a
+  day, it says); a refresh only reads
+  what Plaid has. A purchase took 7½ to
+  12 hours to reach the app.
+- Plaid's dashboard shows when it last
+  fetched: Observe, Logs lists each
+  call (open one for its Item ID), and
+  Item Debugger, searched by that Item
+  ID, shows the Item's health and its
+  last successful update. Never search
+  by access token, and keep Item IDs
+  out of chats and issues.
+
 ### The setup page
 
 `site/link.html`, published with the
@@ -501,9 +522,25 @@ host startup traces, and, in the
 exceptions' stack traces,
 `TaskAwaiter.HandleNonSuccessAndDebuggerNotification`.
 No Plaid ID, so no redaction was needed.
-The query above hasn't been run yet; on
-the same logs it should show only known
-and name-shaped matches.
+
+Result on 2026-12-19 (7 days, after the
+first live link): AppRequests 113 rows,
+AppTraces 321, AppExceptions 4, every
+count 0 except 15 "37-char" rows. The
+second query classed their matches by
+shape: AppExceptions `Details` known
+.NET frame x8, AppTraces `Properties`
+name-shaped x13, AppTraces `Message`
+name-shaped x4, none unverified. So no
+confirmed secret match; a shape class
+doesn't verify the value itself. All 4
+exceptions (Dec 13 to 19) were the web
+server's `ConnectionAbortedException`,
+with no function name: a client hung up
+mid-request. The newest came between
+two successful syncs, during app
+switching; every request that day
+returned 200.
 
 ## What it costs
 

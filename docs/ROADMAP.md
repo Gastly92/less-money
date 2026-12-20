@@ -237,14 +237,23 @@ telemetry check
 ([BACKEND.md](BACKEND.md#checking-the-logs-for-secrets))
 again after the first live link.
 
-Status: started on 2026-12-18. 0.6.0
-lets the backend switch to Plaid's
-production environment
-([BACKEND.md](BACKEND.md#real-banks-roadmap-6));
-the Trial is approved, 0.6.0 is on
-staging and the production keys are
-stored (2026-12-19); the first card link
-comes next ([STATUS.md](STATUS.md)).
+Status: one Citi card linked on
+2026-12-19. Balance and sign, a
+purchase and a refund's signs, pending
+charges, the widget and timing passed;
+the telemetry check found no confirmed
+secret match (shape classes only). The
+Sandbox CD deposit and payroll credit
+signs stay likely Plaid's test data, not
+confirmed. Plaid's
+schedule, not the app, made a purchase
+take 7½ to 12 hours to show
+([STATUS.md](STATUS.md)). Deferred by the
+maintainer: pending to posted and
+further links (Amex) until step 9, and
+Remove until a plan to launch for other
+users (step 11). Less Money stays a
+personal app until then.
 
 ## 7. Widget refresh
 
@@ -383,9 +392,18 @@ backend stopped the last feed stays;
 with Background App Refresh off, opening
 the app and the button still work. Note
 how fresh the widget stays over a normal
-day. If Plaid's own delay is the limit,
-record it: a scheduled Function or a
-Plaid webhook ([PLAN](PLAN.md)) is a
+day. The pilot found Plaid's own delay
+the limit (step 6): refreshing more
+often only fetches what Plaid has.
+Plaid's Trial lists "Transactions with
+Transactions Refresh" among its
+products, while its billing page bills
+`/transactions/refresh` per request:
+confirm whether the Trial includes it,
+and its cost after, before a refresh
+button calls it, and then limit how
+often. A scheduled Function or a Plaid
+webhook ([PLAN](PLAN.md)) stays a
 separate decision, with its cost and
 the retention and cursor design first.
 No widget push infrastructure unless
@@ -574,6 +592,19 @@ synthetic data and preserve the cache when
 offline. No spending reports or budget system
 in this PR.
 
+On the phone, with the live card: when
+pending charges post, each shows once and
+no longer pending, including one whose
+posted amount differs from the pending
+one (a fuel hold). Plaid lists known
+Citibank Online issues here (pending and
+posted duplicates, stale pending, a
+changed posted amount missing): a
+duplicate may be Citi's data, so check
+Plaid's Item Debugger before blaming the
+app. The pilot deferred this check, and
+the next bank links (Amex), to this step.
+
 ## 10. Offline and coverage gaps
 
 Let users enter balances with as-of dates and
@@ -612,6 +643,15 @@ disclosures, provider terms, and App Review
 requirements. Do not launch a shared backend
 or assume a Trial account is a public
 service.
+
+Before launching for anyone else, test
+Remove on a real bank: the app's
+removal ends the Item at Plaid, its data
+leaves the phone, and the bank's list of
+connected apps drops it (on the Trial,
+listed as "Plaid Trial"). It needs a
+fresh link, since Remove frees no Trial
+slot; the pilot deferred it to here.
 
 ## Review and handoff
 

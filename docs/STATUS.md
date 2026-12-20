@@ -7,9 +7,9 @@ each with the evidence behind it. Update
 it when an item closes or a new one
 opens; delete what's done.
 
-Last updated 2026-12-19: roadmap 5
-(Plaid Sandbox) is done; roadmap 6, the
-live pilot, is under way; then 7, widget
+Last updated 2026-12-19: roadmap 6, the
+live pilot, ran what it could and
+deferred the rest; next are 7, widget
 refresh, and 8, bank connections in the
 app.
 
@@ -110,16 +110,22 @@ app.
     (`docs/BACKEND.md`, "Checking the
     logs for secrets", has the queries
     and the result).
-- Not settled in Sandbox: a CD deposit
-  and a Gusto payroll credit showed as
-  money out. Thought to be Plaid's test
-  data rather than the app's signs, but
-  not confirmed; roadmap 6 compares real
-  signs.
+- In Sandbox a CD deposit and a Gusto
+  payroll credit showed as money out.
+  Likely Plaid's test data: real signs
+  in roadmap 6 were right for a purchase
+  and a refund, but that doesn't explain
+  those two entries. Not confirmed until
+  their original Plaid amounts are
+  checked against the signs shown.
 
-## Now: roadmap 6, the live pilot
+## Roadmap 6, the live pilot
 
-The maintainer started it on 2026-12-18.
+Started on 2026-12-18; the checks it
+could run passed on 2026-12-19. The rest
+wait on later steps, as the maintainer
+decided. Less Money stays a personal app
+until a plan to launch it for others.
 
 - Plaid's Trial plan covers it: free,
   real banks for new US or Canada teams
@@ -134,43 +140,80 @@ The maintainer started it on 2026-12-18.
   none. Upgrading is one-way and bills
   per linked bank monthly
   (`docs/BACKEND.md`, "Real banks").
-- 0.6.0 (#20) lets the backend use
-  Plaid's production environment beside
-  Sandbox (`plaid.sh` stores which, with
-  the keys, in one Key Vault secret),
-  keeps each environment's banks apart,
-  hides Test reconnecting on real banks,
-  and labels accounts "Plaid".
-- Done on 2026-12-19, don't redo:
-  - The maintainer's Plaid Trial was
-    approved; 0 of the 10 links used.
-  - #20 merged: 0.6.0 is live on
-    staging and in TestFlight as build 7
-    (`v0.6.0-build7`).
-  - The maintainer ran
-    `backend/infra/plaid.sh` with
-    `production`. Key Vault's
-    `plaid-config` reads `production`,
-    with a client ID and secret of the
-    expected lengths (only lengths were
-    checked; no real link has tried them
-    yet).
-- Next, the maintainer's step, asked for
-  first: link one card on the setup
-  page, Amex or Citi as they pick. It
-  uses one of the 10 links for good.
-- Then check, per `docs/ROADMAP.md` 6:
-  the card's balance and sign, the
-  widget, when a new purchase shows up
-  (issuer, Plaid, widget), Remove
-  revoking access, real money in and
-  out signs (Sandbox showed a CD deposit
-  and a payroll credit as money out),
-  and the telemetry check
-  (`docs/BACKEND.md`, "Checking the logs
-  for secrets").
+- 0.6.0 (#20, build 7) lets the backend
+  use Plaid's production environment
+  beside Sandbox, keeps each
+  environment's banks apart, hides Test
+  reconnecting on real banks, and labels
+  accounts "Plaid". `plaid-config` in
+  Key Vault reads `production`.
+- On 2026-12-19 the maintainer linked
+  one Citi credit card on the setup page
+  (1 of the 10 links used). Citi lists
+  the access as "Plaid Trial", not Less
+  Money: on the Trial, OAuth banks see
+  Plaid's shared registration.
+- Passed on the phone, 2026-12-19:
+  - The card shows under Credit cards,
+    labelled Plaid, with Citi's current
+    balance as a positive amount owed;
+    Owed and Net follow. Neither Citi's
+    current balance nor the app's counts
+    pending charges, and they still
+    matched after new pending ones.
+  - Signs: purchases show as money out,
+    a refund as money in. That covers
+    those two directions only; why
+    Sandbox showed a CD deposit and a
+    payroll credit as money out is still
+    likely, not confirmed, Plaid's test
+    data (above).
+  - Pending charges show, marked
+    Pending, refunds included; nothing in
+    Citi's app was missing.
+  - The widget shows the same newest
+    three as the app and redraws with
+    each refresh ("Updated" matches the
+    card's "As of").
+  - Timing of a normal purchase: Citi
+    showed it within about an hour;
+    Less Money and the widget only after
+    Plaid fetched it, 7½ to 12 hours
+    later. Every refresh in between
+    reached Plaid (its Logs show each
+    `/transactions/sync` and
+    `/accounts/get` answered 200), and
+    Plaid's Item Debugger showed the
+    Item Healthy with no update since an
+    hour after the link. The delay is
+    Plaid's schedule, not the app's.
+  - Telemetry after the first live
+    link: no confirmed secret match in
+    7 days of stored telemetry. Every
+    count was 0 except 15 "37-char" rows,
+    whose matches the second query
+    classed by shape only: 8 known .NET
+    frames, 17 name-shaped, none
+    unverified. Shape alone doesn't
+    prove what the value was or that
+    nothing sensitive was logged
+    (`docs/BACKEND.md`, "Checking the
+    logs for secrets").
+- Deferred by the maintainer:
+  - Pending to posted (each charge shows
+    once when it posts): the overview
+    shows only the 3 newest, so it waits
+    for the transactions screen
+    (`docs/ROADMAP.md`, 9).
+  - Amex and any further links: after
+    the transactions screen too, to keep
+    the checks uncluttered.
+  - Remove revoking access: only with a
+    plan to launch for other users
+    (`docs/ROADMAP.md`, 11). A test needs
+    a fresh link, as Remove frees none.
 
-## Then: roadmap 7, widget refresh
+## Next: roadmap 7, widget refresh
 
 The maintainer asked on 2026-12-19 for
 the widget to refresh itself through the
@@ -179,8 +222,11 @@ widget: the main reasons for the app
 (`docs/ROADMAP.md`, 7). Today it shows
 only what the app last saved, and
 nothing refreshes it while the app stays
-closed. The pilot's timing checks inform
-the interval and approach. The same
+closed. The pilot found Plaid's own
+schedule the main delay (above), so the
+step also asks whether the Trial's
+Transactions Refresh can make Plaid
+check the bank on demand. The same
 refresh action is also planned for
 Shortcuts and Siri (so a timed personal
 automation can run it) and for Control
