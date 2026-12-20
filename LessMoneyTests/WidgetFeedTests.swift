@@ -157,7 +157,7 @@ final class WidgetFeedTests: XCTestCase {
       since: nil
     )
     XCTAssertEqual(
-      marked.problem, .refreshFailed
+      marked.problem, .failed
     )
     XCTAssertEqual(
       marked.updated, read.updated

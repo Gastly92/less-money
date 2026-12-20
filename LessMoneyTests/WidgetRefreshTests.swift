@@ -107,7 +107,7 @@ final class WidgetRefreshTests: XCTestCase,
     XCTAssertEqual(failed?.updated, now)
     XCTAssertEqual(failed?.rows.count, 1)
     XCTAssertEqual(
-      failed?.problem, .refreshFailed
+      failed?.problem, .failed
     )
     XCTAssertEqual(reloads, 2)
     await button.run(now: now + 120)
@@ -127,7 +127,7 @@ final class WidgetRefreshTests: XCTestCase,
     let feed = file.read()
     XCTAssertEqual(feed?.updated, now)
     XCTAssertEqual(
-      feed?.problem, .refreshFailed
+      feed?.problem, .failed
     )
   }
 

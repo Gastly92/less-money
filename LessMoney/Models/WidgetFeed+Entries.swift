@@ -55,7 +55,7 @@ extension WidgetFeed {
       isOn: isOn,
       updated: last?.updated ?? updated,
       rows: rows,
-      problem: .refreshFailed
+      problem: .failed
     )
   }
 

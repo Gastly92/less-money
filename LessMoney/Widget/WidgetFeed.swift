@@ -42,7 +42,7 @@ struct WidgetFeed: Codable, Equatable {
     /// The widget's refresh button
     /// couldn't refresh: the rows are the
     /// last ones saved.
-    case refreshFailed
+    case failed
   }
 
   /// What the widget draws.

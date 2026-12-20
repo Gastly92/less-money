@@ -231,7 +231,7 @@ final class AppLaunchTests: XCTestCase {
     await linked.widgetRefresh?(time)
     let feed = linked.writer.store.read()
     XCTAssertEqual(
-      feed?.problem, .refreshFailed
+      feed?.problem, .failed
     )
     XCTAssertEqual(
       linked.defaults.string(

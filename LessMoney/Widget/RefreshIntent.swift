@@ -22,7 +22,8 @@ struct RefreshIntent: LiveActivityIntent {
 
   /// Set by the app when it starts
   /// (`AppLaunch.widgetRefresh`).
-  @MainActor static var action: Action?
+  @MainActor
+  static var action: Action?
 
   @MainActor
   func perform() async
