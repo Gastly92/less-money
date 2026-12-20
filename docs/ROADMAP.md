@@ -325,18 +325,17 @@ The app syncs (`WidgetRefresh`), saves
 the feed itself, since no screen is up
 to do it, and reloads the widget. It
 only syncs: asking the banks stays with
-Refresh now in the app. A refresh that
-fails keeps the rows, dates the feed
-when a refresh last got every bank up
-to date and marks it "Couldn't
-refresh", from the widget or with the
-app open (`FeedSync`), until one does
-again; one that finds Plaid still
+Refresh now in the app. The feed is
+dated when a refresh last got every
+bank up to date, whoever saves it (the
+widget's button or the open app,
+`FeedSync`), so only a finished refresh
+makes it newer. One that fails keeps
+the rows and marks it "Couldn't
+refresh"; one that finds Plaid still
 getting a bank's transactions marks it
-"Getting transactions" the same way;
-with
-no token to read, the feed stays as it
-is. Still to prove on the phone, with
+"Getting transactions". With no token
+to read, the feed stays as it is. Still to prove on the phone, with
 the app suspended and with it
 force-quit.
 

@@ -3,9 +3,10 @@ import SwiftData
 import SwiftUI
 import XCTest
 
-/// The feed the open app saves: after a
-/// refresh that failed it stays marked
-/// and dated when one last worked.
+/// The feed the open app saves: dated
+/// when a refresh last got every bank up
+/// to date, however often it's saved, and
+/// marked after one that failed.
 @MainActor
 final class FeedSyncTests: XCTestCase {
   private let now = TestScreens.now
@@ -16,21 +17,41 @@ final class FeedSyncTests: XCTestCase {
     url: .temporaryDirectory
       .appending(path: UUID().uuidString)
   )
+  private var window: UIWindow?
+  /// Fulfilled by the next save.
+  private var waiter: XCTestExpectation?
 
-  /// Shows `FeedSync` and waits for it
-  /// to save the feed.
-  private func saved() async throws
-    -> WidgetFeed? {
+  /// The feed saved once `act` is done.
+  private func feed(
+    after act: () throws -> Void
+  ) async rethrows -> WidgetFeed? {
     let done = expectation(
       description: "feed saved"
     )
     done.assertForOverFulfill = false
+    waiter = done
+    try act()
+    await fulfillment(
+      of: [done], timeout: 10
+    )
+    return file.read()
+  }
+
+  /// Shows `FeedSync` over a store with
+  /// transactions, the widget turned on.
+  private func show() throws {
+    defaults.set(
+      true, forKey: WidgetFeed.onKey
+    )
     let store = try AppStore.open(
       inMemory: true
     )
+    SeedData.insert(
+      into: store.mainContext, now: now
+    )
     let sync = FeedSync(
       writer: FeedWriter(store: file) {
-        done.fulfill()
+        self.waiter?.fulfill()
       },
       defaults: defaults
     )
@@ -45,39 +66,72 @@ final class FeedSyncTests: XCTestCase {
     shown.rootViewController =
       UIHostingController(rootView: sync)
     shown.isHidden = false
-    await fulfillment(
-      of: [done], timeout: 10
+    window = shown
+  }
+
+  private func record(
+    _ result: String, done: Date
+  ) {
+    defaults.set(
+      result, forKey: SyncResult.key
     )
-    shown.isHidden = true
-    return file.read()
+    defaults.set(
+      done.timeIntervalSinceReferenceDate,
+      forKey: SyncResult.doneKey
+    )
   }
 
   func testRewriteKeepsAFailedRefresh()
     async throws {
     let good = now - 3600
-    defaults.set(
-      true, forKey: WidgetFeed.onKey
+    record("failed", done: good)
+    let saved = try await feed(after: show)
+    window?.isHidden = true
+    XCTAssertEqual(saved?.problem, .failed)
+    XCTAssertEqual(saved?.updated, good)
+    XCTAssertFalse(
+      saved?.rows.isEmpty ?? true
     )
-    defaults.set(
-      "failed", forKey: SyncResult.key
-    )
-    defaults.set(
-      good.timeIntervalSinceReferenceDate,
-      forKey: SyncResult.doneKey
-    )
-    let feed = try await saved()
-    XCTAssertEqual(feed?.problem, .failed)
-    XCTAssertEqual(feed?.updated, good)
-    XCTAssertTrue(feed?.isOn ?? false)
   }
 
-  func testRewriteAfterAGoodRefresh()
+  /// Opening the app or changing a
+  /// setting saves the feed without
+  /// making it newer; a refresh that
+  /// finishes does, even if no row
+  /// changed.
+  func testOnlyAFinishedRefreshIsNewer()
     async throws {
-    defaults.set(
-      "done", forKey: SyncResult.key
+    let morning = now - 36_000
+    record("done", done: morning)
+    let opened = try await feed(after: show)
+    XCTAssertEqual(opened?.updated, morning)
+    XCTAssertNil(opened?.problem)
+    let hidden = await feed {
+      defaults.set(
+        true, forKey: WidgetFeed.hidesKey
+      )
+    }
+    XCTAssertEqual(hidden?.updated, morning)
+    let rows = hidden?.rows ?? []
+    XCTAssertFalse(rows.isEmpty)
+    XCTAssertTrue(
+      rows.allSatisfy { $0.payee == nil }
     )
-    let feed = try await saved()
-    XCTAssertNil(feed?.problem)
-    XCTAssertEqual(feed?.updated, now)
+    let synced = await feed {
+      record("done", done: now)
+    }
+    window?.isHidden = true
+    XCTAssertEqual(synced?.updated, now)
+    XCTAssertEqual(synced?.rows, rows)
+  }
+
+  /// With no refresh on record, the feed
+  /// is dated when it's saved.
+  func testNoRefreshOnRecord()
+    async throws {
+    let saved = try await feed(after: show)
+    window?.isHidden = true
+    XCTAssertNil(saved?.problem)
+    XCTAssertEqual(saved?.updated, now)
   }
 }

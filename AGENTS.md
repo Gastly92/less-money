@@ -63,11 +63,11 @@ uploading) runs in CI.
   process, started in the background if
   need be: `WidgetRefresh` syncs, saves
   the feed and reloads the widget.
-  After a refresh that failed, or
-  found Plaid still getting a bank's
-  transactions, either saves the rows
-  marked and dated when one last got
-  every bank up to date
+  Either dates the feed when a
+  refresh last got every bank up to
+  date, and marks it after one that
+  failed or found Plaid still getting a
+  bank's transactions
   (`WidgetFeed.after`,
   `SyncResult.doneKey`). Its
   code is in `LessMoney/Widget/`,

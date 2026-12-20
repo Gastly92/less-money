@@ -169,12 +169,12 @@ final class WidgetFeedTests: XCTestCase {
     XCTAssertEqual(copy, marked)
   }
 
-  /// A feed made after a refresh failed,
-  /// or found Plaid still preparing, says
-  /// so and is dated when one last got
-  /// everything, with the settings
-  /// applied; after one that did, it's
-  /// plain.
+  /// A feed is dated when a refresh last
+  /// got everything, with the settings
+  /// applied, and says so if the last
+  /// one failed or found Plaid still
+  /// preparing; with none on record it's
+  /// as made.
   func testFailedRefreshMarksTheFeed() {
     let good = now - 3600
     let time =
@@ -198,11 +198,18 @@ final class WidgetFeedTests: XCTestCase {
       pending.problem, .preparing
     )
     XCTAssertEqual(pending.updated, good)
-    for fine in ["done", nil] {
-      let plain = hidden.after(
-        refresh: fine, good: time
-      )
-      XCTAssertEqual(plain, hidden)
-    }
+    let done = hidden.after(
+      refresh: "done", good: time
+    )
+    XCTAssertNil(done.problem)
+    XCTAssertEqual(done.updated, good)
+    let never = hidden.after(
+      refresh: "done", good: 0
+    )
+    XCTAssertEqual(never, hidden)
+    let unlinked = hidden.after(
+      refresh: nil, good: time
+    )
+    XCTAssertEqual(unlinked, hidden)
   }
 }

@@ -263,14 +263,14 @@ parts:
    process (`RefreshIntent`, a
    `LiveActivityIntent`), so the token
    and the store stay the app's alone.
-   After a failed refresh the widget
-   keeps the rows, dated when one last
-   got every bank up to date, and says
-   "Couldn't refresh" ("Getting
-   transactions" while Plaid prepares a
-   new bank), also with no transactions
-   and when the open app saves the
-   feed. To
+   The widget's Updated time is when a
+   refresh last got every bank up to
+   date, whoever saves the feed. After
+   a failed refresh it keeps the rows
+   and says "Couldn't refresh"
+   ("Getting transactions" while Plaid
+   prepares a new bank), also with no
+   transactions. To
    prove on the phone, with the app
    suspended and with it force-quit:
    the button changes the widget's

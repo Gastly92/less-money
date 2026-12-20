@@ -49,12 +49,14 @@ extension WidgetFeed {
   /// it, from what settings record
   /// (`SyncResult.key`'s value, and
   /// `doneKey`'s: when one last got every
-  /// bank up to date, 0 for never). After
-  /// one that failed, or that found Plaid
-  /// still getting a bank's transactions,
-  /// it's marked so and dated when one
-  /// last got everything, whoever saves
-  /// it, until one does again.
+  /// bank up to date, 0 for never). It's
+  /// dated then, whoever saves it and
+  /// whenever, so only a finished refresh
+  /// makes it newer; after one that
+  /// failed, or that found Plaid still
+  /// getting a bank's transactions, it's
+  /// marked so too. With no refresh on
+  /// record it stays as made.
   func after(
     refresh result: String?,
     good time: Double
@@ -64,12 +66,9 @@ extension WidgetFeed {
       .refused: .failed,
       .preparing: .preparing,
     ]
-    let last = result.flatMap(
+    guard let last = result.flatMap(
       SyncResult.init(rawValue:)
-    )
-    guard let mark = last.flatMap({
-      marks[$0]
-    }) else { return self }
+    ) else { return self }
     let good = Date(
       timeIntervalSinceReferenceDate: time
     )
@@ -77,7 +76,7 @@ extension WidgetFeed {
       isOn: isOn,
       updated: time > 0 ? good : updated,
       rows: rows,
-      problem: mark
+      problem: marks[last]
     )
   }
 
