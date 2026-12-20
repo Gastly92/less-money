@@ -34,20 +34,28 @@ final class AskingTests: XCTestCase,
   }
 
   private func make(
-    _ web: any Transport,
-    token: String? = "t0"
+    _ web: any Transport
   ) -> Refresher {
     Refresher(
       tokens: MemoryTokens(
-        token.map {
-          "https://x.example\n\($0)"
-        }
+        "https://x.example\nt0"
       ),
       defaults: defaults,
       transport: web,
       waits: [5, 10]
     ) { [pauses] in
       await pauses.pause($0)
+    }
+  }
+
+  /// Notes the result during each pause.
+  private func watch() {
+    pauses.during = { [pauses, defaults] in
+      pauses.seen.append(
+        defaults.string(
+          forKey: SyncResult.key
+        )
+      )
     }
   }
 
@@ -76,13 +84,7 @@ final class AskingTests: XCTestCase,
       asked(true), synced(), synced(),
       synced(),
     ])
-    pauses.during = { [pauses, defaults] in
-      pauses.seen.append(
-        defaults.string(
-          forKey: SyncResult.key
-        )
-      )
-    }
+    watch()
     try await make(web).refreshNow(
       in: context(), now: now
     )
@@ -157,13 +159,7 @@ final class AskingTests: XCTestCase,
         """),
       synced(), synced(), synced(),
     ])
-    pauses.during = { [pauses, defaults] in
-      pauses.seen.append(
-        defaults.string(
-          forKey: SyncResult.key
-        )
-      )
-    }
+    watch()
     try await make(web).refreshNow(
       in: context(), now: now
     )
@@ -185,13 +181,7 @@ final class AskingTests: XCTestCase,
       ]),
       synced(), synced(),
     ])
-    pauses.during = { [pauses, defaults] in
-      pauses.seen.append(
-        defaults.string(
-          forKey: SyncResult.key
-        )
-      )
-    }
+    watch()
     try await make(web).refreshNow(
       in: context(), now: now
     )
@@ -284,12 +274,38 @@ final class AskingTests: XCTestCase,
     XCTAssertEqual(asks.count, 1)
     XCTAssertEqual(result, "done")
   }
+}
+
+/// The edges: no token, and the app's own
+/// pause.
+@MainActor
+final class AskingEdgeTests: XCTestCase,
+  SyncTesting {
+  private let defaults = UserDefaults(
+    suiteName: "askingEdge.\(UUID())"
+  ) ?? .standard
+
+  private var result: String? {
+    defaults.string(forKey: SyncResult.key)
+  }
+
+  private func make(
+    _ web: any Transport,
+    record: String?
+  ) -> Refresher {
+    Refresher(
+      tokens: MemoryTokens(record),
+      defaults: defaults,
+      transport: web,
+      waits: [0.001]
+    )
+  }
 
   /// Without a token, nothing is sent.
   func testNoTokenSendsNothing()
     async throws {
     let web = TestWeb([])
-    try await make(web, token: nil)
+    try await make(web, record: nil)
       .refreshNow(in: context(), now: now)
     let sent = await web.sent
     XCTAssertTrue(sent.isEmpty)
@@ -299,16 +315,18 @@ final class AskingTests: XCTestCase,
   /// The app's own pause waits for real.
   func testDefaultPauseWaits()
     async throws {
-    let web = try TestWeb([
-      asked(true), synced(), synced(),
+    let synced = try TestWeb.sync([
+      SyncPages.page(),
     ])
-    let refresher = Refresher(
-      tokens: MemoryTokens(
-        "https://x.example\nt0"
-      ),
-      defaults: defaults,
-      transport: web,
-      waits: [0.001]
+    let web = try TestWeb([
+      TestWeb.reply("""
+        {"items": [{"item": "i0", \
+        "asked": true}]}
+        """),
+      synced, synced,
+    ])
+    let refresher = make(
+      web, record: "https://x.example\nt0"
     )
     try await refresher.refreshNow(
       in: context(), now: now
