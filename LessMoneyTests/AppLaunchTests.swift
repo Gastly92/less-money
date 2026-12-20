@@ -172,7 +172,7 @@ final class AppLaunchTests: XCTestCase {
       .bank: nil,
       .bankLinked: "done",
       .bankProblems: "failed",
-      .bankAsked: "asked",
+      .bankAsked: "done",
       .overviewLinked: "failed",
     ]
     for (screen, result) in expected {
@@ -192,6 +192,14 @@ final class AppLaunchTests: XCTestCase {
       XCTAssertEqual(
         shown.refresher.pairing?.token,
         result == nil ? nil : "ui-test"
+      )
+      XCTAssertEqual(
+        defaults.string(
+          forKey: AskPhase.key
+        ),
+        screen == .bankAsked
+          ? "asked" : nil,
+        "\(screen)"
       )
     }
   }

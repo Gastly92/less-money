@@ -21,6 +21,7 @@ struct BankView: View {
   @AppStorage private var result: String
   @AppStorage private var syncedAt: Double
   @AppStorage private var unasked: Bool
+  @AppStorage private var ask: String
   /// The address and token being typed.
   @State private var draft: String
   @State private var token = ""
@@ -47,6 +48,11 @@ struct BankView: View {
       SyncResult.unaskedKey,
       store: defaults
     )
+    _ask = AppStorage(
+      wrappedValue: "",
+      AskPhase.key,
+      store: defaults
+    )
     let stored = refresher.pairing
     _draft = State(
       initialValue: stored?.address
@@ -63,7 +69,8 @@ struct BankView: View {
       accounts: accounts,
       result: result,
       syncedAt: syncedAt,
-      unasked: unasked
+      unasked: unasked,
+      ask: ask
     )
     Form {
       if status.needsSignIn {
@@ -178,7 +185,9 @@ struct BankView: View {
       Button(
         "Refresh now", action: refreshNow
       )
-      .disabled(saved == nil)
+      .disabled(
+        saved == nil || !status.canRefresh
+      )
     } footer: {
       Text("""
         Refresh now also asks your banks \

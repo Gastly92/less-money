@@ -130,14 +130,30 @@ final class BankStatusTests: XCTestCase {
     )
   }
 
-  /// While the banks' answer is awaited.
+  /// While a refresh on demand runs: the
+  /// banks being asked (no second tap),
+  /// then their answer awaited.
   func testAskedNote() {
+    let asking = BankStatus(
+      banks: [],
+      accounts: [],
+      result: "done",
+      ask: "asking"
+    )
+    XCTAssertEqual(
+      asking.note,
+      "Asking your banks for new "
+        + "transactions…"
+    )
+    XCTAssertFalse(asking.canRefresh)
     let asked = BankStatus(
       banks: [],
       accounts: [],
-      result: "asked"
+      result: "done",
+      ask: "asked"
     )
     XCTAssertNil(asked.alert)
+    XCTAssertTrue(asked.canRefresh)
     XCTAssertEqual(
       asked.note,
       "Asked your banks for new "

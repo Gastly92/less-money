@@ -3,8 +3,9 @@ import SwiftData
 import XCTest
 
 /// A refresh on demand: the banks asked
-/// first, further refreshes while Plaid
-/// fetches, and what stops them.
+/// along with the first refresh, further
+/// refreshes while Plaid fetches, and what
+/// stops them.
 @MainActor
 final class AskingTests: XCTestCase,
   SyncTesting {
@@ -32,46 +33,60 @@ final class AskingTests: XCTestCase,
     }
   }
 
-  /// Notes the result during each pause.
+  private var phase: String? {
+    defaults.string(forKey: AskPhase.key)
+  }
+
+  /// Notes the result and where asking
+  /// stands during each pause.
   private func watch() {
     pauses.during = { [pauses, defaults] in
+      let keys = [
+        SyncResult.key, AskPhase.key,
+      ]
       pauses.seen.append(
-        defaults.string(
-          forKey: SyncResult.key
-        )
+        keys
+          .compactMap(
+            defaults.string(forKey:)
+          )
+          .joined(separator: ", ")
       )
     }
   }
 
-  /// Asked first, then a refresh, then one
+  /// Asked along with a refresh, then one
   /// more after each wait, saying so
-  /// meanwhile.
+  /// meanwhile and no longer.
   func testAskedRefreshesAgain()
     async throws {
-    let web = try TestWeb([
+    let web = try RoutedWeb(
       AskWeb.asked(true),
-      AskWeb.synced(),
-      AskWeb.synced(),
-      AskWeb.synced(),
-    ])
+      [
+        AskWeb.synced(),
+        AskWeb.synced(),
+        AskWeb.synced(),
+      ]
+    )
     watch()
     try await make(web).refreshNow(
       in: context(), now: now
     )
-    let sent = await web.sent
+    let asks = await web
+      .requests(to: "refresh")
     XCTAssertEqual(
-      sent.map(\.url?.lastPathComponent),
-      ["refresh", "sync", "sync", "sync"]
+      asks.map(\.httpBody),
+      [Data("{}".utf8)]
     )
-    XCTAssertEqual(
-      sent.first?.httpBody,
-      Data("{}".utf8)
-    )
+    let syncs = await web
+      .requests(to: "sync")
+    XCTAssertEqual(syncs.count, 3)
     XCTAssertEqual(pauses.waits, [5, 10])
     XCTAssertEqual(
-      pauses.seen, ["asked", "asked"]
+      pauses.seen,
+      ["done, asked", "done, asked"]
     )
     XCTAssertEqual(result, "done")
+    XCTAssertNil(phase)
     XCTAssertEqual(
       defaults.double(
         forKey: SyncResult.timeKey
@@ -86,20 +101,24 @@ final class AskingTests: XCTestCase,
   /// it's ready.
   func testPreparingKeepsRefreshing()
     async throws {
-    let web = try TestWeb([
+    let web = try RoutedWeb(
       AskWeb.asked(true),
-      TestWeb.sync([
-        SyncPages.page(preparing: true),
-      ]),
-      AskWeb.synced(), AskWeb.synced(),
-    ])
+      [
+        TestWeb.sync([
+          SyncPages.page(preparing: true),
+        ]),
+        AskWeb.synced(),
+        AskWeb.synced(),
+      ]
+    )
     watch()
     try await make(web).refreshNow(
       in: context(), now: now
     )
     XCTAssertEqual(pauses.waits, [5, 10])
     XCTAssertEqual(
-      pauses.seen, ["preparing", "asked"]
+      pauses.seen,
+      ["preparing, asked", "done, asked"]
     )
     XCTAssertEqual(result, "done")
   }
@@ -110,19 +129,19 @@ final class AskingTests: XCTestCase,
     let failed = try TestWeb.reply(
       "{}", status: 500
     )
-    let first = try TestWeb([
-      AskWeb.asked(true), failed,
-    ])
+    let first = try RoutedWeb(
+      AskWeb.asked(true), [failed]
+    )
     try await make(first).refreshNow(
       in: context(), now: now
     )
     XCTAssertEqual(result, "failed")
+    XCTAssertNil(phase)
     XCTAssertEqual(pauses.waits, [])
-    let later = try TestWeb([
+    let later = try RoutedWeb(
       AskWeb.asked(true),
-      AskWeb.synced(),
-      failed,
-    ])
+      [AskWeb.synced(), failed]
+    )
     try await make(later).refreshNow(
       in: context(), now: now
     )
@@ -136,9 +155,9 @@ final class AskingTests: XCTestCase,
   /// it, and nothing is recorded.
   func testTokenChangeStops()
     async throws {
-    let web = try TestWeb([
-      AskWeb.asked(true), AskWeb.synced(),
-    ])
+    let web = try RoutedWeb(
+      AskWeb.asked(true), [AskWeb.synced()]
+    )
     let refresher = make(web)
     pauses.during = {
       refresher.removeToken()
@@ -148,6 +167,7 @@ final class AskingTests: XCTestCase,
     )
     XCTAssertEqual(pauses.waits, [5])
     XCTAssertNil(result)
+    XCTAssertNil(phase)
     let sent = await web.sent
     XCTAssertEqual(sent.count, 2)
   }
@@ -157,14 +177,13 @@ final class AskingTests: XCTestCase,
   /// twice.
   func testSecondTapOnlyRefreshes()
     async throws {
-    let web = try TestWeb([
+    let web = try RoutedWeb(
       AskWeb.asked(true),
-      AskWeb.synced(),
-      AskWeb.synced(),
-      AskWeb.synced(),
-      AskWeb.synced(),
-      AskWeb.synced(),
-    ])
+      Array(
+        repeating: AskWeb.synced(),
+        count: 5
+      )
+    )
     let refresher = make(web)
     let context = try context()
     let day = now
@@ -184,11 +203,8 @@ final class AskingTests: XCTestCase,
       await tap.value
     }
     XCTAssertEqual(pauses.taps.count, 2)
-    let sent = await web.sent
-    let asks = sent.filter {
-      $0.url?.lastPathComponent
-        == "refresh"
-    }
+    let asks = await web
+      .requests(to: "refresh")
     XCTAssertEqual(asks.count, 1)
     XCTAssertEqual(result, "done")
   }

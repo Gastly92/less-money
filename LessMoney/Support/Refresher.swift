@@ -66,6 +66,12 @@ final class Refresher {
     self.transport = transport
     self.waits = waits
     self.pause = pause
+    // No refresh on demand is under way
+    // yet: a phase left by an app that
+    // was closed mid-ask is stale.
+    defaults.removeObject(
+      forKey: AskPhase.key
+    )
   }
 
   /// The saved token and its address, read
@@ -119,8 +125,17 @@ final class Refresher {
     defaults.removeObject(
       forKey: SyncResult.key
     )
+    forgetAsking()
+  }
+
+  /// Forgets what a refresh on demand
+  /// noted about asking the banks.
+  func forgetAsking() {
     defaults.removeObject(
       forKey: SyncResult.unaskedKey
+    )
+    defaults.removeObject(
+      forKey: AskPhase.key
     )
   }
 
@@ -179,12 +194,13 @@ final class Refresher {
       result.rawValue,
       forKey: SyncResult.key
     )
-    // What a refresh on demand found
-    // about asking the banks is its to
-    // say again (`refreshNow`).
-    defaults.removeObject(
-      forKey: SyncResult.unaskedKey
-    )
+    // What a refresh on demand noted
+    // about asking the banks stays while
+    // it runs; any other refresh forgets
+    // it.
+    if !asking {
+      forgetAsking()
+    }
     if result != .failed,
       result != .refused {
       defaults.set(

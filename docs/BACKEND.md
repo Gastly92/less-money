@@ -273,12 +273,16 @@ again. Each time the app opens or comes
 back, and on Refresh now, `Refresher`
 asks `sync` for pages until no bank has
 more (at most 100 replies). Refresh now
-first calls `refresh`, so Plaid fetches
-the banks' newest; if a bank was asked,
-it syncs again 5, 15, 30 and 60 seconds
-on and says the banks were asked
-meanwhile (or that Plaid is still
-getting a new bank's), stopping if a
+also calls `refresh`, at the same time
+as its first sync, so Plaid fetches the
+banks' newest; the screen says the banks
+are being asked from the tap on. If a
+bank was asked, it syncs again 5, 15, 30
+and 60 seconds after the answer and says
+the banks were asked meanwhile (kept
+apart from the sync's own result, so
+opening the app in between doesn't wipe
+it), stopping if a
 sync fails or the token changes. If a
 bank couldn't be asked, the screen says
 so whenever the sync worked, also while

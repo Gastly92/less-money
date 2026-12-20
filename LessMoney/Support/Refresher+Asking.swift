@@ -14,15 +14,26 @@ extension Refresher {
     asked: Bool, failed: Bool
   )
 
-  /// Asks the banks, then refreshes; if a
-  /// bank was asked, refreshes again after
-  /// each wait, with `now` moved on by the
-  /// time waited. Stops once a refresh
-  /// fails or the token changes. A bank
-  /// that couldn't be asked is recorded
-  /// with each refresh that worked. Asked
-  /// for again meanwhile, it only
-  /// refreshes.
+  /// Whether the last refresh worked.
+  private var worked: Bool {
+    let last = defaults
+      .string(forKey: SyncResult.key)
+      .flatMap(SyncResult.init(rawValue:))
+    return last == .done
+      || last == .preparing
+  }
+
+  /// Asks the banks and refreshes, both
+  /// at once, saying so from the start
+  /// and until the banks answer; if a
+  /// bank was asked, refreshes again
+  /// after each wait, with `now` moved on
+  /// by the time waited. Stops once a
+  /// refresh fails or the token changes.
+  /// A bank that couldn't be asked is
+  /// recorded with each refresh that
+  /// worked. Asked for again meanwhile,
+  /// it only refreshes.
   func refreshNow(
     in context: ModelContext,
     now: Date
@@ -32,23 +43,29 @@ extension Refresher {
       return
     }
     asking = true
+    forgetAsking()
+    note(.asking)
     defer {
       asking = false
+      note(nil)
     }
     let begun = setup
+    let first = Task {
+      await run(in: context, now: now)
+    }
     let ask = await askBanks(setup: begun)
-    var later = now
-    await sync(
-      in: context,
-      now: later,
-      after: (ask, begun)
-    )
+    // The banks' answer shows as soon as
+    // it comes, however long the first
+    // refresh takes.
+    note(ask.asked ? .asked : nil)
+    await first.value
+    warn(after: ask, setup: begun)
     guard ask.asked else {
       return
     }
+    var later = now
     for wait in waits {
-      guard begun == setup, noteAsked()
-      else {
+      guard begun == setup, worked else {
         return
       }
       await pause(wait)
@@ -56,32 +73,33 @@ extension Refresher {
         return
       }
       later += wait
-      await sync(
-        in: context,
-        now: later,
-        after: (ask, begun)
-      )
+      await run(in: context, now: later)
+      warn(after: ask, setup: begun)
     }
   }
 
-  /// A refresh; if it worked and a bank
-  /// couldn't be asked, says so, unless
-  /// the token changed since the banks
+  /// Says a bank couldn't be asked, if
+  /// the last refresh worked and the
+  /// token hasn't changed since the banks
   /// were asked (with `setup`).
-  private func sync(
-    in context: ModelContext,
-    now: Date,
-    after asked: (ask: Ask, setup: Int)
-  ) async {
-    await run(in: context, now: now)
-    let worked = last == .done
-      || last == .preparing
-    if asked.ask.failed, worked,
-      asked.setup == setup {
+  private func warn(
+    after ask: Ask,
+    setup begun: Int
+  ) {
+    if ask.failed, worked, begun == setup {
       defaults.set(
         true, forKey: SyncResult.unaskedKey
       )
     }
+  }
+
+  /// Records where asking the banks
+  /// stands, or that it's over.
+  private func note(_ phase: AskPhase?) {
+    defaults.set(
+      phase?.rawValue,
+      forKey: AskPhase.key
+    )
   }
 
   /// A call that fails counts as a bank
@@ -104,29 +122,5 @@ extension Refresher {
       return (false, true)
     }
     return (reply.asked, reply.failed)
-  }
-
-  private var last: SyncResult? {
-    defaults.string(forKey: SyncResult.key)
-      .flatMap(SyncResult.init(rawValue:))
-  }
-
-  /// Records that the banks were asked, if
-  /// the last refresh worked; one still
-  /// waiting on Plaid for a new bank keeps
-  /// saying so. False if it failed.
-  private func noteAsked() -> Bool {
-    switch last {
-    case .done:
-      defaults.set(
-        SyncResult.asked.rawValue,
-        forKey: SyncResult.key
-      )
-      return true
-    case .preparing:
-      return true
-    default:
-      return false
-    }
   }
 }
