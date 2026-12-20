@@ -61,4 +61,52 @@ final class AskingEdgeTests: XCTestCase,
     XCTAssertEqual(sent.count, 3)
     XCTAssertEqual(result, "done")
   }
+
+  /// The token changed while the banks
+  /// were being asked: the old backend's
+  /// answer is dropped, and the refresh
+  /// goes to the new one.
+  func testAnswerAfterTokenChange()
+    async throws {
+    let web = HeldWeb()
+    let refresher = make(
+      web, record: "https://x.example\nt0"
+    )
+    let context = try context()
+    let day = now
+    let tap = Task {
+      await refresher.refreshNow(
+        in: context, now: day
+      )
+    }
+    await web.wait(for: 1)
+    XCTAssertTrue(
+      refresher.save(
+        token: "t1",
+        address: "https://y.example"
+      )
+    )
+    try await web.answer(
+      0, with: AskWeb.failed(asked: true)
+    )
+    await web.wait(for: 2)
+    try await web.answer(
+      1, with: AskWeb.synced()
+    )
+    await tap.value
+    let sent = await web.sent
+    XCTAssertEqual(
+      sent.map(\.url?.absoluteString),
+      [
+        "https://x.example/api/refresh",
+        "https://y.example/api/sync",
+      ]
+    )
+    XCTAssertEqual(result, "done")
+    XCTAssertFalse(
+      defaults.bool(
+        forKey: SyncResult.unaskedKey
+      )
+    )
+  }
 }
