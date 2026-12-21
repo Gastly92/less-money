@@ -30,7 +30,9 @@ uploading) runs in CI.
   `docs/STATUS.md` (read it first, keep
   it current). So far: the
   overview (balances by kind, totals per
-  currency, recent activity), the Home
+  currency, recent activity), the
+  Transactions screen (every one, by
+  account and period; `Ledger`), the Home
   Screen widget, and Plaid Sandbox banks
   synced from the backend (the
   Bank screen; `Refresher`, `Syncing`,

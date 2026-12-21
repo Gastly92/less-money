@@ -635,6 +635,11 @@ institutions beyond what step 6 approved.
 
 ## 9. Full transactions screen
 
+0.7.0 builds the screen with account and
+period filters (`TransactionsView`,
+`Ledger`). Text search and the phone
+checks below are still to do.
+
 Make the existing model browsable, sorted
 newest first by default. Add account and date
 filters, then text search if straightforward;

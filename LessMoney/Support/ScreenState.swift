@@ -9,7 +9,7 @@ extension ScreenID {
   /// a list draws only the rows in view.
   var sample: SeedData.Sample? {
     switch self {
-    case .overview:
+    case .overview, .transactions:
       .everyKind
     case .overviewGaps:
       .gaps
@@ -17,12 +17,14 @@ extension ScreenID {
       .widgetOn, .widgetHidden,
       .widgetUnsaved:
       .card
-    case .overviewLinked, .bankProblems:
+    case .overviewLinked, .bankProblems,
+      .transactionsProblem:
       .signIn
     case .bankLinked, .bankAsked:
       .linked
     case .overviewEmpty, .widgetEmpty,
-      .storeError, .bank:
+      .storeError, .bank,
+      .transactionsEmpty:
       nil
     }
   }
@@ -33,6 +35,7 @@ extension ScreenID {
     let linked: [Self] = [
       .overviewLinked, .bankLinked,
       .bankProblems, .bankAsked,
+      .transactionsProblem,
     ]
     return linked.contains(self)
   }

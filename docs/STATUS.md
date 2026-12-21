@@ -295,11 +295,19 @@ parts:
 3. Refreshing through the day. Put off
    on 2026-12-21: the maintainer wants a
    bigger widget and more transactions
-   first. 0.6.5 (in review) adds the
-   large widget, with ten transactions
-   where the medium one shows three;
-   the transactions screen (roadmap 9)
-   comes next, then this.
+   first. 0.7.0 (in review, one PR at
+   the maintainer's wish, to save Mac
+   runner time) adds the large widget,
+   with ten transactions where the
+   medium one shows three, and the
+   Transactions screen (roadmap 9):
+   every transaction, newest first, by
+   account and period, opened from the
+   overview's Recent activity. Still
+   open from roadmap 9: text search,
+   and on the phone the pending-to-
+   posted check and the Amex link.
+   Then this.
 4. Shortcuts, Siri and Control Center,
    with the locked-phone rules.
 

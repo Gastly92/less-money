@@ -58,6 +58,13 @@ struct ScreenHost: View {
           writer: writer
         )
       }
+    case .transactions, .transactionsEmpty,
+      .transactionsProblem:
+      NavigationStack {
+        TransactionsView(
+          defaults: refresher.defaults
+        )
+      }
     case .storeError:
       StoreErrorView(details: Self.error)
     }

@@ -3,7 +3,9 @@ import SwiftUI
 
 /// Every account, grouped by kind, under
 /// totals per currency, then the latest
-/// transactions. With no accounts, it
+/// transactions and a way to all of them
+/// (`TransactionsView`). With no accounts,
+/// it
 /// points to the Bank screen. A linked bank
 /// that wants its sign-in, or a refresh
 /// that failed, shows first.
@@ -67,6 +69,12 @@ struct OverviewView: View {
           ForEach(overview.recent) {
             EntryRow(entry: $0)
           }
+          NavigationLink(
+            "All transactions",
+            destination: TransactionsView(
+              defaults: refresher.defaults
+            )
+          )
         }
       }
     }
