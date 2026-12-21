@@ -174,8 +174,7 @@ final class AskResumeTests: XCTestCase,
 
   /// A new token, or none, has no bank
   /// asked on record.
-  func testTokenChangeForgetsAsking()
-    async throws {
+  func testTokenChangeForgetsAsking() {
     let refresher = make(TestWeb([]))
     let key = SyncResult.askedKey
     defaults.set(1.0, forKey: key)
