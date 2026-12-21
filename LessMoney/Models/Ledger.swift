@@ -14,7 +14,7 @@ struct Ledger {
 
     /// How many days back, or nil for
     /// everything.
-    var days: Double? {
+    var days: Int? {
       switch self {
       case .all:
         nil
@@ -50,15 +50,28 @@ struct Ledger {
 
   /// `all`, kept to `account`'s (nil:
   /// every account's) and to `period`
-  /// back from `now`.
+  /// back from `now`, in whole days of
+  /// `calendar`: a bank gives a
+  /// transaction's day, stored as noon,
+  /// so the day `period` reaches back to
+  /// counts in full, whatever the time
+  /// is now.
   init(
     entries all: [Entry],
     account: Account?,
     period: Period,
-    now: Date
+    now: Date,
+    calendar: Calendar = .current
   ) {
-    let first = period.days.map {
-      now.addingTimeInterval(-$0 * 86_400)
+    let today = calendar.startOfDay(
+      for: now
+    )
+    let first = period.days.flatMap {
+      calendar.date(
+        byAdding: .day,
+        value: -$0,
+        to: today
+      )
     }
     let kept = all.filter { entry in
       let mine = account == nil

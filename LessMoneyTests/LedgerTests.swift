@@ -38,16 +38,23 @@ final class LedgerTests: XCTestCase {
     return made
   }
 
+  /// What's listed `hours` from noon.
   private func listed(
     _ entries: [Entry],
     account: Account? = nil,
-    period: Ledger.Period = .all
+    period: Ledger.Period = .all,
+    hours: Double = 0
   ) -> [String] {
-    Ledger(
+    var utc = Calendar(
+      identifier: .gregorian
+    )
+    utc.timeZone = .gmt
+    return Ledger(
       entries: entries,
       account: account,
       period: period,
-      now: now
+      now: now + hours * 3600,
+      calendar: utc
     )
     .entries.map(\.payee)
   }
@@ -101,6 +108,27 @@ final class LedgerTests: XCTestCase {
         "Last 30 days", "Last 90 days",
       ]
     )
+  }
+
+  /// A transaction's day is stored as
+  /// noon: the day a period reaches back
+  /// to is listed in the morning and in
+  /// the evening alike, and the day
+  /// before it at neither.
+  func testBoundaryDayCountsInFull()
+    throws {
+    let one = try account(
+      "a", days: [7, 8]
+    )
+    let all = entries(of: [one])
+    for hours in [-11.0, 0, 11] {
+      XCTAssertEqual(
+        listed(
+          all, period: .week, hours: hours
+        ),
+        ["a7"]
+      )
+    }
   }
 
   /// With nothing stored it says to link
