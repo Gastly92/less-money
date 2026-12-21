@@ -244,9 +244,16 @@ parts:
    TestFlight build 8. On the phone
    (2026-12-20) Plaid's log showed the
    refresh request and the syncs after
-   it, and the note showed. Still to
-   check: does a new pending purchase
-   show within minutes of Refresh now?
+   it, and the note showed. Later that
+   day new purchases showed after
+   Refresh now, within its wait, but
+   not after only opening the app,
+   though Last refreshed moved: so
+   0.6.4 (in review) asks the banks on
+   every refresh (opening the app and
+   the widget's button too), and picks
+   up the syncs still due when it's
+   reopened soon after asking.
    0.6.2 (#26, merged, no TestFlight
    build of its own) makes the button
    answer at once: it says the banks
@@ -256,11 +263,12 @@ parts:
    the note if the app is left and
    reopened.
 2. A refresh button on the widget
-   (0.6.3, in review): it syncs what
-   Plaid has, without asking the banks,
-   and redraws the widget with the app
-   closed. iOS runs it in the app's
-   process (`RefreshIntent`, a
+   (0.6.3, #27, merged; no TestFlight
+   build yet): it refreshes and redraws
+   the widget with the app closed
+   (since 0.6.4 asking the banks too).
+   iOS runs it in the app's process
+   (`RefreshIntent`, a
    `LiveActivityIntent`), so the token
    and the store stay the app's alone.
    The widget's Updated time is when a

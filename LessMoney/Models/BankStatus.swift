@@ -31,6 +31,37 @@ enum SyncResult: String {
   /// transactions in the last refresh on
   /// demand, though the refresh worked.
   static let unaskedKey = "banksUnasked"
+  /// The setting with when a bank last
+  /// was asked for its newest
+  /// transactions, in the same form as
+  /// `timeKey`. Cleared when the token
+  /// changes.
+  static let askedKey = "banksAskedAt"
+
+  /// The waits before the refreshes still
+  /// due, `elapsed` seconds after a bank
+  /// was asked: those of `rounds` (each a
+  /// wait after the one before) not over
+  /// yet, the first cut to what's left of
+  /// it. None for a time before the
+  /// asking (the clock was set back).
+  static func waits(
+    of rounds: [TimeInterval],
+    since elapsed: TimeInterval
+  ) -> [TimeInterval] {
+    guard elapsed >= 0 else {
+      return []
+    }
+    var end: TimeInterval = 0
+    var due: [TimeInterval] = []
+    for wait in rounds {
+      end += wait
+      if end > elapsed {
+        due.append(min(wait, end - elapsed))
+      }
+    }
+    return due
+  }
 }
 
 /// Where a refresh on demand stands with

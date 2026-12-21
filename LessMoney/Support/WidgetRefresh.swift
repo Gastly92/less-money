@@ -4,9 +4,12 @@ import SwiftData
 /// What the widget's refresh button does
 /// (`RefreshIntent`), in the app's
 /// process, with or without the app on
-/// screen: refreshes the linked banks,
-/// then saves the widget's feed and has
-/// the widget drawn again. If the refresh
+/// screen: asks the banks for their
+/// newest transactions and refreshes
+/// (`Refresher.refreshNow`, with fewer
+/// refreshes after), saving the widget's
+/// feed and having the widget drawn again
+/// after each. If the refresh
 /// fails, or Plaid is still getting a
 /// bank's transactions, the feed keeps
 /// what's stored, dated when a refresh
@@ -24,13 +27,29 @@ struct WidgetRefresh {
   let defaults: UserDefaults
   let context: ModelContext
 
+  /// How many refreshes follow the
+  /// first after a bank was asked: the
+  /// widget's button gets less time than
+  /// the app.
+  static let rounds = 2
+
   func run(now: Date) async {
     guard refresher.pairing != nil else {
       return
     }
-    await refresher.run(
-      in: context, now: now
+    let waits = refresher.waits
+      .prefix(Self.rounds)
+    await refresher.refreshNow(
+      in: context,
+      now: now,
+      waits: Array(waits),
+      synced: save(at:)
     )
+  }
+
+  /// Saves the feed and has the widget
+  /// drawn again.
+  private func save(at now: Date) {
     let saved = writer.save {
       try feed(at: now)
     }

@@ -32,7 +32,8 @@ final class WidgetRefreshTests: XCTestCase,
       refresher: Refresher(
         tokens: MemoryTokens(record),
         defaults: defaults,
-        transport: web
+        transport: web,
+        waits: [0.001, 0.001, 0.001]
       ),
       writer: FeedWriter(
         store: store ?? file
@@ -40,6 +41,17 @@ final class WidgetRefreshTests: XCTestCase,
       defaults: defaults,
       context: context()
     )
+  }
+
+  /// A backend that gives these
+  /// refreshes in turn. Asking the banks
+  /// gets `asks`, or fails with none:
+  /// then no further refreshes follow.
+  private func backend(
+    _ syncs: [TestWeb.Reply],
+    asks: [TestWeb.Reply] = []
+  ) -> RoutedWeb {
+    RoutedWeb(asks: asks, syncs: syncs)
   }
 
   /// One bank's page with an account and
@@ -56,7 +68,7 @@ final class WidgetRefreshTests: XCTestCase,
 
   func testSavesWhatItFetched()
     async throws {
-    let web = try TestWeb([synced()])
+    let web = try backend([synced()])
     try await refresh(web).run(now: now)
     let feed = file.read()
     XCTAssertEqual(feed?.updated, now)
@@ -72,10 +84,45 @@ final class WidgetRefreshTests: XCTestCase,
     )
   }
 
+  /// The button asks the banks too; once
+  /// one was asked, `rounds` refreshes
+  /// follow, each saved for the widget.
+  func testAsksTheBanksAndFollowsUp()
+    async throws {
+    let later = try TestWeb.sync([
+      SyncPages.page(
+        added: [SyncPages.entry("t1")],
+        cursor: "c2"
+      ),
+    ])
+    let web = try backend(
+      [synced(), later, AskWeb.synced()],
+      asks: [AskWeb.asked(true)]
+    )
+    try await refresh(web).run(now: now)
+    let asks = await web.requests(
+      to: "refresh"
+    )
+    let syncs = await web.requests(
+      to: "sync"
+    )
+    XCTAssertEqual(asks.count, 1)
+    XCTAssertEqual(
+      syncs.count, 1 + WidgetRefresh.rounds
+    )
+    XCTAssertEqual(reloads, syncs.count)
+    XCTAssertEqual(
+      file.read()?.rows.count, 2
+    )
+    XCTAssertNil(
+      defaults.string(forKey: AskPhase.key)
+    )
+  }
+
   /// The widget's settings apply.
   func testHidesDetailsWhenSet()
     async throws {
-    let web = try TestWeb([synced()])
+    let web = try backend([synced()])
     let button = try refresh(web)
     defaults.set(
       true, forKey: WidgetFeed.hidesKey
@@ -94,7 +141,7 @@ final class WidgetRefreshTests: XCTestCase,
   /// the next that works clears it.
   func testFailureKeepsTheLastTime()
     async throws {
-    let web = try TestWeb([
+    let web = try backend([
       synced(),
       TestWeb.reply("", status: 500),
       TestWeb.sync([
@@ -127,7 +174,7 @@ final class WidgetRefreshTests: XCTestCase,
   /// until one does again.
   func testPreparingIsNotFresh()
     async throws {
-    let web = try TestWeb([
+    let web = try backend([
       synced(),
       TestWeb.reply("", status: 500),
       TestWeb.sync([
@@ -161,7 +208,7 @@ final class WidgetRefreshTests: XCTestCase,
   /// one's feed is as old as the try.
   func testFirstFailureIsDatedNow()
     async throws {
-    let web = TestWeb([])
+    let web = backend([])
     try await refresh(web).run(now: now)
     let feed = file.read()
     XCTAssertEqual(feed?.updated, now)
@@ -174,7 +221,7 @@ final class WidgetRefreshTests: XCTestCase,
   /// and the feed stays as it was.
   func testNoTokenChangesNothing()
     async throws {
-    let web = TestWeb([])
+    let web = backend([])
     let last = WidgetFeed.sample(at: now)
     try file.write(last)
     try await refresh(web, record: nil)
@@ -189,7 +236,7 @@ final class WidgetRefreshTests: XCTestCase,
   /// the warning the settings showed.
   func testUnsavedFeedKeepsTheWarning()
     async throws {
-    let web = try TestWeb([synced()])
+    let web = try backend([synced()])
     let button = try refresh(
       web, store: FeedFile(url: nil)
     )

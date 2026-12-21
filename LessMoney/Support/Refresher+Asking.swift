@@ -1,9 +1,11 @@
 import Foundation
 import SwiftData
 
-/// A refresh on demand, which also asks
-/// the banks for their newest transactions
-/// (`POST /api/refresh`). Plaid fetches
+/// A refresh that also asks the banks for
+/// their newest transactions (`POST
+/// /api/refresh`): when the app opens or
+/// comes back, on Refresh now and from
+/// the widget's button. Plaid fetches
 /// them after it answers, so further
 /// refreshes follow, `waits` apart.
 extension Refresher {
@@ -28,54 +30,155 @@ extension Refresher {
   /// and until the banks answer; if a
   /// bank was asked, refreshes again
   /// after each wait, with `now` moved on
-  /// by the time waited. Stops once a
-  /// refresh fails or the token changes.
-  /// A bank that couldn't be asked is
-  /// recorded with each refresh that
-  /// worked. Asked for again meanwhile,
-  /// it only refreshes.
+  /// by the time waited. A bank asked a
+  /// little earlier, whose refreshes
+  /// were cut short (the app left),
+  /// gets the ones still due. Stops once
+  /// a refresh fails or the token
+  /// changes. A bank that couldn't be
+  /// asked is recorded with each refresh
+  /// that worked. Asked for again
+  /// meanwhile, it only refreshes.
+  /// `rounds` are the waits to use in
+  /// place of `waits`, and `synced` is
+  /// told the time of each refresh as it
+  /// ends. A task that's cancelled (the
+  /// app left) refreshes no more, even
+  /// mid-wait. Asked for while one cut
+  /// short is still ending (its first
+  /// refresh under way), it waits for
+  /// that, then starts afresh, so the
+  /// refreshes still due aren't lost.
   func refreshNow(
     in context: ModelContext,
-    now: Date
+    now: Date,
+    waits rounds: [TimeInterval]? = nil,
+    synced: ((Date) -> Void)? = nil
   ) async {
+    if session?.isCancelled == true {
+      await session?.value
+    }
     guard !asking else {
       await run(in: context, now: now)
+      synced?(now)
       return
     }
     asking = true
-    forgetAsking()
-    note(.asking)
-    defer {
+    let job = Task {
+      await askAndFollow(
+        in: context,
+        now: now,
+        waits: rounds ?? waits,
+        synced: synced
+      )
       asking = false
       note(nil)
+      session = nil
     }
+    session = job
+    await withTaskCancellationHandler {
+      await job.value
+    } onCancel: {
+      job.cancel()
+    }
+  }
+
+  /// What `refreshNow` does once it's the
+  /// one asking.
+  private func askAndFollow(
+    in context: ModelContext,
+    now: Date,
+    waits rounds: [TimeInterval],
+    synced: ((Date) -> Void)?
+  ) async {
     let begun = setup
-    let first = Task {
-      await run(in: context, now: now)
-    }
-    let ask = await askBanks(setup: begun)
-    // The banks' answer shows as soon as
-    // it comes, however long the first
-    // refresh takes.
-    note(ask.asked ? .asked : nil)
-    await first.value
-    warn(after: ask, setup: begun)
-    guard ask.asked else {
-      return
-    }
+    let (ask, due) = await start(
+      in: context,
+      now: now,
+      waits: rounds
+    )
+    synced?(now)
     var later = now
-    for wait in waits {
-      guard begun == setup, worked else {
-        return
-      }
+    for wait in due {
+      guard begun == setup, worked,
+        !Task.isCancelled
+      else { return }
       await pause(wait)
-      guard begun == setup else {
-        return
-      }
+      // The app's own pause ends early
+      // when the task is cancelled.
+      guard begun == setup,
+        !Task.isCancelled
+      else { return }
       later += wait
       await run(in: context, now: later)
       warn(after: ask, setup: begun)
+      synced?(later)
     }
+  }
+
+  /// Asks the banks and runs the first
+  /// refresh, both at once, noting where
+  /// asking stands. Gives the banks'
+  /// answer and the waits before the
+  /// refreshes still due.
+  private func start(
+    in context: ModelContext,
+    now: Date,
+    waits rounds: [TimeInterval]
+  ) async -> (Ask, [TimeInterval]) {
+    let begun = setup
+    forgetAsking()
+    note(.asking)
+    let first = Task {
+      await run(in: context, now: now)
+    }
+    // In a task of its own, as the first
+    // refresh is: if this one is
+    // cancelled (the app left) with the
+    // request sent, the backend may
+    // have asked a bank, and its answer
+    // is still wanted.
+    let asking = Task {
+      await askBanks(setup: begun)
+    }
+    let ask = await asking.value
+    let due = waitsDue(
+      of: rounds, after: ask, now: now
+    )
+    // The banks' answer shows as soon as
+    // it comes, however long the first
+    // refresh takes.
+    note(due.isEmpty ? nil : .asked)
+    await first.value
+    warn(after: ask, setup: begun)
+    return (ask, due)
+  }
+
+  /// The waits before the refreshes still
+  /// due: all of `rounds` when a bank was
+  /// asked just now (noting when), or
+  /// what's left of them since one last
+  /// was. The backend asks a bank only
+  /// once every few minutes, so a bank
+  /// asked before the app left isn't
+  /// asked again on coming back, though
+  /// Plaid may still be fetching.
+  private func waitsDue(
+    of rounds: [TimeInterval],
+    after ask: Ask,
+    now: Date
+  ) -> [TimeInterval] {
+    let key = SyncResult.askedKey
+    let time = now
+      .timeIntervalSinceReferenceDate
+    if ask.asked {
+      defaults.set(time, forKey: key)
+    }
+    return SyncResult.waits(
+      of: rounds,
+      since: time
+        - defaults.double(forKey: key)
+    )
   }
 
   /// Says a bank couldn't be asked, if

@@ -42,6 +42,9 @@ final class Refresher {
   /// Whether a refresh that asks the banks
   /// is under way.
   var asking = false
+  /// That refresh's work. Cancelled when
+  /// the task that began it is.
+  var session: Task<Void, Never>?
   /// Goes up each time the token is saved
   /// or removed.
   private(set) var setup = 0
@@ -111,6 +114,9 @@ final class Refresher {
       return false
     }
     setup += 1
+    defaults.removeObject(
+      forKey: SyncResult.askedKey
+    )
     return tokens.save(
       Pairing(address: url, token: trimmed)
         .record
@@ -126,6 +132,9 @@ final class Refresher {
       forKey: SyncResult.key
     )
     forgetAsking()
+    defaults.removeObject(
+      forKey: SyncResult.askedKey
+    )
   }
 
   /// Forgets what a refresh on demand

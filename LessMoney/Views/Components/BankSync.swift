@@ -2,8 +2,12 @@ import SwiftData
 import SwiftUI
 
 /// Refreshes linked banks when the app
-/// opens and each time it comes back
-/// (`Refresher`). Draws nothing.
+/// opens and each time it comes back,
+/// asking the banks for their newest
+/// transactions too (`Refresher`'s
+/// `refreshNow`). Leaving the app stops
+/// the refreshes that follow. Draws
+/// nothing.
 struct BankSync: View {
   @Environment(\.modelContext)
   private var context
@@ -25,7 +29,7 @@ struct BankSync: View {
 
   private func refresh() async {
     if phase == .active {
-      await refresher.run(
+      await refresher.refreshNow(
         in: context, now: now
       )
     }
