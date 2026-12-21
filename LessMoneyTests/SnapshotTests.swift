@@ -71,4 +71,21 @@ final class SnapshotTests: XCTestCase {
       Looks.check(widget, named: name)
     }
   }
+
+  /// The large widget: ten transactions
+  /// where the medium one shows three.
+  func testLargeWidget() throws {
+    guard try SnapshotOS.matches() else {
+      return
+    }
+    let now = TestScreens.now
+    let widget = FeedView(
+      feed: .sample(at: now - 3600),
+      now: now,
+      family: .systemLarge
+    )
+    .frame(height: 350)
+    .padding()
+    Looks.check(widget, named: "widgetLarge")
+  }
 }

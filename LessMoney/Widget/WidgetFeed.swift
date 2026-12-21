@@ -3,7 +3,7 @@ import Foundation
 /// What the Home Screen widget shows,
 /// written by the app into the App Group
 /// they share. Narrow on purpose: the newest
-/// few transactions and only the fields the
+/// ten transactions and only the fields the
 /// widget draws (no account names or IDs).
 /// With details hidden, it leaves out payees
 /// and amounts too. Compiled into the app
@@ -66,8 +66,11 @@ struct WidgetFeed: Codable, Equatable {
     "group.com.gastly92.lessmoney"
   /// The widget's kind, for reloading it.
   static let kind = "RecentTransactions"
-  /// How many transactions it keeps.
-  static let limit = 3
+  /// How many transactions it keeps: what
+  /// the large widget shows.
+  static let limit = 10
+  /// How many the medium widget shows.
+  static let few = 3
   /// Older than this, it's out of date: a
   /// day.
   static let staleAfter: TimeInterval =
@@ -89,9 +92,19 @@ struct WidgetFeed: Codable, Equatable {
       String(localized: "Corner Market"),
       String(localized: "City Transit"),
       String(localized: "Coffee Bar"),
+      String(localized: "Bookshop"),
+      String(localized: "Pharmacy"),
+      String(localized: "Hardware Store"),
+      String(localized: "Bakery"),
+      String(localized: "Parking"),
+      String(localized: "Florist"),
+      String(localized: "Cinema"),
     ]
     let amounts = [
       "-42.18", "-2.90", "-4.75",
+      "-18.00", "-9.35", "-27.40",
+      "-6.20", "-3.50", "-15.00",
+      "-12.00",
     ]
     let made = zip(names, amounts)
       .enumerated()

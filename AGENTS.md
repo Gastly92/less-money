@@ -39,7 +39,9 @@ uploading) runs in CI.
 - The widget (`LessMoneyWidget`, the
   template's `docs/WIDGETS.md`) reads a
   narrow feed (`WidgetFeed`: the newest
-  three transactions) that the app saves
+  ten transactions; the medium widget
+  shows three, the large one all ten)
+  that the app saves
   in the App Group
   `group.com.gastly92.lessmoney`
   (`FeedSync`, `FeedWriter`) on launch

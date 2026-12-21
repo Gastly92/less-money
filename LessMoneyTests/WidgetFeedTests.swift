@@ -55,10 +55,12 @@ final class WidgetFeedTests: XCTestCase {
   func testSampleIsExact() {
     let rows = WidgetFeed.sample(at: now)
       .rows
-    XCTAssertEqual(rows.count, 3)
     XCTAssertEqual(
-      rows.map(\.isPending),
-      [true, false, false]
+      rows.count, WidgetFeed.limit
+    )
+    XCTAssertEqual(
+      rows.filter(\.isPending).map(\.id),
+      ["0"]
     )
     XCTAssertEqual(
       rows.first?.amount,
@@ -66,13 +68,13 @@ final class WidgetFeedTests: XCTestCase {
     )
   }
 
-  /// Five transactions on a card, an hour
-  /// apart, newest last.
+  /// Twelve transactions on a card, an
+  /// hour apart, newest last.
   private func entries(
     in store: ModelContainer
   ) throws -> [Entry] {
     let context = store.mainContext
-    for hour in 0..<5 {
+    for hour in 0..<12 {
       context.insert(
         Entry(
           sourceID: "e\(hour)",
@@ -80,7 +82,7 @@ final class WidgetFeedTests: XCTestCase {
           amount: Decimal(-hour),
           date: now + Double(hour) * 3600,
           currency: "EUR",
-          isPending: hour == 4
+          isPending: hour == 11
         )
       )
     }
@@ -103,12 +105,14 @@ final class WidgetFeedTests: XCTestCase {
     XCTAssertEqual(made.updated, now)
     XCTAssertEqual(
       made.rows.map(\.payee),
-      ["Shop 4", "Shop 3", "Shop 2"]
+      (2...11).reversed().map {
+        "Shop \($0)"
+      }
     )
     let first = try XCTUnwrap(
       made.rows.first
     )
-    XCTAssertEqual(first.amount, -4)
+    XCTAssertEqual(first.amount, -11)
     XCTAssertEqual(first.currency, "EUR")
     XCTAssertTrue(first.isPending)
   }
@@ -125,7 +129,7 @@ final class WidgetFeedTests: XCTestCase {
       hidesDetails: true,
       now: now
     )
-    XCTAssertEqual(hidden.rows.count, 3)
+    XCTAssertEqual(hidden.rows.count, 10)
     for row in hidden.rows {
       XCTAssertNil(row.payee)
       XCTAssertNil(row.amountText)
