@@ -289,8 +289,14 @@ apart from the sync's own result, so
 opening the app in between doesn't wipe
 it), stopping if a
 sync fails, the token changes or the app
-is left; the widget's button follows up
-twice (5 and 15 seconds). If a
+is left (also mid-wait); the widget's
+button follows up twice (5 and 15
+seconds). The backend asks a bank only
+once in 5 minutes, so the app notes when
+one was asked: opened or tapped again
+before those syncs would have ended, it
+runs the ones still due without a new
+ask. If a
 bank couldn't be asked, the screen says
 so whenever the sync worked, also while
 Plaid is still getting a new bank's. One

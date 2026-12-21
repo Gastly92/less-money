@@ -111,6 +111,9 @@ final class Refresher {
       return false
     }
     setup += 1
+    defaults.removeObject(
+      forKey: SyncResult.askedKey
+    )
     return tokens.save(
       Pairing(address: url, token: trimmed)
         .record
@@ -126,6 +129,9 @@ final class Refresher {
       forKey: SyncResult.key
     )
     forgetAsking()
+    defaults.removeObject(
+      forKey: SyncResult.askedKey
+    )
   }
 
   /// Forgets what a refresh on demand

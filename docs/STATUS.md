@@ -251,7 +251,9 @@ parts:
    though Last refreshed moved: so
    0.6.4 (in review) asks the banks on
    every refresh (opening the app and
-   the widget's button too).
+   the widget's button too), and picks
+   up the syncs still due when it's
+   reopened soon after asking.
    0.6.2 (#26, merged, no TestFlight
    build of its own) makes the button
    answer at once: it says the banks
