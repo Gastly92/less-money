@@ -42,6 +42,9 @@ final class Refresher {
   /// Whether a refresh that asks the banks
   /// is under way.
   var asking = false
+  /// That refresh's work. Cancelled when
+  /// the task that began it is.
+  var session: Task<Void, Never>?
   /// Goes up each time the token is saved
   /// or removed.
   private(set) var setup = 0

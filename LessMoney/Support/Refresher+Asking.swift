@@ -44,28 +44,58 @@ extension Refresher {
   /// told the time of each refresh as it
   /// ends. A task that's cancelled (the
   /// app left) refreshes no more, even
-  /// mid-wait.
+  /// mid-wait. Asked for while one cut
+  /// short is still ending (its first
+  /// refresh under way), it waits for
+  /// that, then starts afresh, so the
+  /// refreshes still due aren't lost.
   func refreshNow(
     in context: ModelContext,
     now: Date,
     waits rounds: [TimeInterval]? = nil,
     synced: ((Date) -> Void)? = nil
   ) async {
+    if session?.isCancelled == true {
+      await session?.value
+    }
     guard !asking else {
       await run(in: context, now: now)
       synced?(now)
       return
     }
     asking = true
-    defer {
+    let job = Task {
+      await askAndFollow(
+        in: context,
+        now: now,
+        waits: rounds ?? waits,
+        synced: synced
+      )
       asking = false
       note(nil)
+      session = nil
     }
+    session = job
+    await withTaskCancellationHandler {
+      await job.value
+    } onCancel: {
+      job.cancel()
+    }
+  }
+
+  /// What `refreshNow` does once it's the
+  /// one asking.
+  private func askAndFollow(
+    in context: ModelContext,
+    now: Date,
+    waits rounds: [TimeInterval],
+    synced: ((Date) -> Void)?
+  ) async {
     let begun = setup
     let (ask, due) = await start(
       in: context,
       now: now,
-      waits: rounds ?? waits
+      waits: rounds
     )
     synced?(now)
     var later = now
