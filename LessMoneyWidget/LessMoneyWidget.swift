@@ -14,20 +14,19 @@ struct LessMoneyWidgets: WidgetBundle {
 }
 
 /// The newest transactions, from the feed
-/// the app writes. A tap opens the app.
+/// the app writes: three on the medium
+/// widget, ten on the large one. A tap
+/// opens the app.
 struct RecentWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(
       kind: WidgetFeed.kind,
       provider: FeedProvider()
     ) { moment in
-      FeedView(
-        feed: moment.feed,
-        now: moment.date
-      )
-      .containerBackground(
-        .background, for: .widget
-      )
+      FeedFace(moment: moment)
+        .containerBackground(
+          .background, for: .widget
+        )
     }
     .configurationDisplayName(
       "Recent transactions"
@@ -35,7 +34,25 @@ struct RecentWidget: Widget {
     .description(
       "Your newest transactions in Less Money."
     )
-    .supportedFamilies([.systemMedium])
+    .supportedFamilies([
+      .systemMedium, .systemLarge,
+    ])
+  }
+}
+
+/// The feed's face in the size the widget
+/// was added in.
+struct FeedFace: View {
+  @Environment(\.widgetFamily)
+  private var family
+  let moment: FeedMoment
+
+  var body: some View {
+    FeedView(
+      feed: moment.feed,
+      now: moment.date,
+      family: family
+    )
   }
 }
 

@@ -249,7 +249,7 @@ parts:
    Refresh now, within its wait, but
    not after only opening the app,
    though Last refreshed moved: so
-   0.6.4 (in review) asks the banks on
+   0.6.4 (#28, merged) asks the banks on
    every refresh (opening the app and
    the widget's button too), and picks
    up the syncs still due when it's
@@ -263,8 +263,10 @@ parts:
    the note if the app is left and
    reopened.
 2. A refresh button on the widget
-   (0.6.3, #27, merged; no TestFlight
-   build yet): it refreshes and redraws
+   (0.6.3, #27, merged; on the phone
+   with 0.6.4, TestFlight build 9,
+   2026-12-21: the maintainer tried it
+   and it works): it refreshes and redraws
    the widget with the app closed
    (since 0.6.4 asking the banks too).
    iOS runs it in the app's process
@@ -290,7 +292,22 @@ parts:
    fallback is a sync in the widget's
    own process (`docs/ROADMAP.md`,
    "Where the sync runs").
-3. Refreshing through the day.
+3. Refreshing through the day. Put off
+   on 2026-12-21: the maintainer wants a
+   bigger widget and more transactions
+   first. 0.7.0 (in review, one PR at
+   the maintainer's wish, to save Mac
+   runner time) adds the large widget,
+   with ten transactions where the
+   medium one shows three, and the
+   Transactions screen (roadmap 9):
+   every transaction, newest first, by
+   account and period, opened from the
+   overview's Recent activity. Still
+   open from roadmap 9: text search,
+   and on the phone the pending-to-
+   posted check and the Amex link.
+   Then this.
 4. Shortcuts, Siri and Control Center,
    with the locked-phone rules.
 

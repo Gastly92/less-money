@@ -30,7 +30,9 @@ uploading) runs in CI.
   `docs/STATUS.md` (read it first, keep
   it current). So far: the
   overview (balances by kind, totals per
-  currency, recent activity), the Home
+  currency, recent activity), the
+  Transactions screen (every one, by
+  account and period; `Ledger`), the Home
   Screen widget, and Plaid Sandbox banks
   synced from the backend (the
   Bank screen; `Refresher`, `Syncing`,
@@ -39,7 +41,9 @@ uploading) runs in CI.
 - The widget (`LessMoneyWidget`, the
   template's `docs/WIDGETS.md`) reads a
   narrow feed (`WidgetFeed`: the newest
-  three transactions) that the app saves
+  ten transactions; the medium widget
+  shows three, the large one all ten)
+  that the app saves
   in the App Group
   `group.com.gastly92.lessmoney`
   (`FeedSync`, `FeedWriter`) on launch

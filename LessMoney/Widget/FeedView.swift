@@ -1,8 +1,11 @@
 import AppIntents
 import SwiftUI
+import WidgetKit
 
 /// The widget's face for any feed: off,
-/// empty, or the newest transactions with
+/// empty, or the newest transactions (three
+/// on the medium widget, ten on the large
+/// one) with
 /// when they were updated, and a button
 /// that refreshes them (`RefreshIntent`)
 /// unless it's off. Payees and
@@ -22,10 +25,18 @@ struct FeedView: View {
   /// To tell whether the feed is out of
   /// date.
   let now: Date
+  /// How many transactions at most.
+  private let shown: Int
 
-  init(feed: WidgetFeed?, now: Date) {
+  init(
+    feed: WidgetFeed?,
+    now: Date,
+    family: WidgetFamily = .systemMedium
+  ) {
     self.feed = feed
     self.now = now
+    shown = family == .systemLarge
+      ? WidgetFeed.limit : WidgetFeed.few
   }
 
   var body: some View {
@@ -109,7 +120,7 @@ struct FeedView: View {
   private func rows(
     _ feed: WidgetFeed
   ) -> some View {
-    ForEach(feed.rows) { row in
+    ForEach(feed.rows.prefix(shown)) { row in
       HStack(alignment: .firstTextBaseline) {
         payee(row)
         if row.isPending {
