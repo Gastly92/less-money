@@ -132,7 +132,16 @@ extension Refresher {
     let first = Task {
       await run(in: context, now: now)
     }
-    let ask = await askBanks(setup: begun)
+    // In a task of its own, as the first
+    // refresh is: if this one is
+    // cancelled (the app left) with the
+    // request sent, the backend may
+    // have asked a bank, and its answer
+    // is still wanted.
+    let asking = Task {
+      await askBanks(setup: begun)
+    }
+    let ask = await asking.value
     let due = waitsDue(
       of: rounds, after: ask, now: now
     )
