@@ -80,7 +80,7 @@ jobs:
     - name: Package
       run: |
         mkdir ../app
-        cp -r function_app.py host.json \
+        cp -R function_app.py host.json \
           requirements.txt lessmoney ../app
         pip install -r requirements.txt \
           --target \
