@@ -667,6 +667,26 @@ Plaid's Item Debugger before blaming the
 app. The pilot deferred this check, and
 the next bank links (Amex), to this step.
 
+Ideas from the maintainer's first try of
+the filters (TestFlight build 11,
+2026-12-22), written down, not planned:
+
+- The filters are useful; how they look
+  and feel can improve later.
+- Filters for the widget: let it list
+  only the transactions the user cares
+  about (say one account, a name or a
+  range of amounts) rather than just the
+  newest ones. To settle if it's built:
+  where the filter is set (the widget's
+  settings in the app, or the widget's
+  own edit screen through an App Intent
+  configuration), whether each widget
+  can have its own, and how the feed
+  stays narrow, since the app would
+  filter before saving it
+  (`WidgetFeed`).
+
 ## 10. Offline and coverage gaps
 
 Let users enter balances with as-of dates and
