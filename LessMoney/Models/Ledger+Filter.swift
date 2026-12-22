@@ -59,14 +59,25 @@ extension Ledger {
     var text = ""
     /// The smallest and largest amount
     /// listed, as typed, whether money in
-    /// or out; empty for no limit.
+    /// or out, each in its transaction's
+    /// own currency (nothing is
+    /// converted); empty for no limit.
     var least = ""
     var most = ""
 
     /// Everything, with the custom dates
-    /// set to the 30 days up to `now`.
-    init(now: Date) {
-      first = now - 30 * 86_400
+    /// set to the 30 days up to `now`,
+    /// counted in days of `calendar` as
+    /// "Last 30 days" is: 30 times 24
+    /// hours back lands a day early or
+    /// late across a clock change.
+    init(
+      now: Date,
+      calendar: Calendar = .current
+    ) {
+      first = calendar.date(
+        byAdding: .day, value: -30, to: now
+      ) ?? now
       last = now
     }
 

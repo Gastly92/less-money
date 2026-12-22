@@ -43,6 +43,7 @@
     "Bakery": {},
     "Bank": {},
     "Bookshop": {},
+    "By size, whether money in or out, in each transaction's own currency. Nothing is converted.": {},
     "Can't open your data": {},
     "Checking": {},
     "Cinema": {},

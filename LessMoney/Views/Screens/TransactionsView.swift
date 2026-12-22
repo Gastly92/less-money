@@ -59,9 +59,17 @@ struct TransactionsView: View {
       Section {
         filters
       }
-      Section("Amount") {
+      Section {
         amount("At least", $filter.least)
         amount("At most", $filter.most)
+      } header: {
+        Text("Amount")
+      } footer: {
+        Text("""
+          By size, whether money in or out, \
+          in each transaction's own \
+          currency. Nothing is converted.
+          """)
       }
       Section {
         if ledger.entries.isEmpty {

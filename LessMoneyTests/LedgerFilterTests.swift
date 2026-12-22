@@ -13,7 +13,8 @@ final class LedgerFilterTests: XCTestCase {
   private func entry(
     _ payee: String,
     _ amount: Decimal,
-    days: Double = 0
+    days: Double = 0,
+    currency: String = "USD"
   ) throws -> Entry {
     let opened = try store
       ?? AppStore.open(inMemory: true)
@@ -22,7 +23,8 @@ final class LedgerFilterTests: XCTestCase {
       sourceID: payee,
       payee: payee,
       amount: amount,
-      date: now - days * 86_400
+      date: now - days * 86_400,
+      currency: currency
     )
     opened.mainContext.insert(made)
     return made
@@ -167,6 +169,77 @@ final class LedgerFilterTests: XCTestCase {
     XCTAssertEqual(
       listed(all) { $0.least = "x" }.count,
       2
+    )
+  }
+
+  /// A limit is the same number in every
+  /// currency: nothing is converted.
+  func testAmountsInTheirOwnCurrency()
+    throws {
+    let all = try [
+      entry("won", -100, currency: "KRW"),
+      entry("dollars", 100, days: 1),
+      entry(
+        "euros", -99, days: 2,
+        currency: "EUR"
+      ),
+    ]
+    XCTAssertEqual(
+      listed(all) { $0.least = "100" },
+      ["won", "dollars"]
+    )
+    XCTAssertEqual(
+      listed(all) { $0.most = "99" },
+      ["euros"]
+    )
+  }
+
+  /// The custom dates start out as the
+  /// days "Last 30 days" lists, also
+  /// when the clocks changed in between:
+  /// half past midnight on March 9 2026
+  /// in Los Angeles, a day after they
+  /// went forward.
+  func testCustomDatesStartAsLastThirty()
+    throws {
+    var local = Calendar(
+      identifier: .gregorian
+    )
+    local.timeZone = try XCTUnwrap(
+      TimeZone(
+        identifier: "America/Los_Angeles"
+      )
+    )
+    let late = try XCTUnwrap(
+      local.date(
+        from: DateComponents(
+          year: 2026, month: 3, day: 9,
+          hour: 0, minute: 30
+        )
+      )
+    )
+    var month = Ledger.Filter(
+      now: late, calendar: local
+    )
+    month.period = .month
+    var custom = month
+    custom.period = .custom
+    let preset = month.days(
+      now: late, calendar: local
+    )
+    let picked = custom.days(
+      now: late, calendar: local
+    )
+    XCTAssertEqual(
+      picked.first, preset.first
+    )
+    XCTAssertEqual(
+      picked.first,
+      local.date(
+        from: DateComponents(
+          year: 2026, month: 2, day: 7
+        )
+      )
     )
   }
 
