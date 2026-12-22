@@ -196,9 +196,6 @@ struct FeedView: View {
     }
     .font(.caption2)
     .foregroundStyle(.secondary)
-    // One line, cut short if need be:
-    // wrapped, it would cost a row.
-    .lineLimit(1)
   }
 
   /// Why the rows may be behind, if they
