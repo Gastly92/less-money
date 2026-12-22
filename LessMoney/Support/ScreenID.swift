@@ -34,9 +34,12 @@ enum ScreenID: String, CaseIterable {
   /// Details hidden, but the widget
   /// couldn't be updated.
   case widgetUnsaved
-  /// Every transaction: some, none, and
-  /// under a bank that wants its sign-in.
+  /// Every transaction: some, none,
+  /// under a bank that wants its sign-in,
+  /// and kept to a range of days and
+  /// amounts.
   case transactions, transactionsEmpty
   case transactionsProblem
+  case transactionsRange
   case storeError
 }

@@ -2,10 +2,13 @@ import SwiftData
 import SwiftUI
 
 /// Every transaction, newest first, with
-/// filters for one account and for a
-/// recent period. A linked bank that wants
-/// its sign-in, or a refresh that failed,
-/// shows first, as on the overview.
+/// a search by name and filters for one
+/// account, a recent period or a range of
+/// days, and a range of amounts
+/// (`Ledger.Filter`). A linked bank that
+/// wants its sign-in, or a refresh that
+/// failed, shows first, as on the
+/// overview.
 struct TransactionsView: View {
   @Environment(\.now)
   private var now
@@ -15,14 +18,17 @@ struct TransactionsView: View {
   @Query private var banks: [Bank]
   /// How the last refresh went.
   @AppStorage private var result: String
-  /// The account listed; nil for all.
-  @State private var account: Account?
-  @State private var period =
-    Ledger.Period.all
+  /// Which ones are listed.
+  @State private var filter: Ledger.Filter
 
   /// `defaults` hold how the last refresh
-  /// went.
-  init(defaults: UserDefaults) {
+  /// went; `filter` is what's listed at
+  /// first.
+  init(
+    defaults: UserDefaults,
+    filter: Ledger.Filter
+  ) {
+    _filter = State(initialValue: filter)
     _result = AppStorage(
       wrappedValue: "",
       SyncResult.key,
@@ -33,8 +39,7 @@ struct TransactionsView: View {
   var body: some View {
     let ledger = Ledger(
       entries: entries,
-      account: account,
-      period: period,
+      filter: filter,
       now: now
     )
     let status = BankStatus(
@@ -54,6 +59,10 @@ struct TransactionsView: View {
       Section {
         filters
       }
+      Section("Amount") {
+        amount("At least", $filter.least)
+        amount("At most", $filter.most)
+      }
       Section {
         if ledger.entries.isEmpty {
           Text(ledger.note)
@@ -65,11 +74,22 @@ struct TransactionsView: View {
       }
     }
     .navigationTitle("Transactions")
+    .searchable(
+      text: $filter.text,
+      placement: .navigationBarDrawer(
+        displayMode: .always
+      ),
+      prompt: "Name"
+    )
+    .scrollDismissesKeyboard(.interactively)
   }
 
   @ViewBuilder
   private var filters: some View {
-    Picker("Account", selection: $account) {
+    Picker(
+      "Account",
+      selection: $filter.account
+    ) {
       Text("All accounts")
         .tag(nil as Account?)
       ForEach(accounts) { choice in
@@ -77,10 +97,37 @@ struct TransactionsView: View {
           .tag(choice as Account?)
       }
     }
-    Picker("Period", selection: $period) {
+    Picker(
+      "Period",
+      selection: $filter.period
+    ) {
       ForEach(Ledger.Period.allCases) {
         Text($0.title).tag($0)
       }
+    }
+    if filter.period == .custom {
+      DatePicker(
+        "From",
+        selection: $filter.first,
+        displayedComponents: .date
+      )
+      DatePicker(
+        "To",
+        selection: $filter.last,
+        displayedComponents: .date
+      )
+    }
+  }
+
+  /// A limit on the amount, typed.
+  private func amount(
+    _ title: LocalizedStringKey,
+    _ text: Binding<String>
+  ) -> some View {
+    LabeledContent(title) {
+      TextField("Any", text: text)
+        .keyboardType(.decimalPad)
+        .multilineTextAlignment(.trailing)
     }
   }
 }

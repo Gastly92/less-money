@@ -637,8 +637,10 @@ institutions beyond what step 6 approved.
 
 0.7.0 builds the screen with account and
 period filters (`TransactionsView`,
-`Ledger`). Text search and the phone
-checks below are still to do.
+`Ledger`). 0.7.1 adds a search by name,
+custom dates and a range of amounts
+(`Ledger.Filter`). The phone checks
+below are still to do.
 
 Make the existing model browsable, sorted
 newest first by default. Add account and date

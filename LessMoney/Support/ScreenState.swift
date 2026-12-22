@@ -9,7 +9,8 @@ extension ScreenID {
   /// a list draws only the rows in view.
   var sample: SeedData.Sample? {
     switch self {
-    case .overview, .transactions:
+    case .overview, .transactions,
+      .transactionsRange:
       .everyKind
     case .overviewGaps:
       .gaps
@@ -27,6 +28,20 @@ extension ScreenID {
       .transactionsEmpty:
       nil
     }
+  }
+
+  /// What the Transactions screen lists
+  /// at first: everything, or for
+  /// `transactionsRange` yesterday and
+  /// today's of 10 or more.
+  func filter(now: Date) -> Ledger.Filter {
+    var made = Ledger.Filter(now: now)
+    if self == .transactionsRange {
+      made.period = .custom
+      made.first = now - 86_400
+      made.least = "10"
+    }
+    return made
   }
 
   /// Whether the backend's address and the
