@@ -3,9 +3,10 @@ import SwiftUI
 import WidgetKit
 
 /// The widget's face for any feed: off,
-/// empty, or the newest transactions (three
-/// on the medium widget, ten on the large
-/// one) with
+/// empty, or the newest transactions (up
+/// to three on the medium widget; on the
+/// large one as many as fit, up to
+/// `WidgetFeed.limit`) with
 /// when they were updated, and a button
 /// that refreshes them (`RefreshIntent`)
 /// unless it's off. Payees and
@@ -26,7 +27,7 @@ struct FeedView: View {
   /// date.
   let now: Date
   /// How many transactions at most.
-  private let shown: Int
+  private let most: Int
 
   init(
     feed: WidgetFeed?,
@@ -35,7 +36,7 @@ struct FeedView: View {
   ) {
     self.feed = feed
     self.now = now
-    shown = family == .systemLarge
+    most = family == .systemLarge
       ? WidgetFeed.limit : WidgetFeed.few
   }
 
@@ -106,11 +107,23 @@ struct FeedView: View {
       }
     case .rows(let stale):
       if let feed {
-        // Dimmed while a refresh from the
-        // button runs.
-        Group {
-          rows(feed)
-          updated(feed, stale: stale)
+        // The most rows that fit above
+        // the note, so none is cut off at
+        // any text size. Dimmed while a
+        // refresh from the button runs.
+        ViewThatFits(in: .vertical) {
+          ForEach(
+            feed.counts(upTo: most),
+            id: \.self
+          ) { count in
+            VStack(
+              alignment: .leading,
+              spacing: 6
+            ) {
+              rows(feed, count)
+              updated(feed, stale: stale)
+            }
+          }
         }
         .invalidatableContent()
       }
@@ -118,9 +131,10 @@ struct FeedView: View {
   }
 
   private func rows(
-    _ feed: WidgetFeed
+    _ feed: WidgetFeed,
+    _ count: Int
   ) -> some View {
-    ForEach(feed.rows.prefix(shown)) { row in
+    ForEach(feed.rows.prefix(count)) { row in
       HStack(alignment: .firstTextBaseline) {
         payee(row)
         if row.isPending {

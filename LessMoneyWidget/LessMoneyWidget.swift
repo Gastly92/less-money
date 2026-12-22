@@ -15,8 +15,8 @@ struct LessMoneyWidgets: WidgetBundle {
 
 /// The newest transactions, from the feed
 /// the app writes: three on the medium
-/// widget, ten on the large one. A tap
-/// opens the app.
+/// widget, as many as fit on the large
+/// one. A tap opens the app.
 struct RecentWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(

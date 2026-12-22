@@ -307,16 +307,21 @@ parts:
    merged as #29; the maintainer saw
    the large widget and the screen on
    TestFlight build 10 on 2026-12-21.
-   0.7.1 (in review) adds to the
-   screen a search by name, custom
-   dates and a range of amounts. Still
-   open: on the phone, the search and
-   filters, the pending-to-posted
-   check and the Amex link (roadmap
-   9); and the large widget leaves
-   about a quarter of its space empty
-   at the standard text size (a fix
-   is proposed, not yet asked for).
+   0.7.1 (#31, TestFlight build 11,
+   uploaded 2026-12-22 without its tag:
+   the tag's push was refused, as the
+   template's `docs/CI-IMPROVEMENTS.md`
+   describes) adds to the screen a
+   search by name, custom dates and a
+   range of amounts. 0.7.2 (in review)
+   makes the large widget show as many
+   transactions as fit, up to sixteen,
+   where ten left about a quarter of
+   it empty at the standard text size.
+   Still open: on the phone, the
+   search and filters, the fuller
+   widget, the pending-to-posted check
+   and the Amex link (roadmap 9).
    Then this.
 4. Shortcuts, Siri and Control Center,
    with the locked-phone rules.

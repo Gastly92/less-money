@@ -3,11 +3,11 @@ import Foundation
 /// What the Home Screen widget shows,
 /// written by the app into the App Group
 /// they share. Narrow on purpose: the newest
-/// ten transactions and only the fields the
-/// widget draws (no account names or IDs).
-/// With details hidden, it leaves out payees
-/// and amounts too. Compiled into the app
-/// and the widget.
+/// sixteen transactions and only the fields
+/// the widget draws (no account names or
+/// IDs). With details hidden, it leaves out
+/// payees and amounts too. Compiled into
+/// the app and the widget.
 struct WidgetFeed: Codable, Equatable {
   /// One transaction as the widget shows
   /// it.
@@ -66,9 +66,11 @@ struct WidgetFeed: Codable, Equatable {
     "group.com.gastly92.lessmoney"
   /// The widget's kind, for reloading it.
   static let kind = "RecentTransactions"
-  /// How many transactions it keeps: what
-  /// the large widget shows.
-  static let limit = 10
+  /// How many transactions it keeps: the
+  /// most the large widget shows, when
+  /// its text is small enough for them
+  /// to fit.
+  static let limit = 16
   /// How many the medium widget shows.
   static let few = 3
   /// Older than this, it's out of date: a
@@ -99,12 +101,20 @@ struct WidgetFeed: Codable, Equatable {
       String(localized: "Parking"),
       String(localized: "Florist"),
       String(localized: "Cinema"),
+      String(localized: "Greengrocer"),
+      String(localized: "Gym"),
+      String(localized: "Laundromat"),
+      String(localized: "Newsstand"),
+      String(localized: "Deli"),
+      String(localized: "Car Wash"),
     ]
     let amounts = [
       "-42.18", "-2.90", "-4.75",
       "-18.00", "-9.35", "-27.40",
       "-6.20", "-3.50", "-15.00",
-      "-12.00",
+      "-12.00", "-7.80", "-25.00",
+      "-5.25", "-3.10", "-11.60",
+      "-14.00",
     ]
     let made = zip(names, amounts)
       .enumerated()
@@ -123,6 +133,15 @@ struct WidgetFeed: Codable, Equatable {
       updated: now,
       rows: made
     )
+  }
+
+  /// How many rows the widget may show,
+  /// most first: it draws the first that
+  /// fits. From `most`, or every row if
+  /// there are fewer, down to one.
+  func counts(upTo most: Int) -> [Int] {
+    let top = min(most, rows.count)
+    return (1...max(top, 1)).reversed()
   }
 
   /// What `feed` (nil: never written) looks
