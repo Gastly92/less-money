@@ -73,13 +73,14 @@ struct ScreenHost: View {
         jumpable,
         screen: $screen
       ) { target in
-        let fresh = try? AppLaunch.reset(
-          context,
-          defaults: defaults,
-          for: target
-        )
-        writer = AppLaunch.feed(for: target)
-        refresher = fresh ?? refresher
+        guard
+          let fresh = try? AppLaunch.jump(
+            context,
+            defaults: defaults,
+            for: target
+          )
+        else { return }
+        (writer, refresher) = fresh
       }
   }
 

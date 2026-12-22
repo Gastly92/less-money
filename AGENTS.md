@@ -387,9 +387,10 @@ uploading) runs in CI.
   `-screenJumps`, `ScreenHost`'s
   `screenJumps` shows a hidden toggle
   opening a button for each screen, which
-  resets the store, settings, token and
-  feed file for it (`AppLaunch.reset`, as
-  a launch on it would) and builds it
+  resets the store, settings, token,
+  feed file and the widget's refresh
+  button for it (`AppLaunch.jump`, as a
+  launch on it would) and builds it
   afresh. A test opens a screen with
   `App.show(screen)`: the first launches,
   the rest jump within that app,
@@ -406,7 +407,7 @@ uploading) runs in CI.
   arguments use `App.start`. When a
   screen depends on something new (a
   setting, a file), reset it in
-  `AppLaunch.reset` too.
+  `AppLaunch.jump` or its `reset` too.
 - The jumps (`screenJumps`, for the app)
   and `ScreenJumping` and
   `LocalizationCheck` (for UI tests) are

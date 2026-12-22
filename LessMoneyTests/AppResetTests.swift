@@ -132,6 +132,50 @@ final class AppResetTests: XCTestCase {
     )
   }
 
+  /// A jump sets the widget's refresh
+  /// button to the new screen's token and
+  /// feed: nothing with no bank, a
+  /// refresh (failing, with no network)
+  /// once linked, and nothing again after
+  /// a jump back.
+  func testJumpRebindsTheWidgetRefresh()
+    async throws {
+    let empty = launch([
+      "-uiTesting",
+      "-showScreen",
+      "overviewEmpty",
+    ])
+    let defaults = empty.defaults
+    let context = try empty.store.get()
+      .mainContext
+    let key = SyncResult.key
+    RefreshIntent.action =
+      empty.widgetRefresh
+    _ = await RefreshIntent().perform()
+    XCTAssertNil(
+      defaults.string(forKey: key)
+    )
+    _ = try AppLaunch.jump(
+      context,
+      defaults: defaults,
+      for: .bankLinked
+    )
+    _ = await RefreshIntent().perform()
+    XCTAssertEqual(
+      defaults.string(forKey: key), "failed"
+    )
+    _ = try AppLaunch.jump(
+      context,
+      defaults: defaults,
+      for: .overviewEmpty
+    )
+    _ = await RefreshIntent().perform()
+    RefreshIntent.action = nil
+    XCTAssertNil(
+      defaults.string(forKey: key)
+    )
+  }
+
   /// Each screen's feed file: UI tests'
   /// own, or none where saving must fail.
   func testFeedFile() {
