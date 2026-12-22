@@ -11,6 +11,9 @@ struct ScreenHost: View {
     CocoaError(.fileWriteOutOfSpace)
       .localizedDescription
 
+  @Environment(\.now)
+  private var now
+
   let screen: ScreenID
 
   /// Where settings are kept.
@@ -59,10 +62,12 @@ struct ScreenHost: View {
         )
       }
     case .transactions, .transactionsEmpty,
-      .transactionsProblem:
+      .transactionsProblem,
+      .transactionsRange:
       NavigationStack {
         TransactionsView(
-          defaults: refresher.defaults
+          defaults: refresher.defaults,
+          filter: screen.filter(now: now)
         )
       }
     case .storeError:

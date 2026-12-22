@@ -32,7 +32,8 @@ uploading) runs in CI.
   overview (balances by kind, totals per
   currency, recent activity), the
   Transactions screen (every one, by
-  account and period; `Ledger`), the Home
+  name, account, period or dates, and
+  amount; `Ledger`), the Home
   Screen widget, and Plaid Sandbox banks
   synced from the backend (the
   Bank screen; `Refresher`, `Syncing`,

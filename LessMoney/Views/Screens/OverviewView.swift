@@ -72,7 +72,8 @@ struct OverviewView: View {
           NavigationLink(
             "All transactions",
             destination: TransactionsView(
-              defaults: refresher.defaults
+              defaults: refresher.defaults,
+              filter: Ledger.Filter(now: now)
             )
           )
         }

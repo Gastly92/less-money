@@ -295,7 +295,7 @@ parts:
 3. Refreshing through the day. Put off
    on 2026-12-21: the maintainer wants a
    bigger widget and more transactions
-   first. 0.7.0 (in review, one PR at
+   first. 0.7.0 (one PR at
    the maintainer's wish, to save Mac
    runner time) adds the large widget,
    with ten transactions where the
@@ -303,10 +303,20 @@ parts:
    Transactions screen (roadmap 9):
    every transaction, newest first, by
    account and period, opened from the
-   overview's Recent activity. Still
-   open from roadmap 9: text search,
-   and on the phone the pending-to-
-   posted check and the Amex link.
+   overview's Recent activity. It
+   merged as #29; the maintainer saw
+   the large widget and the screen on
+   TestFlight build 10 on 2026-12-21.
+   0.7.1 (in review) adds to the
+   screen a search by name, custom
+   dates and a range of amounts. Still
+   open: on the phone, the search and
+   filters, the pending-to-posted
+   check and the Amex link (roadmap
+   9); and the large widget leaves
+   about a quarter of its space empty
+   at the standard text size (a fix
+   is proposed, not yet asked for).
    Then this.
 4. Shortcuts, Siri and Control Center,
    with the locked-phone rules.

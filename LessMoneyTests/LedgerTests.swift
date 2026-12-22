@@ -38,23 +38,27 @@ final class LedgerTests: XCTestCase {
     return made
   }
 
-  /// What's listed `hours` from noon.
+  /// What's listed `hours` from noon,
+  /// under a filter `change` sets up.
   private func listed(
     _ entries: [Entry],
-    account: Account? = nil,
-    period: Ledger.Period = .all,
-    hours: Double = 0
+    hours: Double = 0,
+    _ change: (
+      (inout Ledger.Filter) -> Void
+    )? = nil
   ) -> [String] {
     var utc = Calendar(
       identifier: .gregorian
     )
     utc.timeZone = .gmt
+    var filter = Ledger.Filter(now: now)
+    change?(&filter)
     return Ledger(
       entries: entries,
-      account: account,
-      period: period,
+      filter: filter,
       now: now + hours * 3600,
-      calendar: utc
+      calendar: utc,
+      locale: Locale(identifier: "en_US")
     )
     .entries.map(\.payee)
   }
@@ -79,7 +83,7 @@ final class LedgerTests: XCTestCase {
       ["a0", "b3", "a40", "b100"]
     )
     XCTAssertEqual(
-      listed(all, account: two),
+      listed(all) { $0.account = two },
       ["b3", "b100"]
     )
   }
@@ -90,15 +94,17 @@ final class LedgerTests: XCTestCase {
     )
     let all = entries(of: [one])
     XCTAssertEqual(
-      listed(all, period: .week),
+      listed(all) { $0.period = .week },
       ["a0", "a7"]
     )
     XCTAssertEqual(
-      listed(all, period: .month),
+      listed(all) { $0.period = .month },
       ["a0", "a7", "a8", "a30"]
     )
     XCTAssertEqual(
-      listed(all, period: .quarter).count, 6
+      listed(all) { $0.period = .quarter }
+        .count,
+      6
     )
     XCTAssertEqual(listed(all).count, 7)
     XCTAssertEqual(
@@ -106,6 +112,7 @@ final class LedgerTests: XCTestCase {
       [
         "All time", "Last 7 days",
         "Last 30 days", "Last 90 days",
+        "Custom dates",
       ]
     )
   }
@@ -123,9 +130,9 @@ final class LedgerTests: XCTestCase {
     let all = entries(of: [one])
     for hours in [-11.0, 0, 11] {
       XCTAssertEqual(
-        listed(
-          all, period: .week, hours: hours
-        ),
+        listed(all, hours: hours) {
+          $0.period = .week
+        },
         ["a7"]
       )
     }
@@ -137,18 +144,18 @@ final class LedgerTests: XCTestCase {
   func testNoteSaysWhyNoneShow() throws {
     let none = Ledger(
       entries: [],
-      account: nil,
-      period: .all,
+      filter: Ledger.Filter(now: now),
       now: now
     )
     XCTAssertTrue(
       none.note.contains("Link a bank")
     )
     let one = try account("a", days: [40])
+    var week = Ledger.Filter(now: now)
+    week.period = .week
     let old = Ledger(
       entries: entries(of: [one]),
-      account: nil,
-      period: .week,
+      filter: week,
       now: now
     )
     XCTAssertTrue(old.entries.isEmpty)
