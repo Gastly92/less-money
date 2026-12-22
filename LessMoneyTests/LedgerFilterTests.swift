@@ -180,7 +180,9 @@ final class LedgerFilterTests: XCTestCase {
       entry("won", -100, currency: "KRW"),
       entry("dollars", 100, days: 1),
       entry(
-        "euros", -99, days: 2,
+        "euros",
+        -99,
+        days: 2,
         currency: "EUR"
       ),
     ]
@@ -213,8 +215,11 @@ final class LedgerFilterTests: XCTestCase {
     let late = try XCTUnwrap(
       local.date(
         from: DateComponents(
-          year: 2026, month: 3, day: 9,
-          hour: 0, minute: 30
+          year: 2026,
+          month: 3,
+          day: 9,
+          hour: 0,
+          minute: 30
         )
       )
     )

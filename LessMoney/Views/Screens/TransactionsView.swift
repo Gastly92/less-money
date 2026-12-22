@@ -59,18 +59,7 @@ struct TransactionsView: View {
       Section {
         filters
       }
-      Section {
-        amount("At least", $filter.least)
-        amount("At most", $filter.most)
-      } header: {
-        Text("Amount")
-      } footer: {
-        Text("""
-          By size, whether money in or out, \
-          in each transaction's own \
-          currency. Nothing is converted.
-          """)
-      }
+      amounts
       Section {
         if ledger.entries.isEmpty {
           Text(ledger.note)
@@ -124,6 +113,23 @@ struct TransactionsView: View {
         selection: $filter.last,
         displayedComponents: .date
       )
+    }
+  }
+
+  /// The limits on the amount, and how
+  /// they count.
+  private var amounts: some View {
+    Section {
+      amount("At least", $filter.least)
+      amount("At most", $filter.most)
+    } header: {
+      Text("Amount")
+    } footer: {
+      Text("""
+        By size, whether money in or out, \
+        in each transaction's own \
+        currency. Nothing is converted.
+        """)
     }
   }
 
