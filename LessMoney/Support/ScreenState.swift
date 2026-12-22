@@ -1,4 +1,10 @@
 import Foundation
+import ScreenJumps
+
+/// UI tests jump between the screens
+/// within one launch (`ScreenHost`'s
+/// `screenJumps`).
+extension ScreenID: Jumpable {}
 
 /// What each screen state needs before it's
 /// shown, for UI and snapshot tests.

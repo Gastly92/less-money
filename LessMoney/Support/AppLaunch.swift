@@ -18,6 +18,10 @@ struct AppLaunch {
   /// or in UI tests the one given with
   /// `-showScreen <id>`.
   let screen: ScreenID
+  /// In UI tests, with `-screenJumps`:
+  /// hidden buttons show any screen
+  /// without relaunching (`ScreenHost`).
+  let jumpable: Bool
   /// The opened store, or the error that
   /// stopped it from opening.
   let store:
@@ -53,13 +57,13 @@ struct AppLaunch {
       ? id.flatMap(ScreenID.init(rawValue:))
       : nil
     screen = shown ?? .overview
+    jumpable = testing
+      && args.contains("-screenJumps")
     defaults = testing
       ? Self.cleanDefaults() : .standard
-    writer = FeedWriter(
-      store: testing
-        ? shown?.feedFile ?? Self.scratch
-        : FeedFile.shared
-    )
+    writer = testing
+      ? Self.feed(for: screen)
+      : FeedWriter(store: FeedFile.shared)
     refresher = testing
       ? Self.offline(screen, defaults)
       : Refresher(
@@ -107,6 +111,53 @@ struct AppLaunch {
     return { await refresh.run(now: $0) }
   }
 
+  /// Empties `context` and UI tests'
+  /// settings, then sets both up as a
+  /// launch on `screen` does, so a jump
+  /// (`ScreenHost`) shows the screen as a
+  /// fresh launch would. Gives the
+  /// screen's refresher, made, as at
+  /// launch, before its settings are.
+  static func reset(
+    _ context: ModelContext,
+    defaults: UserDefaults,
+    for screen: ScreenID
+  ) throws -> Refresher {
+    try context.fetch(
+      FetchDescriptor<Entry>()
+    )
+    .forEach(context.delete)
+    try context.fetch(
+      FetchDescriptor<Account>()
+    )
+    .forEach(context.delete)
+    try context.fetch(
+      FetchDescriptor<Bank>()
+    )
+    .forEach(context.delete)
+    defaults.removePersistentDomain(
+      forName: testSuite
+    )
+    let fresh = offline(screen, defaults)
+    screen.prepare(defaults, now: .now)
+    if let sample = screen.sample {
+      SeedData.insert(into: context, sample)
+    }
+    try context.save()
+    return fresh
+  }
+
+  /// UI tests' widget feed for `screen`:
+  /// a file of their own, apart from the
+  /// phone's, or the screen's.
+  static func feed(
+    for screen: ScreenID
+  ) -> FeedWriter {
+    FeedWriter(
+      store: screen.feedFile ?? scratch
+    )
+  }
+
   /// UI tests' refresher: no network, and
   /// a token in memory for linked screens.
   private static func offline(
@@ -122,8 +173,7 @@ struct AppLaunch {
     )
   }
 
-  /// UI tests' widget feed, apart from the
-  /// phone's.
+  /// UI tests' widget feed file.
   private static let scratch = FeedFile(
     url: .temporaryDirectory
       .appending(path: "feed.json")

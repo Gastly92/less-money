@@ -8,7 +8,7 @@ import XCTest
 final class BankTests: XCTestCase {
   @MainActor
   func testOverviewOpensBank() {
-    let app = App.start(screen: .overview)
+    let app = App.show(.overview)
     let link = app.button("Bank")
     XCTAssertTrue(link.appears())
     link.tap()
@@ -18,7 +18,7 @@ final class BankTests: XCTestCase {
 
   @MainActor
   func testSaveRefreshAndRemoveToken() {
-    let app = App.start(screen: .bank)
+    let app = App.show(.bank)
     let address = app.textFields[
       "Backend address"
     ]

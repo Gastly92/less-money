@@ -63,7 +63,9 @@ enum TestScreens {
       writer: FeedWriter(
         store: FeedFile(url: nil)
       ),
-      refresher: refresher
+      refresher: refresher,
+      syncs: false,
+      jumpable: false
     )
     .modelContainer(store)
     .environment(\.now, now)

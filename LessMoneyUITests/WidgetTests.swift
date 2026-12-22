@@ -6,7 +6,7 @@ import XCTest
 final class WidgetTests: XCTestCase {
   @MainActor
   func testOverviewOpensWidgetSettings() {
-    let app = App.start(screen: .overview)
+    let app = App.show(.overview)
     let link = app.button("Widget")
     XCTAssertTrue(link.appears())
     link.tap()
@@ -20,9 +20,7 @@ final class WidgetTests: XCTestCase {
   /// feed file).
   @MainActor
   func testRetryKeepsReportingFailure() {
-    let app = App.start(
-      screen: .widgetUnsaved
-    )
+    let app = App.show(.widgetUnsaved)
     let retry = app.button("Try again")
     XCTAssertTrue(retry.appears())
     retry.tap()

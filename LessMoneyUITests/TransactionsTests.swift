@@ -6,9 +6,7 @@ final class TransactionsTests: XCTestCase {
   /// the transactions with it.
   @MainActor
   func testSearchNarrowsTheList() {
-    let app = App.start(
-      screen: .transactions
-    )
+    let app = App.show(.transactions)
     let other = app.text("Uber")
     XCTAssertTrue(other.appears())
     let search = app.searchFields["Name"]

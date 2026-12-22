@@ -1,3 +1,5 @@
+import ScreenJumps
+import SwiftData
 import SwiftUI
 
 /// Shows one screen (`ScreenID`): where the
@@ -14,28 +16,75 @@ struct ScreenHost: View {
   @Environment(\.now)
   private var now
 
-  let screen: ScreenID
+  @Environment(\.modelContext)
+  private var context
+
+  @State private var screen: ScreenID
 
   /// Where settings are kept.
   let defaults: UserDefaults
-  /// Where the widget's feed goes.
-  let writer: FeedWriter
+  /// Where the widget's feed goes. A jump
+  /// swaps in the new screen's own, and
+  /// its refresher.
+  @State private var writer: FeedWriter
   /// Refreshes linked banks.
-  let refresher: Refresher
+  @State private var refresher: Refresher
+  /// The app's: keeps the widget's feed
+  /// and the banks up to date behind the
+  /// screen (`FeedSync`, `BankSync`).
+  /// Snapshots draw without.
+  let syncs: Bool
+  /// For UI tests: hidden buttons, one a
+  /// screen, that show it afresh without
+  /// relaunching the app (`screenJumps`,
+  /// from the template's package).
+  let jumpable: Bool
 
   init(
     screen: ScreenID,
     defaults: UserDefaults,
     writer: FeedWriter,
-    refresher: Refresher
+    refresher: Refresher,
+    syncs: Bool,
+    jumpable: Bool
   ) {
-    self.screen = screen
+    _screen = State(initialValue: screen)
     self.defaults = defaults
-    self.writer = writer
-    self.refresher = refresher
+    _writer = State(initialValue: writer)
+    _refresher = State(
+      initialValue: refresher
+    )
+    self.syncs = syncs
+    self.jumpable = jumpable
   }
 
   var body: some View {
+    page
+      .background {
+        if syncs {
+          FeedSync(
+            writer: writer,
+            defaults: defaults
+          )
+          BankSync(refresher: refresher)
+        }
+      }
+      .screenJumps(
+        jumpable,
+        screen: $screen
+      ) { target in
+        let fresh = try? AppLaunch.reset(
+          context,
+          defaults: defaults,
+          for: target
+        )
+        writer = AppLaunch.feed(for: target)
+        refresher = fresh ?? refresher
+      }
+  }
+
+  @ViewBuilder
+  private var page: some View {
     switch screen {
     case .overview, .overviewEmpty,
       .overviewGaps, .overviewActivity,
