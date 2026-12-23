@@ -26,9 +26,7 @@ final class TransactionsTests: XCTestCase {
   /// closes it.
   @MainActor
   func testCustomDateOpensACalendar() {
-    let app = App.start(
-      screen: .transactionsRange
-    )
+    let app = App.show(.transactionsRange)
     let from = app.button("fromDate")
     XCTAssertTrue(from.appears())
     from.tap()
