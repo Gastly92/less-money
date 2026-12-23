@@ -1,3 +1,4 @@
+import Foundation
 import SwiftData
 
 /// A screen jump in UI tests (`ScreenHost`):
