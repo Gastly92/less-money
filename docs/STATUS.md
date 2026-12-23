@@ -354,9 +354,30 @@ parts:
      Refresh is off in Settings. Part 4
      (a Shortcuts automation at chosen
      times) covers exact times.
-   - On the phone: leave the app in
-     the background for a day and note
-     how fresh the widget stays.
+   - One wake may not fit the whole
+     button refresh. Apple gives a
+     background app refresh up to
+     about 30 seconds; the button's
+     refresh (`WidgetRefresh.run`)
+     waits 5 and then 10 seconds
+     between its syncs, and each sync
+     is network calls that can page.
+     So a wake makes one bounded
+     attempt: when iOS says time is up
+     (the task's expiration handler),
+     it cancels what's still running,
+     keeps the rows already stored and
+     the time a refresh last got
+     everything, and catches up on the
+     next wake or a manual refresh.
+   - Tests: a unit test where a wake
+     is cut off mid-refresh, checking
+     the feed keeps its rows and its
+     last good time and the next run
+     catches up. On the phone: leave
+     the app in the background for a
+     day and note how fresh the widget
+     stays.
 4. Shortcuts, Siri and Control Center,
    with the locked-phone rules.
 
