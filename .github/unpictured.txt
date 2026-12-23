@@ -43,3 +43,22 @@ BankView.swift
   in: context, now: now
   private func refreshNow() {
   await refresher.refreshNow(
+
+# What a tap on a custom date does, and
+# the calendar it opens (TransactionsTests
+# taps it; pictured, the calendar would
+# mark the real day).
+DateRow.swift
+  isPicking = true
+  NavigationStack {
+  DatePicker(
+  title,
+  selection: $date,
+  displayedComponents: .date
+  .datePickerStyle(.graphical)
+  .padding()
+  .navigationTitle(title)
+  .toolbar {
+  Button("Done") {
+  isPicking = false
+  .presentationDetents([.medium, .large])

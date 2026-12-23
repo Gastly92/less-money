@@ -318,6 +318,14 @@ parts:
    transactions as fit, up to sixteen,
    where ten left about a quarter of
    it empty at the standard text size.
+   It also shows the custom dates as
+   rows that open a calendar
+   (`DateRow`): from 2026-12-23 iOS
+   drew the system date picker's button
+   a pixel off the picture recorded the
+   day before, on the same runner
+   image, Xcode and iOS, which failed
+   `transactionsRange-large`.
    Still open: on the phone, the
    search and filters, the fuller
    widget, the pending-to-posted check
