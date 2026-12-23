@@ -7,12 +7,6 @@ each with the evidence behind it. Update
 it when an item closes or a new one
 opens; delete what's done.
 
-Last updated 2026-12-19: roadmap 6, the
-live pilot, ran what it could and
-deferred the rest; next are 7, widget
-refresh, and 8, bank connections in the
-app.
-
 ## Shipped
 
 - Roadmap 1–3: TestFlight 0.3.0 (build 4,
@@ -336,7 +330,54 @@ parts:
    custom date from its row, the
    pending-to-posted check and the
    Amex link (roadmap 9).
-   Then this.
+   Then this. Proposed on 2026-12-21,
+   not approved yet; ask before
+   starting:
+   - The app asks iOS to wake it in
+     the background
+     (`BGAppRefreshTask`) and runs the
+     refresh the widget's button runs:
+     ask the banks, sync, redraw the
+     widget.
+   - At least 2 hours between
+     background refreshes, so about 12
+     a day at most and likely fewer.
+     Each one asks Plaid for fresh
+     data, which the Trial includes
+     and paid plans bill per request;
+     a sync alone showed nothing new.
+   - No exact times: iOS picks them by
+     battery and how often the app is
+     used. It stops when the app is
+     swiped away, until it's next
+     opened, and while Background App
+     Refresh is off in Settings. Part 4
+     (a Shortcuts automation at chosen
+     times) covers exact times.
+   - One wake may not fit the whole
+     button refresh. Apple gives a
+     background app refresh up to
+     about 30 seconds; the button's
+     refresh (`WidgetRefresh.run`)
+     waits 5 and then 10 seconds
+     between its syncs, and each sync
+     is network calls that can page.
+     So a wake makes one bounded
+     attempt: when iOS says time is up
+     (the task's expiration handler),
+     it cancels what's still running,
+     keeps the rows already stored and
+     the time a refresh last got
+     everything, and catches up on the
+     next wake or a manual refresh.
+   - Tests: a unit test where a wake
+     is cut off mid-refresh, checking
+     the feed keeps its rows and its
+     last good time and the next run
+     catches up. On the phone: leave
+     the app in the background for a
+     day and note how fresh the widget
+     stays.
 4. Shortcuts, Siri and Control Center,
    with the locked-phone rules.
 
