@@ -36,7 +36,7 @@ jobs:
       contents: read
       pull-requests: read
       statuses: write
-    uses: Gastly92/ios-template/.github/workflows/app-status.yml@v2.9.0
+    uses: Gastly92/ios-template/.github/workflows/app-status.yml@v2.11.0
 
   # Passes each check `status` names (for
   # a fork's PR: Snapshots). It is here as
