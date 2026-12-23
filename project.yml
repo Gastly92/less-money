@@ -31,6 +31,13 @@ settings:
 packages:
   TestSupport:
     path: Packages/TestSupport
+  # Shared with every app, from the
+  # template's .github at the release CI
+  # is pinned to (.ci), so a release bump
+  # brings its fixes. Screen jumps for UI
+  # tests and the localization check.
+  Screens:
+    path: .ci/.github/packages/Screens
 targets:
   LessMoney:
     type: application
@@ -66,6 +73,8 @@ targets:
     # Embeds the widget in PlugIns/.
     dependencies:
       - target: LessMoneyWidget
+      - package: Screens
+        product: ScreenJumps
   # The Home Screen widget (the template's
   # docs/WIDGETS.md). Its code is in
   # LessMoney/Widget/, compiled into the
@@ -118,6 +127,8 @@ targets:
           LessMoney/Support/ScreenID.swift
     dependencies:
       - target: LessMoney
+      - package: Screens
+        product: ScreenTests
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER:

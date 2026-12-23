@@ -7,9 +7,7 @@ import XCTest
 final class OverviewTests: XCTestCase {
   @MainActor
   func testEmptyOpensBank() {
-    let app = App.start(
-      screen: .overviewEmpty
-    )
+    let app = App.show(.overviewEmpty)
     let open = app.button("Open Bank")
     XCTAssertTrue(open.appears())
     open.tap()
@@ -20,9 +18,7 @@ final class OverviewTests: XCTestCase {
   /// transaction.
   @MainActor
   func testRecentOpensTransactions() {
-    let app = App.start(
-      screen: .overviewActivity
-    )
+    let app = App.show(.overviewActivity)
     let all = app.button("All transactions")
     XCTAssertTrue(all.appears())
     all.tap()

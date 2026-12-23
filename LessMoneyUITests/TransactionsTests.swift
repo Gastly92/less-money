@@ -7,9 +7,7 @@ final class TransactionsTests: XCTestCase {
   /// the transactions with it.
   @MainActor
   func testSearchNarrowsTheList() {
-    let app = App.start(
-      screen: .transactions
-    )
+    let app = App.show(.transactions)
     let other = app.text("Uber")
     XCTAssertTrue(other.appears())
     let search = app.searchFields["Name"]
@@ -28,9 +26,7 @@ final class TransactionsTests: XCTestCase {
   /// closes it.
   @MainActor
   func testCustomDateOpensACalendar() {
-    let app = App.start(
-      screen: .transactionsRange
-    )
+    let app = App.show(.transactionsRange)
     let from = app.button("fromDate")
     XCTAssertTrue(from.appears())
     from.tap()

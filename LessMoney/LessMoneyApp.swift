@@ -37,15 +37,10 @@ struct LessMoneyApp: App {
         screen: launch.screen,
         defaults: launch.defaults,
         writer: launch.writer,
-        refresher: launch.refresher
+        refresher: launch.refresher,
+        syncs: true,
+        jumpable: launch.jumpable
       )
-      .background {
-        FeedSync(
-          writer: launch.writer,
-          defaults: launch.defaults
-        )
-        BankSync(refresher: launch.refresher)
-      }
       .modelContainer(container)
     case .failure(let error):
       StoreErrorView(
