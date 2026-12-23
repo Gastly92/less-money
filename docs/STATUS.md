@@ -313,7 +313,10 @@ parts:
    template's `docs/CI-IMPROVEMENTS.md`
    describes) adds to the screen a
    search by name, custom dates and a
-   range of amounts. 0.7.2 (in review)
+   range of amounts; the maintainer
+   tried the filters there on
+   2026-12-22 and found them useful.
+   0.7.2 (#34, TestFlight build 12)
    makes the large widget show as many
    transactions as fit, up to sixteen,
    where ten left about a quarter of
@@ -325,11 +328,14 @@ parts:
    a pixel off the picture recorded the
    day before, on the same runner
    image, Xcode and iOS, which failed
-   `transactionsRange-large`.
-   Still open: on the phone, the
-   search and filters, the fuller
-   widget, the pending-to-posted check
-   and the Amex link (roadmap 9).
+   `transactionsRange-large`. The
+   maintainer saw the large widget
+   fill its space on build 12 on
+   2026-12-23.
+   Still open: on the phone, picking a
+   custom date from its row, the
+   pending-to-posted check and the
+   Amex link (roadmap 9).
    Then this.
 4. Shortcuts, Siri and Control Center,
    with the locked-phone rules.
