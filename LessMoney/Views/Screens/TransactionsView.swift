@@ -103,16 +103,9 @@ struct TransactionsView: View {
       }
     }
     if filter.period == .custom {
-      DatePicker(
-        "From",
-        selection: $filter.first,
-        displayedComponents: .date
-      )
-      DatePicker(
-        "To",
-        selection: $filter.last,
-        displayedComponents: .date
-      )
+      DateRow("From", date: $filter.first)
+        .testID("fromDate")
+      DateRow("To", date: $filter.last)
     }
   }
 

@@ -72,8 +72,9 @@ final class SnapshotTests: XCTestCase {
     }
   }
 
-  /// The large widget: ten transactions
-  /// where the medium one shows three.
+  /// The large widget: as many
+  /// transactions as fit, where the
+  /// medium one shows three.
   func testLargeWidget() throws {
     guard try SnapshotOS.matches() else {
       return

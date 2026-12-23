@@ -68,13 +68,40 @@ final class WidgetFeedTests: XCTestCase {
     )
   }
 
-  /// Twelve transactions on a card, an
+  /// The widget tries the most rows
+  /// first, then one fewer each time,
+  /// down to one.
+  func testCountsRunFromMostToOne() {
+    let sample = WidgetFeed.sample(at: now)
+    XCTAssertEqual(
+      sample.counts(upTo: 3), [3, 2, 1]
+    )
+    XCTAssertEqual(
+      sample.counts(upTo: WidgetFeed.limit)
+        .first,
+      16
+    )
+    let two = WidgetFeed(
+      isOn: true,
+      updated: now,
+      rows: Array(sample.rows.prefix(2))
+    )
+    XCTAssertEqual(
+      two.counts(upTo: 3), [2, 1]
+    )
+    let none = WidgetFeed(
+      isOn: true, updated: now, rows: []
+    )
+    XCTAssertEqual(none.counts(upTo: 3), [1])
+  }
+
+  /// Twenty transactions on a card, an
   /// hour apart, newest last.
   private func entries(
     in store: ModelContainer
   ) throws -> [Entry] {
     let context = store.mainContext
-    for hour in 0..<12 {
+    for hour in 0..<20 {
       context.insert(
         Entry(
           sourceID: "e\(hour)",
@@ -82,7 +109,7 @@ final class WidgetFeedTests: XCTestCase {
           amount: Decimal(-hour),
           date: now + Double(hour) * 3600,
           currency: "EUR",
-          isPending: hour == 11
+          isPending: hour == 19
         )
       )
     }
@@ -105,14 +132,14 @@ final class WidgetFeedTests: XCTestCase {
     XCTAssertEqual(made.updated, now)
     XCTAssertEqual(
       made.rows.map(\.payee),
-      (2...11).reversed().map {
+      (4...19).reversed().map {
         "Shop \($0)"
       }
     )
     let first = try XCTUnwrap(
       made.rows.first
     )
-    XCTAssertEqual(first.amount, -11)
+    XCTAssertEqual(first.amount, -19)
     XCTAssertEqual(first.currency, "EUR")
     XCTAssertTrue(first.isPending)
   }
@@ -129,7 +156,9 @@ final class WidgetFeedTests: XCTestCase {
       hidesDetails: true,
       now: now
     )
-    XCTAssertEqual(hidden.rows.count, 10)
+    XCTAssertEqual(
+      hidden.rows.count, WidgetFeed.limit
+    )
     for row in hidden.rows {
       XCTAssertNil(row.payee)
       XCTAssertNil(row.amountText)
