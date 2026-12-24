@@ -3,6 +3,15 @@ import BackgroundTasks
 import SwiftData
 import XCTest
 
+extension UserDefaults {
+  /// The setting `AskPhase.key` names,
+  /// as a property, so a test can watch
+  /// it change.
+  @objc dynamic var bankAsk: String? {
+    string(forKey: AskPhase.key)
+  }
+}
+
 /// iOS's scheduler for tests: keeps what
 /// was asked for, or refuses as the
 /// simulator does.

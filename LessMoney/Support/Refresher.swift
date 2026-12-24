@@ -52,10 +52,17 @@ final class Refresher {
   /// Goes up each time the token is saved
   /// or removed.
   private(set) var setup = 0
-  /// The refresh under way, and the setup
-  /// it began with.
-  private var current:
-    (job: Task<Void, Never>, setup: Int)?
+  /// A refresh under way, the setup it
+  /// began with, and whether a timed
+  /// caller began it.
+  private struct Running {
+    let job: Task<Void, Never>
+    let setup: Int
+    let timed: Bool
+  }
+
+  /// The refresh under way.
+  private var current: Running?
 
   init(
     tokens: any TokenStore,
@@ -159,15 +166,21 @@ final class Refresher {
   /// changed since it began, or it was
   /// stopped: then it waits for it and
   /// starts afresh. A `timed` one stops
-  /// the refresh it began or joined when
-  /// its own task is cancelled, and
-  /// begins none once it is.
+  /// the refresh it began when its own
+  /// task is cancelled, and begins none
+  /// once it is; one that another caller
+  /// began it leaves to that caller,
+  /// neither waiting for it nor
+  /// stopping it.
   func run(
     in context: ModelContext,
     now: Date,
     timed: Bool = false
   ) async {
     while let running = current {
+      if timed, !running.timed {
+        return
+      }
       let joined = running.job
       await wait(for: joined, timed)
       if running.setup == setup,
@@ -185,14 +198,16 @@ final class Refresher {
       )
       current = nil
     }
-    current = (job, begun)
+    current = Running(
+      job: job, setup: begun, timed: timed
+    )
     await wait(for: job, timed)
   }
 
   /// Waits for `job`. If this task is
   /// cancelled meanwhile and it's
-  /// `timed`, `job` is cancelled too, at
-  /// once.
+  /// `timed`, `job` (a timed caller's
+  /// own) is cancelled too, at once.
   private func wait(
     for job: Task<Void, Never>,
     _ timed: Bool

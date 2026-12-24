@@ -56,7 +56,9 @@ extension Refresher {
   /// are cancelled, none begins, and
   /// what comes back anyway is dropped,
   /// so how the last refresh went stays
-  /// as it was.
+  /// as it was, with its warning about
+  /// a bank that couldn't be asked. It
+  /// waits for no one else's refresh.
   func refreshNow(
     in context: ModelContext,
     now: Date,
@@ -64,7 +66,8 @@ extension Refresher {
     timed: Bool = false,
     synced: ((Date) -> Void)? = nil
   ) async {
-    if session?.isCancelled == true {
+    if session?.isCancelled == true,
+      !timed {
       await session?.value
     }
     guard !asking else {
@@ -150,6 +153,9 @@ extension Refresher {
     timed: Bool
   ) async -> (Ask, [TimeInterval]) {
     let begun = setup
+    let warned = defaults.bool(
+      forKey: SyncResult.unaskedKey
+    )
     forgetAsking()
     note(.asking)
     let first = Task {
@@ -190,6 +196,14 @@ extension Refresher {
       await first.value
     } onCancel: {
       stop()
+    }
+    if timed, Task.isCancelled {
+      // Stopped: the last result stands,
+      // with the warning it had.
+      defaults.set(
+        warned,
+        forKey: SyncResult.unaskedKey
+      )
     }
     warn(after: ask, setup: begun, timed)
     return (ask, due)
@@ -258,11 +272,15 @@ extension Refresher {
   /// (from `setup`) is dropped: it says
   /// nothing about the new one's banks.
   /// Nor does one whose task was
-  /// cancelled (a timed refresh's).
+  /// cancelled (a timed refresh's),
+  /// which sends nothing if that came
+  /// before it began.
   private func askBanks(
     setup begun: Int
   ) async -> Ask {
-    guard let backend else {
+    guard let backend, begun == setup,
+      !Task.isCancelled
+    else {
       return (false, false)
     }
     let reply = try? await backend
