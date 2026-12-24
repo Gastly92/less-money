@@ -92,8 +92,8 @@ uploading) runs in CI.
   at each wake, at least two hours on,
   only with the widget on and a token
   saved. When iOS says time is up the
-  refresh stops (`Refresher.stop`),
-  recording no result. Its
+  refresh stops with the wake's task
+  (`timed`), recording no result. Its
   code is in `LessMoney/Widget/`,
   compiled into the app so tests run it;
   only `LessMoneyWidget/` is untested

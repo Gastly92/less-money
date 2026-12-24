@@ -70,27 +70,20 @@ struct Wake {
   /// one, then refreshes. iOS gives a
   /// wake about half a minute and
   /// cancels this task when time is up:
-  /// then the refresh stops at once
-  /// (`Refresher.stop`), the feed keeps
-  /// its rows and the time a refresh
-  /// last got everything, and the next
-  /// refresh catches up.
+  /// the refresh is `timed`, so it stops
+  /// at once with the task, the feed
+  /// keeps its rows and the time a
+  /// refresh last got everything, and
+  /// the next refresh catches up.
   func run(now: Date = .now) async {
-    let refresher = refresh.refresher
     let planned = Self.plan(
-      for: refresher,
+      for: refresh.refresher,
       from: now,
       with: scheduler
     )
     guard planned else {
       return
     }
-    await withTaskCancellationHandler {
-      await refresh.run(now: now)
-    } onCancel: {
-      Task { @MainActor in
-        refresher.stop()
-      }
-    }
+    await refresh.run(now: now, timed: true)
   }
 }

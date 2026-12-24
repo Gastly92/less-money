@@ -318,10 +318,10 @@ the widget on and a token saved, since
 each wake asks the banks. A wake runs
 what the widget's button runs. iOS gives
 it about half a minute; when time is up
-the refresh stops (`Refresher.stop`),
-records no result, and the feed keeps
-its rows and the time a refresh last got
-everything. Still to prove on the phone:
+the refresh stops with the wake's task
+(a `timed` refresh), records no result,
+and the feed keeps its rows and the time
+a refresh last got everything. Still to prove on the phone:
 how fresh the widget stays over a day
 with the app in the background.
 

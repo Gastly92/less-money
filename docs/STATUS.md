@@ -360,14 +360,16 @@ parts:
      times) covers exact times.
    - iOS gives a wake about 30 seconds.
      When it says time is up, the
-     refresh stops, requests included
-     (`Refresher.stop`): it records no
-     result, so the feed keeps its rows
-     and the time a refresh last got
-     everything, shows no "Couldn't
-     refresh", and the next wake or
-     refresh catches up
-     (`WakeTests`).
+     wake's task is cancelled and its
+     refresh stops with it, requests
+     included (a `timed` refresh): what
+     comes back anyway is dropped and
+     it records no result, so the feed
+     keeps its rows and the time a
+     refresh last got everything, shows
+     no "Couldn't refresh", and the
+     next wake or refresh catches up
+     (`WakeTests`, `WakeCutTests`).
    - CI can't run a wake: the simulator
      refuses to schedule one, and only
      iOS calls the task. The one line
