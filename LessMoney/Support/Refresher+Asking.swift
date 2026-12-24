@@ -9,13 +9,6 @@ import SwiftData
 /// them after it answers, so further
 /// refreshes follow, `waits` apart.
 extension Refresher {
-  /// How asking the banks went: whether
-  /// any was asked, and whether any
-  /// couldn't be.
-  private typealias Ask = (
-    asked: Bool, failed: Bool
-  )
-
   /// Whether the last refresh worked.
   private var worked: Bool {
     let last = defaults
@@ -137,10 +130,12 @@ extension Refresher {
     // cancelled (the app left) with the
     // request sent, the backend may
     // have asked a bank, and its answer
-    // is still wanted.
+    // is still wanted. Only `stop`
+    // cancels it.
     let asking = Task {
       await askBanks(setup: begun)
     }
+    asker = asking
     let ask = await asking.value
     let due = waitsDue(
       of: rounds, after: ask, now: now
@@ -210,6 +205,8 @@ extension Refresher {
   /// that comes after the token changed
   /// (from `setup`) is dropped: it says
   /// nothing about the new one's banks.
+  /// Nor does a call that was stopped
+  /// (`stop`).
   private func askBanks(
     setup begun: Int
   ) async -> Ask {
@@ -218,7 +215,9 @@ extension Refresher {
     }
     let reply = try? await backend
       .askBanks()
-    guard begun == setup else {
+    guard begun == setup,
+      !Task.isCancelled
+    else {
       return (false, false)
     }
     guard let reply else {

@@ -83,7 +83,17 @@ uploading) runs in CI.
   failed or found Plaid still getting a
   bank's transactions
   (`WidgetFeed.after`,
-  `SyncResult.doneKey`). Its
+  `SyncResult.doneKey`). Through the
+  day iOS wakes the app in the
+  background to run the same refresh
+  (`Wake`, a `BGAppRefreshTask` named in
+  `LessMoney/Info.plist`): asked for
+  each time the app opens or leaves and
+  at each wake, at least two hours on,
+  only with the widget on and a token
+  saved. When iOS says time is up the
+  refresh stops (`Refresher.stop`),
+  recording no result. Its
   code is in `LessMoney/Widget/`,
   compiled into the app so tests run it;
   only `LessMoneyWidget/` is untested

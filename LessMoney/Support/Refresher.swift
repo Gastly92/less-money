@@ -10,7 +10,9 @@ import SwiftData
 /// refresh went in settings (`SyncResult`)
 /// for the screens to show. One refresh
 /// runs at a time, and one begun before
-/// the token changed stores nothing.
+/// the token changed stores nothing, and
+/// one that was stopped (`stop`) records
+/// no result.
 /// Asking the banks themselves is in
 /// `Refresher+Asking.swift`.
 @MainActor
@@ -32,6 +34,12 @@ final class Refresher {
   /// Waits this many seconds.
   typealias Pause =
     @Sendable (TimeInterval) async -> Void
+  /// How asking the banks went: whether
+  /// any was asked, and whether any
+  /// couldn't be.
+  typealias Ask = (
+    asked: Bool, failed: Bool
+  )
 
   let tokens: any TokenStore
   /// Where the last result is kept.
@@ -45,6 +53,8 @@ final class Refresher {
   /// That refresh's work. Cancelled when
   /// the task that began it is.
   var session: Task<Void, Never>?
+  /// The banks being asked by it.
+  var asker: Task<Ask, Never>?
   /// Goes up each time the token is saved
   /// or removed.
   private(set) var setup = 0
@@ -148,6 +158,19 @@ final class Refresher {
     )
   }
 
+  /// Stops what's under way, requests
+  /// included: a background wake that ran
+  /// out of time (`Wake`). What a bank's
+  /// finished pages stored stays, and
+  /// how the last refresh went and when
+  /// stay as they were: a stopped
+  /// refresh says nothing new.
+  func stop() {
+    session?.cancel()
+    asker?.cancel()
+    current?.job.cancel()
+  }
+
   /// Fetches and stores every linked bank's
   /// changes, once the backend's address
   /// and the token are set. Joins a refresh
@@ -194,6 +217,10 @@ final class Refresher {
     } catch Backend.Failure.refused {
       result = .refused
     } catch {
+      // Stopped, not failed.
+      guard !Task.isCancelled else {
+        return
+      }
       result = .failed
     }
     guard begun == setup else {

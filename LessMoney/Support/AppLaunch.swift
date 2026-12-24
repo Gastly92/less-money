@@ -97,18 +97,34 @@ struct AppLaunch {
     )
   }
 
-  /// What the widget's refresh button
-  /// runs; nil if the store didn't open.
-  var widgetRefresh: RefreshIntent.Action? {
+  /// The refresh the widget's button and
+  /// a background wake run, on this
+  /// launch's store, token and feed; nil
+  /// if the store didn't open.
+  private var refresh: WidgetRefresh? {
     guard let opened = try? store.get()
     else { return nil }
-    let refresh = WidgetRefresh(
+    return WidgetRefresh(
       refresher: refresher,
       writer: writer,
       defaults: defaults,
       context: opened.mainContext
     )
+  }
+
+  /// What the widget's refresh button
+  /// runs; nil if the store didn't open.
+  var widgetRefresh: RefreshIntent.Action? {
+    guard let refresh else {
+      return nil
+    }
     return { await refresh.run(now: $0) }
+  }
+
+  /// What a background wake runs; nil if
+  /// the store didn't open.
+  var wake: Wake? {
+    refresh.map { Wake(refresh: $0) }
   }
 
   /// Empties `context` and UI tests'
