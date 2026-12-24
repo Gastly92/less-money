@@ -321,9 +321,10 @@ it about half a minute; when time is up
 the refresh stops with the wake's task
 (a `timed` refresh), records no result,
 and the feed keeps its rows and the time
-a refresh last got everything. Still to prove on the phone:
-how fresh the widget stays over a day
-with the app in the background.
+a refresh last got everything. Still to
+prove on the phone: how fresh the widget
+stays over a day with the app in the
+background.
 
 **On demand.** A refresh button on the
 widget (an App Intent, iOS 17+) that
