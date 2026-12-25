@@ -8,7 +8,8 @@ import SwiftUI
 /// it
 /// points to the Bank screen. A linked bank
 /// that wants its sign-in, or a refresh
-/// that failed, shows first.
+/// that failed, shows first, under what
+/// a refresh still under way is doing.
 struct OverviewView: View {
   @Environment(\.now)
   private var now
@@ -17,6 +18,8 @@ struct OverviewView: View {
   @Query private var banks: [Bank]
   /// How the last refresh went.
   @AppStorage private var result: String
+  /// Where asking the banks stands.
+  @AppStorage private var ask: String
   /// Where settings are kept, for the
   /// widget's.
   private let defaults: UserDefaults
@@ -36,6 +39,11 @@ struct OverviewView: View {
       SyncResult.key,
       store: refresher.defaults
     )
+    _ask = AppStorage(
+      wrappedValue: "",
+      AskPhase.key,
+      store: refresher.defaults
+    )
   }
 
   var body: some View {
@@ -45,12 +53,11 @@ struct OverviewView: View {
     let status = BankStatus(
       banks: banks,
       accounts: accounts,
-      result: result
+      result: result,
+      ask: ask
     )
     List {
-      if let alert = status.alert {
-        flag(alert)
-      }
+      notices(status)
       ForEach(overview.totals) { total in
         totals(total)
       }
@@ -121,6 +128,36 @@ struct OverviewView: View {
         )
         .foregroundStyle(.orange)
       }
+    }
+  }
+
+  /// What comes first: a refresh under
+  /// way, then what needs attention.
+  @ViewBuilder
+  private func notices(
+    _ status: BankStatus
+  ) -> some View {
+    if let note = status.note {
+      progress(note)
+    }
+    if let alert = status.alert {
+      flag(alert)
+    }
+  }
+
+  /// What a refresh under way is doing,
+  /// so the app isn't left before it
+  /// ends.
+  private func progress(
+    _ note: String
+  ) -> some View {
+    Section {
+      Label(
+        note,
+        systemImage:
+          "arrow.triangle.2.circlepath"
+      )
+      .foregroundStyle(.secondary)
     }
   }
 
