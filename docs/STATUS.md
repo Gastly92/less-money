@@ -221,14 +221,14 @@ schedule the main delay (above), so the
 step also asks whether the Trial's
 Transactions Refresh can make Plaid
 check the bank on demand. The same
-refresh action is also planned for
-Shortcuts and Siri (so a timed personal
-automation can run it) and for Control
-Center on iOS 18+.
+refresh action was also planned for
+Shortcuts, Siri and Control Center; the
+maintainer dropped those on 2026-12-25
+(part 4 below).
 
 Plaid's dashboard marks Transactions
 Refresh as part of the Trial
-(2026-12-20). The step is built in four
+(2026-12-20). The step is built in three
 parts:
 
 1. Refresh now asks Plaid to fetch from
@@ -355,9 +355,9 @@ parts:
      used. It stops when the app is
      swiped away, until it's next
      opened, and while Background App
-     Refresh is off in Settings. Part 4
-     (a Shortcuts automation at chosen
-     times) covers exact times.
+     Refresh is off in Settings. Exact
+     times aren't offered: part 4,
+     which had them, was dropped.
    - iOS gives a wake about 30 seconds.
      When it says time is up, the
      wake's task is cancelled and its
@@ -391,7 +391,8 @@ parts:
      only from the app. Opening it
      refreshed the widget; the
      day-long check is under way.
-   - 0.7.4 (in review): the overview
+   - 0.7.4 (#45, TestFlight build 14,
+     tag `v0.7.4-build14`): the overview
      says at its top what a refresh
      under way is doing ("Asking your
      banks…", then "Asked your
@@ -408,8 +409,20 @@ parts:
      long name gives way instead (at
      large text both were cut:
      "Corner… Pendi…").
-4. Shortcuts, Siri and Control Center,
-   with the locked-phone rules.
+4. Dropped by the maintainer on
+   2026-12-25: Shortcuts, Siri and
+   Control Center. They use none of
+   them; the widget's button is all
+   they need. The locked-phone rules
+   needed no decision either
+   (`docs/ROADMAP.md`, 7, "Locked
+   phone"): a locked phone's widget
+   buttons are inactive, and a wake
+   works after first unlock.
+
+Roadmap 7 is built. What's left of it is
+the day-long check on the phone (part 3)
+and whether to wake with the widget off.
 
 ## After that: roadmap 8, linking in the app
 
