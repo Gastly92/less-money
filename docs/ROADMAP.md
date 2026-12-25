@@ -292,9 +292,9 @@ too, like the widget's button: on the
 phone (2026-12-20) new purchases showed
 after Refresh now but not after opening
 the app, though Last refreshed moved.
-The widget button, the timed
-refresh and the Shortcuts action below
-build on this call. To prove on the
+The widget button and the timed
+refresh below build on this call. To
+prove on the
 phone: a card purchase the issuer
 shows as pending appears within minutes
 of Refresh now, not hours.
@@ -363,49 +363,38 @@ to read, the feed stays as it is. Still
 to prove on the phone, with the app
 suspended and with it force-quit.
 
-**The same intent elsewhere.** Offer it
-as a "Refresh Less Money" action in
-Shortcuts and Siri (an App Shortcut),
-and as a Control Center and Lock Screen
-control on iOS 18+ (`ControlWidget`,
-behind `@available`). A Shortcuts
-personal automation at set times of day
-can then run it without asking, giving
-refreshes at times the maintainer picks
-on top of background refresh. Only the
-widget's own button gets an automatic
-reload of the widget: a control's reload
-is for the control, and Shortcuts and
-Siri reload nothing. So the shared
-refresh saves the feed first, then asks
-WidgetKit to reload the Less Money
-widget itself.
-[Updating controls](https://developer.apple.com/documentation/widgetkit/updating-controls-locally-and-remotely)
-·
-[Keeping a widget up to date](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date/)
+**Dropped: the same intent elsewhere.**
+A "Refresh Less Money" action in
+Shortcuts and Siri, and a Control Center
+and Lock Screen control, were planned
+here. The maintainer dropped them on
+2026-12-25: they use none of them, and
+the widget's own button is all they
+need. With them goes the timed
+Shortcuts automation, so refreshes
+through the day are background refresh
+alone, at times iOS picks.
 
-**Locked phone.** App Intents may run
-while the phone is locked by default,
-and the timed automation and the Lock
-Screen control would. Whether each may
-is decided here and proven as an
-acceptance test, not promised. The
-policy (`authenticationPolicy`) belongs
-to the intent, not to what invoked it:
-if the Lock Screen control should ask
-for unlock while the timer runs
-unattended, give them separate intents,
-each with its own policy, calling the
-same sync. Keep the token's protection
-as it is: after first
-unlock, this device only. Before first
-unlock after a restart, or whenever the
-token can't be read, keep the last good
-feed and don't report success. What an
-action returns or Siri says stays
-generic: no balances, transactions or
-account details.
-[Intent authentication](https://developer.apple.com/documentation/appintents/appintent/authenticationpolicy)
+**Locked phone.** Nothing here needs a
+decision of its own; Apple's
+documentation settles what's left. On a
+locked phone a widget's buttons are
+inactive until the person unlocks it,
+so the refresh button never runs
+unattended there. A background wake can
+come while the phone is locked: the
+token is kept after first unlock, this
+device only, so the refresh works then.
+Before first unlock after a restart the
+token can't be read: the refresh does
+nothing, the last feed stays, and no
+further wake is asked for until the app
+is next opened (`Wake.plan`). What only
+the phone can show: whether iOS brings
+wakes back by itself after a restart.
+[Widget interactivity](https://developer.apple.com/documentation/WidgetKit/Adding-interactivity-to-widgets-and-Live-Activities)
+·
+[Keychain accessibility](https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly)
 
 **Where the sync runs.** The widget
 extension now reads only the feed file
@@ -450,14 +439,9 @@ a false empty state.
 and what's stored, and snapshots of the
 refresh button and a failed refresh. On
 the phone: the widget updates with the
-app closed; after the button, the
-Shortcuts action, a timed automation and
-the Control Center control, the Home
+app closed; after the button, the Home
 Screen widget's last-refreshed time
 changes, not just the action finishing;
-with the phone locked after first
-unlock, the Lock Screen control and a
-timed automation behave as decided;
 before first unlock, the last feed stays
 and nothing claims success; with the
 backend stopped the last feed stays;
