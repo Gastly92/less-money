@@ -402,6 +402,11 @@ parts:
      when the banks answer with
      nothing newly asked, though the
      first sync may still be running.
+     Also in 0.7.4: the widget's
+     "Pending" is never cut off; a
+     long name gives way instead (at
+     large text both were cut:
+     "Corner… Pendi…").
 4. Shortcuts, Siri and Control Center,
    with the locked-phone rules.
 

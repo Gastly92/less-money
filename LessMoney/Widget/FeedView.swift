@@ -140,6 +140,9 @@ struct FeedView: View {
         if row.isPending {
           Text("Pending")
             .foregroundStyle(.orange)
+            // Never cut off: the payee
+            // gives way.
+            .fixedSize()
         }
         Spacer()
         amount(row)
