@@ -4,6 +4,9 @@ import UIKit
 @main
 struct LessMoneyApp: App {
   private let launch: AppLaunch
+  /// What iOS runs when it wakes the app
+  /// in the background to refresh.
+  private let wake: Wake?
 
   init() {
     let info = ProcessInfo.processInfo
@@ -14,6 +17,7 @@ struct LessMoneyApp: App {
     // here, in the app.
     RefreshIntent.action =
       launch.widgetRefresh
+    wake = launch.wake
     if launch.isUITesting {
       // No UIKit animations (screen pushes,
       // sheets, menus): a long-press that
@@ -27,6 +31,11 @@ struct LessMoneyApp: App {
     WindowGroup {
       content
     }
+    // Only iOS runs this, so it holds
+    // nothing but the call.
+    .backgroundTask(
+      .appRefresh(Wake.id)
+    ) { [wake] in await wake?.run() }
   }
 
   @ViewBuilder

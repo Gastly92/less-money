@@ -6,8 +6,10 @@ import SwiftUI
 /// asking the banks for their newest
 /// transactions too (`Refresher`'s
 /// `refreshNow`). Leaving the app stops
-/// the refreshes that follow. Draws
-/// nothing.
+/// the refreshes that follow. Each time
+/// the app opens, comes back or leaves,
+/// it also asks iOS for a background
+/// wake later (`Wake`). Draws nothing.
 struct BankSync: View {
   @Environment(\.modelContext)
   private var context
@@ -28,6 +30,7 @@ struct BankSync: View {
   }
 
   private func refresh() async {
+    Wake.plan(for: refresher, from: now)
     if phase == .active {
       await refresher.refreshNow(
         in: context, now: now

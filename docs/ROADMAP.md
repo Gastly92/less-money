@@ -309,6 +309,23 @@ so no exact schedule is promised. Choose
 the interval and the approach from the
 pilot's timings (issuer, Plaid, widget).
 
+Part 3 (0.7.3) builds it with background
+app refresh alone: the app asks iOS for
+a wake (`Wake`, `BGAppRefreshTask`) at
+least two hours on, each time it opens
+or leaves and at each wake, only with
+the widget on and a token saved, since
+each wake asks the banks. A wake runs
+what the widget's button runs. iOS gives
+it about half a minute; when time is up
+the refresh stops with the wake's task
+(a `timed` refresh), records no result,
+and the feed keeps its rows and the time
+a refresh last got everything. Still to
+prove on the phone: how fresh the widget
+stays over a day with the app in the
+background.
+
 **On demand.** A refresh button on the
 widget (an App Intent, iOS 17+) that
 syncs and redraws it without opening the

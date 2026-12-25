@@ -18,7 +18,9 @@ import SwiftData
 /// open). Without a
 /// token to read (none saved, or the
 /// iPhone not unlocked since it started),
-/// it leaves the feed as it is.
+/// it leaves the feed as it is. A
+/// background wake runs it `timed`
+/// (`Wake`).
 @MainActor
 struct WidgetRefresh {
   let refresher: Refresher
@@ -33,7 +35,10 @@ struct WidgetRefresh {
   /// the app.
   static let rounds = 2
 
-  func run(now: Date) async {
+  func run(
+    now: Date,
+    timed: Bool = false
+  ) async {
     guard refresher.pairing != nil else {
       return
     }
@@ -43,6 +48,7 @@ struct WidgetRefresh {
       in: context,
       now: now,
       waits: Array(waits),
+      timed: timed,
       synced: save(at:)
     )
   }

@@ -214,6 +214,7 @@ final class AppLaunchTests: XCTestCase {
       try failed.store.get()
     )
     XCTAssertNil(failed.widgetRefresh)
+    XCTAssertNil(failed.wake)
   }
 
   /// The widget's refresh button uses

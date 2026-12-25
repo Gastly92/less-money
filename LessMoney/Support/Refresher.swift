@@ -10,7 +10,11 @@ import SwiftData
 /// refresh went in settings (`SyncResult`)
 /// for the screens to show. One refresh
 /// runs at a time, and one begun before
-/// the token changed stores nothing.
+/// the token changed stores nothing. A
+/// `timed` refresh (a background wake's)
+/// stops with the task that asked for
+/// it, requests included, and then
+/// stores and records nothing more.
 /// Asking the banks themselves is in
 /// `Refresher+Asking.swift`.
 @MainActor
@@ -48,10 +52,17 @@ final class Refresher {
   /// Goes up each time the token is saved
   /// or removed.
   private(set) var setup = 0
-  /// The refresh under way, and the setup
-  /// it began with.
-  private var current:
-    (job: Task<Void, Never>, setup: Int)?
+  /// A refresh under way, the setup it
+  /// began with, and whether a timed
+  /// caller began it.
+  private struct Running {
+    let job: Task<Void, Never>
+    let setup: Int
+    let timed: Bool
+  }
+
+  /// The refresh under way.
+  private var current: Running?
 
   init(
     tokens: any TokenStore,
@@ -152,17 +163,33 @@ final class Refresher {
   /// changes, once the backend's address
   /// and the token are set. Joins a refresh
   /// already under way, unless the token
-  /// changed since it began: then it waits
-  /// for it and starts afresh.
+  /// changed since it began, or it was
+  /// stopped: then it waits for it and
+  /// starts afresh. A `timed` one stops
+  /// the refresh it began when its own
+  /// task is cancelled, and begins none
+  /// once it is; one that another caller
+  /// began it leaves to that caller,
+  /// neither waiting for it nor
+  /// stopping it.
   func run(
     in context: ModelContext,
-    now: Date
+    now: Date,
+    timed: Bool = false
   ) async {
     while let running = current {
-      await running.job.value
-      if running.setup == setup {
+      if timed, !running.timed {
         return
       }
+      let joined = running.job
+      await wait(for: joined, timed)
+      if running.setup == setup,
+        !joined.isCancelled {
+        return
+      }
+    }
+    if timed, Task.isCancelled {
+      return
     }
     let begun = setup
     let job = Task {
@@ -171,8 +198,27 @@ final class Refresher {
       )
       current = nil
     }
-    current = (job, begun)
-    await job.value
+    current = Running(
+      job: job, setup: begun, timed: timed
+    )
+    await wait(for: job, timed)
+  }
+
+  /// Waits for `job`. If this task is
+  /// cancelled meanwhile and it's
+  /// `timed`, `job` (a timed caller's
+  /// own) is cancelled too, at once.
+  private func wait(
+    for job: Task<Void, Never>,
+    _ timed: Bool
+  ) async {
+    await withTaskCancellationHandler {
+      await job.value
+    } onCancel: {
+      if timed {
+        job.cancel()
+      }
+    }
   }
 
   private func refresh(
@@ -196,7 +242,12 @@ final class Refresher {
     } catch {
       result = .failed
     }
-    guard begun == setup else {
+    // Only a timed refresh's job is ever
+    // cancelled: stopped, it says
+    // nothing new, whatever came back.
+    guard begun == setup,
+      !Task.isCancelled
+    else {
       return
     }
     defaults.set(
@@ -228,7 +279,9 @@ final class Refresher {
   /// Asks for pages until no bank's run
   /// goes on (or `rounds` replies). A
   /// reply that comes after the token
-  /// changed is dropped.
+  /// changed, or after the refresh was
+  /// stopped, is dropped, and none is
+  /// asked for once it's stopped.
   private func pull(
     _ backend: Backend,
     into context: ModelContext,
@@ -239,12 +292,15 @@ final class Refresher {
     var missed = false
     var preparing = false
     for _ in 0..<Self.rounds {
+      try Task.checkCancellation()
       let reply = try await backend.sync(
         cursors: Syncing.cursors(
           in: context, staged: staged
         )
       )
-      guard begun == setup else {
+      guard begun == setup,
+        !Task.isCancelled
+      else {
         throw CancellationError()
       }
       let round = try Syncing.apply(

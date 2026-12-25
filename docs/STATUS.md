@@ -330,22 +330,26 @@ parts:
    custom date from its row, the
    pending-to-posted check and the
    Amex link (roadmap 9).
-   Then this. Proposed on 2026-12-21,
-   not approved yet; ask before
-   starting:
+   Then this, approved on 2026-12-24
+   and built as 0.7.3 (in review; not
+   on TestFlight yet):
    - The app asks iOS to wake it in
      the background
-     (`BGAppRefreshTask`) and runs the
-     refresh the widget's button runs:
-     ask the banks, sync, redraw the
-     widget.
-   - At least 2 hours between
-     background refreshes, so about 12
-     a day at most and likely fewer.
-     Each one asks Plaid for fresh
-     data, which the Trial includes
-     and paid plans bill per request;
-     a sync alone showed nothing new.
+     (`BGAppRefreshTask`, `Wake`) and
+     runs the refresh the widget's
+     button runs: ask the banks, sync,
+     redraw the widget.
+   - At least 2 hours on from each time
+     the app opens or leaves and from
+     each wake, so about 12 a day at
+     most and likely fewer. Each one
+     asks Plaid for fresh data, which
+     the Trial includes and paid plans
+     bill per request, so wakes are
+     asked for only with the widget on
+     and a token saved (not in the
+     proposal; say if it should wake
+     with the widget off too).
    - No exact times: iOS picks them by
      battery and how often the app is
      used. It stops when the app is
@@ -354,30 +358,32 @@ parts:
      Refresh is off in Settings. Part 4
      (a Shortcuts automation at chosen
      times) covers exact times.
-   - One wake may not fit the whole
-     button refresh. Apple gives a
-     background app refresh up to
-     about 30 seconds; the button's
-     refresh (`WidgetRefresh.run`)
-     waits 5 and then 10 seconds
-     between its syncs, and each sync
-     is network calls that can page.
-     So a wake makes one bounded
-     attempt: when iOS says time is up
-     (the task's expiration handler),
-     it cancels what's still running,
-     keeps the rows already stored and
-     the time a refresh last got
-     everything, and catches up on the
-     next wake or a manual refresh.
-   - Tests: a unit test where a wake
-     is cut off mid-refresh, checking
-     the feed keeps its rows and its
-     last good time and the next run
-     catches up. On the phone: leave
-     the app in the background for a
-     day and note how fresh the widget
-     stays.
+   - iOS gives a wake about 30 seconds.
+     When it says time is up, the
+     wake's task is cancelled and its
+     refresh stops with it, requests
+     included (a `timed` refresh): what
+     comes back anyway is dropped and
+     it records no result, so the feed
+     keeps its rows and the time a
+     refresh last got everything, shows
+     no "Couldn't refresh", and the
+     next wake or refresh catches up
+     (`WakeTests`, `WakeCutTests`).
+   - CI can't run a wake: the simulator
+     refuses to schedule one, and only
+     iOS calls the task. The one line
+     only iOS runs is the call in
+     `LessMoneyApp`; a test checks
+     `Info.plist` names the task.
+   - To prove on the phone: leave the
+     app in the background (not swiped
+     away) for a day, with the widget
+     on, and note the widget's Updated
+     times. Then with Background App
+     Refresh off in Settings: opening
+     the app and the widget's button
+     still refresh.
 4. Shortcuts, Siri and Control Center,
    with the locked-phone rules.
 
