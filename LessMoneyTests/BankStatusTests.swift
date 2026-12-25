@@ -160,6 +160,17 @@ final class BankStatusTests: XCTestCase {
         + "transactions. They can take a "
         + "minute to show."
     )
+    let refreshing = BankStatus(
+      banks: [],
+      accounts: [],
+      result: "done",
+      ask: "refreshing"
+    )
+    XCTAssertTrue(refreshing.canRefresh)
+    XCTAssertEqual(
+      refreshing.note,
+      "Refreshing transactions…"
+    )
   }
 
   func testLastRefresh() {

@@ -102,6 +102,7 @@ final class AppLaunchTests: XCTestCase {
       .widget: 1,
       .widgetEmpty: 0,
       .overviewLinked: 3,
+      .overviewAsked: 3,
       .bankLinked: 3,
       .bankProblems: 3,
       .bankAsked: 3,
@@ -174,6 +175,10 @@ final class AppLaunchTests: XCTestCase {
       .bankProblems: "failed",
       .bankAsked: "done",
       .overviewLinked: "failed",
+      .overviewAsked: "done",
+    ]
+    let asked: [ScreenID] = [
+      .bankAsked, .overviewAsked,
     ]
     for (screen, result) in expected {
       let shown = launch([
@@ -197,7 +202,7 @@ final class AppLaunchTests: XCTestCase {
         defaults.string(
           forKey: AskPhase.key
         ),
-        screen == .bankAsked
+        asked.contains(screen)
           ? "asked" : nil,
         "\(screen)"
       )

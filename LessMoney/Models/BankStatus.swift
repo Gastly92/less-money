@@ -74,6 +74,11 @@ enum AskPhase: String {
   /// A bank was asked: further refreshes
   /// follow while Plaid fetches.
   case asked
+  /// The banks answered and none was
+  /// newly asked, so nothing follows,
+  /// but the first refresh is still
+  /// going.
+  case refreshing
 
   /// The setting with the phase; unset
   /// when no such refresh is under way.
@@ -236,6 +241,10 @@ struct BankStatus {
         transactions. They can take a \
         minute to show.
         """)
+    case .refreshing:
+      String(
+        localized: "Refreshing transactions…"
+      )
     case nil:
       nil
     }

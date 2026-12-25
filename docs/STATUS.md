@@ -331,8 +331,8 @@ parts:
    pending-to-posted check and the
    Amex link (roadmap 9).
    Then this, approved on 2026-12-24
-   and built as 0.7.3 (in review; not
-   on TestFlight yet):
+   and built as 0.7.3 (#43, TestFlight
+   build 13, tag `v0.7.3-build13`):
    - The app asks iOS to wake it in
      the background
      (`BGAppRefreshTask`, `Wake`) and
@@ -384,6 +384,30 @@ parts:
      Refresh off in Settings: opening
      the app and the widget's button
      still refresh.
+   - On 2026-12-25 the maintainer's
+     widget said "Out of date": build
+     13 had installed but hadn't been
+     opened, and wakes are asked for
+     only from the app. Opening it
+     refreshed the widget; the
+     day-long check is under way.
+   - 0.7.4 (in review): the overview
+     says at its top what a refresh
+     under way is doing ("Asking your
+     banks…", then "Asked your
+     banks…"), as the Bank screen
+     does, so the app isn't left
+     before it ends (the maintainer
+     asked on 2026-12-25). When the
+     banks answer with nothing newly
+     asked, it says "Refreshing
+     transactions…" until the first
+     sync ends (`AskPhase.refreshing`).
+     Also in 0.7.4: the widget's
+     "Pending" is never cut off; a
+     long name gives way instead (at
+     large text both were cut:
+     "Corner… Pendi…").
 4. Shortcuts, Siri and Control Center,
    with the locked-phone rules.
 

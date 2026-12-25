@@ -22,6 +22,9 @@ enum ScreenID: String, CaseIterable,
   /// A linked bank that wants its sign-in
   /// again, and a refresh that failed.
   case overviewLinked
+  /// The banks just asked for their
+  /// newest transactions.
+  case overviewAsked
   /// Linking banks: nothing set yet, a
   /// bank linked and refreshed, a bank
   /// that wants its sign-in after a failed
