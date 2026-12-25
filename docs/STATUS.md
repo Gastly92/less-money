@@ -398,10 +398,11 @@ parts:
      banks…"), as the Bank screen
      does, so the app isn't left
      before it ends (the maintainer
-     asked on 2026-12-25). It goes
-     when the banks answer with
-     nothing newly asked, though the
-     first sync may still be running.
+     asked on 2026-12-25). When the
+     banks answer with nothing newly
+     asked, it says "Refreshing
+     transactions…" until the first
+     sync ends (`AskPhase.refreshing`).
      Also in 0.7.4: the widget's
      "Pending" is never cut off; a
      long name gives way instead (at

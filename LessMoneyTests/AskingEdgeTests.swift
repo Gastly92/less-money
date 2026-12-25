@@ -164,6 +164,51 @@ final class AskingEdgeTests: XCTestCase,
     XCTAssertNil(phase)
   }
 
+  /// With no bank newly asked, nothing
+  /// follows, but the screen says a
+  /// refresh is going until the first
+  /// one, still out, ends.
+  func testNoAskStillSaysRefreshing()
+    async throws {
+    let web = HeldWeb()
+    let refresher = make(
+      web, record: "https://x.example\nt0"
+    )
+    let context = try context()
+    let day = now
+    let answered = XCTKVOExpectation(
+      keyPath: AskPhase.key,
+      object: defaults,
+      expectedValue: "refreshing"
+    )
+    let tap = Task {
+      await refresher.refreshNow(
+        in: context, now: day
+      )
+    }
+    await web.wait(for: 2)
+    let sent = await web.sent
+    let ask = sent.firstIndex {
+      $0.url?.lastPathComponent
+        == "refresh"
+    } ?? 0
+    try await web.answer(
+      ask, with: AskWeb.asked(false)
+    )
+    await fulfillment(
+      of: [answered], timeout: 5
+    )
+    XCTAssertNil(result)
+    try await web.answer(
+      1 - ask, with: AskWeb.synced()
+    )
+    await tap.value
+    XCTAssertEqual(result, "done")
+    XCTAssertNil(phase)
+    let after = await web.sent
+    XCTAssertEqual(after.count, 2)
+  }
+
   /// An app closed while asking leaves the
   /// phase behind: a new launch drops it
   /// at once, not after its first

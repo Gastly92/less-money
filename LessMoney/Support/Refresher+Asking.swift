@@ -190,8 +190,11 @@ extension Refresher {
     )
     // The banks' answer shows as soon as
     // it comes, however long the first
-    // refresh takes.
-    note(due.isEmpty ? nil : .asked)
+    // refresh takes. With nothing to
+    // follow, it says that refresh is
+    // still going, until the whole
+    // refresh on demand ends.
+    note(due.isEmpty ? .refreshing : .asked)
     await withTaskCancellationHandler {
       await first.value
     } onCancel: {
