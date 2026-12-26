@@ -9,10 +9,10 @@ opens; delete what's done.
 
 ## Shipped
 
-- Roadmap 1–3: TestFlight 0.3.0 (build 4,
-  tag `v0.3.0-build4`) has the overview
-  and the widget. The maintainer checked
-  all six widget steps on the phone.
+- Roadmap 1–3: TestFlight 0.3.0 has
+  the overview and the widget. The
+  maintainer checked all six widget
+  steps on the phone.
 - Roadmap 4, the staging backend (#6,
   #7; `docs/BACKEND.md`): deployed from
   `main` over OIDC. Resource group
@@ -40,12 +40,8 @@ opens; delete what's done.
   waits, and the deploy after the merge
   answered in about 0.2 s.
 - No 0.4.0 build went to TestFlight:
-  the app itself didn't change. 0.5.0
-  shipped as build 5 (Dec 17), 0.5.1 as
-  build 6 (Dec 18, tag `v0.5.1-build6`),
-  0.6.0 as build 7 (Dec 19, tag
-  `v0.6.0-build7`); ship one only when
-  asked.
+  the app itself didn't change. Ship a
+  build only when asked.
 - Roadmap 5, Plaid Sandbox end to end:
   the backend's Plaid routes, Key Vault
   and the Safari setup page
@@ -78,7 +74,7 @@ opens; delete what's done.
   reinstall of 0.5.0): kept with its
   transactions, out of the totals.
 - On 2026-12-18 the maintainer checked
-  0.5.1 (build 6) on the phone:
+  0.5.1 on the phone:
   - All 16 Sandbox accounts show,
     401(k), IRA and loans included, and
     the totals add up.
@@ -134,7 +130,7 @@ until a plan to launch it for others.
   none. Upgrading is one-way and bills
   per linked bank monthly
   (`docs/BACKEND.md`, "Real banks").
-- 0.6.0 (#20, build 7) lets the backend
+- 0.6.0 (#20) lets the backend
   use Plaid's production environment
   beside Sandbox, keeps each
   environment's banks apart, hides Test
@@ -235,7 +231,7 @@ parts:
    the banks, then syncs again over the
    next minute (0.6.1, `POST
    /api/refresh`, #25): on staging and
-   TestFlight build 8. On the phone
+   TestFlight. On the phone
    (2026-12-20) Plaid's log showed the
    refresh request and the syncs after
    it, and the note showed. Later that
@@ -258,7 +254,7 @@ parts:
    reopened.
 2. A refresh button on the widget
    (0.6.3, #27, merged; on the phone
-   with 0.6.4, TestFlight build 9,
+   with 0.6.4,
    2026-12-21: the maintainer tried it
    and it works): it refreshes and redraws
    the widget with the app closed
@@ -300,17 +296,13 @@ parts:
    overview's Recent activity. It
    merged as #29; the maintainer saw
    the large widget and the screen on
-   TestFlight build 10 on 2026-12-21.
-   0.7.1 (#31, TestFlight build 11,
-   uploaded 2026-12-22 without its tag:
-   the tag's push was refused, as the
-   template's `docs/CI-IMPROVEMENTS.md`
-   describes) adds to the screen a
+   TestFlight on 2026-12-21.
+   0.7.1 (#31) adds to the screen a
    search by name, custom dates and a
    range of amounts; the maintainer
    tried the filters there on
    2026-12-22 and found them useful.
-   0.7.2 (#34, TestFlight build 12)
+   0.7.2 (#34)
    makes the large widget show as many
    transactions as fit, up to sixteen,
    where ten left about a quarter of
@@ -324,15 +316,13 @@ parts:
    image, Xcode and iOS, which failed
    `transactionsRange-large`. The
    maintainer saw the large widget
-   fill its space on build 12 on
-   2026-12-23.
+   fill its space on 2026-12-23.
    Still open: on the phone, picking a
    custom date from its row, the
    pending-to-posted check and the
    Amex link (roadmap 9).
    Then this, approved on 2026-12-24
-   and built as 0.7.3 (#43, TestFlight
-   build 13, tag `v0.7.3-build13`):
+   and built as 0.7.3 (#43):
    - The app asks iOS to wake it in
      the background
      (`BGAppRefreshTask`, `Wake`) and
@@ -385,17 +375,15 @@ parts:
      the app and the widget's button
      still refresh.
    - On 2026-12-25 the maintainer's
-     widget said "Out of date": build
-     13 had installed but hadn't been
+     widget said "Out of date": 0.7.3
+     had installed but hadn't been
      opened, and wakes are asked for
      only from the app. Opening it
      refreshed the widget; the
      day-long check is under way.
-   - 0.7.4 (#45, TestFlight build 14,
-     tag `v0.7.4-build14`): the overview
+   - 0.7.4 (#45): the overview
      says at its top what a refresh
      under way is doing ("Asking your
-     banks…", then "Asked your
      banks…"), as the Bank screen
      does, so the app isn't left
      before it ends (the maintainer
@@ -421,9 +409,9 @@ parts:
    works after first unlock.
 
 5. The widget refreshing itself (0.7.5).
-   On 2026-12-25 the widget went from
-   9:35 AM to past 3:48 PM Pacific with
-   no update: Background App Refresh
+   On 2026-12-25 the widget went most
+   of a day with no update:
+   Background App Refresh
    was on and Low Power Mode off, but
    the app had been swiped away, and
    iOS gives a swiped-away app no wakes
@@ -442,19 +430,16 @@ parts:
    hours, with the token read from the
    Keychain in the App Group's access
    group.
-   - Proven on the phone on 2026-12-26
-     (0.7.5, TestFlight build 15, tag
-     `v0.7.5-build15`): opened once at
-     2:10 AM Pacific and swiped away,
-     the widget said Updated 4:10 AM,
-     two hours on to the minute. So
-     the copied token reads from the
-     widget, the deployed `recent`
-     answers and ten seconds was
-     enough.
-   - Not known yet: how regular iOS
-     keeps the reloads over a whole
-     day.
+   - Works on the phone (0.7.5, the
+     maintainer, 2026-12-26): with the
+     app opened once and swiped away,
+     the widget refreshes by itself,
+     no sooner than two hours apart
+     and sometimes later, as iOS
+     picks. So the copied token reads
+     from the widget, the deployed
+     `recent` answers and ten seconds
+     is enough.
    - Each fetch asks the banks, which
      paid Plaid plans bill per request
      (the Trial doesn't). Wakes and the
@@ -483,15 +468,28 @@ parts:
    the banks, as Refresh now and the
    widget's button do; and the note
    goes once the banks answered and
-   the first sync ended. To check on
-   the phone: the pull down (a UI test
-   drags it, but the feel isn't
-   tested).
+   the first sync ended. On the phone
+   (0.7.6) the pull down works, but
+   the maintainer doesn't like how it
+   looks: its UI is to be worked on
+   later. Its UI test drags the list,
+   but the notice it checks is there
+   before the drag (the sync on
+   opening fails with no backend), so
+   what proves the pull ran is the
+   coverage gate.
 
-What's left of roadmap 7 is a day of
-the widget's reloads, whether to keep
-the wakes, and whether the widget's
-button works after a swipe-away.
+What's left of roadmap 7 is how the
+pull down looks, whether to keep the
+wakes, and whether the widget's button
+works after a swipe-away.
+
+Don't record TestFlight build numbers
+or tags here, clock times of checks on
+the phone, or anything about the
+maintainer's own transactions: say
+what works (the maintainer asked on
+2026-12-26).
 
 ## After that: roadmap 8, linking in the app
 

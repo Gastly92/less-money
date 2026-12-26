@@ -304,17 +304,15 @@ until they answer and the first sync
 ends, and nothing through the syncs
 that follow. If a
 bank was asked, it syncs again 5, 15, 30
-and 60 seconds after the answer and says
-the banks were asked meanwhile (kept
-apart from the sync's own result, so
-opening the app in between doesn't wipe
-it), stopping if a
-sync fails, the token changes or the app
-is left (also mid-wait); the widget's
+and 60 seconds after the answer, saying
+nothing meanwhile, and stops if a
+sync fails, the token changes or the
+task that asked is cancelled (also
+mid-wait); the widget's
 button follows up twice (5 and 15
 seconds). The backend asks a bank only
 once in 5 minutes, so the app notes when
-one was asked: opened or tapped again
+one was asked: asked again on demand
 before those syncs would have ended, it
 runs the ones still due without a new
 ask (waiting first for a refresh cut
