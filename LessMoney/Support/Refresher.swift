@@ -1,9 +1,11 @@
 import Foundation
 import SwiftData
 
-/// Refreshes linked banks from the backend:
-/// when the app opens or comes back, and
-/// when asked. Keeps the app token
+/// Refreshes linked banks from the
+/// backend: when the app opens or comes
+/// back (what Plaid has), and when
+/// asked (asking the banks too). Keeps
+/// the app token
 /// (`TokenStore`) and the address it was
 /// saved for as one record (`Pairing`),
 /// and records how the last

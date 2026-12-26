@@ -3,8 +3,8 @@ import SwiftData
 
 /// A refresh that also asks the banks for
 /// their newest transactions (`POST
-/// /api/refresh`): when the app opens or
-/// comes back, on Refresh now and from
+/// /api/refresh`): on a pull down on the
+/// overview, on Refresh now and from
 /// the widget's button. Plaid fetches
 /// them after it answers, so further
 /// refreshes follow, `waits` apart.
@@ -98,6 +98,27 @@ extension Refresher {
     }
   }
 
+  /// A refresh on demand for a pull down:
+  /// over once its first refresh is, so
+  /// the spinner goes; the refreshes
+  /// that follow run on their own.
+  func pulled(
+    in context: ModelContext,
+    now: Date
+  ) async {
+    let (ends, each) = AsyncStream
+      .makeStream(of: Void.self)
+    Task {
+      await refreshNow(
+        in: context, now: now
+      ) { _ in each.yield() }
+      each.finish()
+    }
+    for await _ in ends {
+      break
+    }
+  }
+
   /// What `refreshNow` does once it's the
   /// one asking.
   private func askAndFollow(
@@ -188,17 +209,18 @@ extension Refresher {
     let due = waitsDue(
       of: rounds, after: ask, now: now
     )
-    // The banks' answer shows as soon as
-    // it comes, however long the first
-    // refresh takes. With nothing to
-    // follow, it says that refresh is
-    // still going, until the whole
-    // refresh on demand ends.
-    note(due.isEmpty ? .refreshing : .asked)
+    // The banks have answered: until the
+    // first refresh ends it says that
+    // one is still going, then nothing,
+    // whatever follows.
+    note(.refreshing)
     await withTaskCancellationHandler {
       await first.value
     } onCancel: {
       stop()
+    }
+    if !due.isEmpty {
+      note(.asked)
     }
     if timed, Task.isCancelled {
       // Stopped: the last result stands,

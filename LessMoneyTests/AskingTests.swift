@@ -96,6 +96,60 @@ final class AskingTests: XCTestCase,
     )
   }
 
+  /// A pull down is over once the first
+  /// refresh is; the rest follow on
+  /// their own.
+  func testAPullEndsWithTheFirstRefresh()
+    async throws {
+    let page = try AskWeb.synced()
+    let web = try RoutedWeb(
+      AskWeb.asked(true), [page, page, page]
+    )
+    let held = expectation(
+      description: "first wait"
+    )
+    let later = expectation(
+      description: "last wait"
+    )
+    let (held5, gate) = AsyncStream
+      .makeStream(of: Void.self)
+    let refresher = Refresher(
+      tokens: MemoryTokens(
+        "https://x.example\nt0"
+      ),
+      defaults: defaults,
+      transport: web,
+      waits: [5, 10]
+    ) { wait in
+      guard wait == 5 else {
+        later.fulfill()
+        return
+      }
+      held.fulfill()
+      for await _ in held5 {
+        break
+      }
+    }
+    try await refresher.pulled(
+      in: context(), now: now
+    )
+    await fulfillment(
+      of: [held], timeout: 5
+    )
+    XCTAssertEqual(result, "done")
+    let first = await web.sent
+    XCTAssertEqual(first.count, 2)
+    gate.yield()
+    await fulfillment(
+      of: [later], timeout: 5
+    )
+    await refresher.session?.value
+    let syncs = await web
+      .requests(to: "sync")
+    XCTAssertEqual(syncs.count, 3)
+    XCTAssertNil(phase)
+  }
+
   /// A new bank Plaid is still getting:
   /// the refreshes go on, saying so, until
   /// it's ready.

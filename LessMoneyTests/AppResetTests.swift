@@ -64,14 +64,14 @@ final class AppResetTests: XCTestCase {
     let linked = try AppLaunch.reset(
       context,
       defaults: defaults,
-      for: .bankAsked
+      for: .bankAsking
     )
     XCTAssertNil(
       defaults.object(forKey: "leftover")
     )
     XCTAssertEqual(
       defaults.string(forKey: AskPhase.key),
-      AskPhase.asked.rawValue
+      AskPhase.asking.rawValue
     )
     XCTAssertNotNil(linked.tokens.read())
     let unsaved = try AppLaunch.reset(
@@ -100,7 +100,7 @@ final class AppResetTests: XCTestCase {
     _ = try AppLaunch.reset(
       context,
       defaults: defaults,
-      for: .bankAsked
+      for: .bankAsking
     )
     XCTAssertEqual(
       try count(Account.self, in: context),

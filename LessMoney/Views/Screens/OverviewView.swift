@@ -8,11 +8,16 @@ import SwiftUI
 /// it
 /// points to the Bank screen. A linked bank
 /// that wants its sign-in, or a refresh
-/// that failed, shows first, under what
+/// that failed or couldn't ask every
+/// bank, shows first, under what
 /// a refresh still under way is doing.
+/// Pulling down asks the banks for
+/// their newest transactions.
 struct OverviewView: View {
   @Environment(\.now)
   private var now
+  @Environment(\.modelContext)
+  private var context
   @Query(sort: \Account.name)
   private var accounts: [Account]
   @Query private var banks: [Bank]
@@ -20,6 +25,9 @@ struct OverviewView: View {
   @AppStorage private var result: String
   /// Where asking the banks stands.
   @AppStorage private var ask: String
+  /// A bank couldn't be asked for its
+  /// newest transactions.
+  @AppStorage private var unasked: Bool
   /// Where settings are kept, for the
   /// widget's.
   private let defaults: UserDefaults
@@ -44,6 +52,11 @@ struct OverviewView: View {
       AskPhase.key,
       store: refresher.defaults
     )
+    _unasked = AppStorage(
+      wrappedValue: false,
+      SyncResult.unaskedKey,
+      store: refresher.defaults
+    )
   }
 
   var body: some View {
@@ -54,6 +67,7 @@ struct OverviewView: View {
       banks: banks,
       accounts: accounts,
       result: result,
+      unasked: unasked,
       ask: ask
     )
     List {
@@ -85,6 +99,11 @@ struct OverviewView: View {
           )
         }
       }
+    }
+    .refreshable {
+      await refresher.pulled(
+        in: context, now: now
+      )
     }
     .overlay {
       if accounts.isEmpty {

@@ -191,10 +191,10 @@ struct BankView: View {
     } footer: {
       Text("""
         Less Money asks your banks for new \
-        transactions when it opens, on \
-        Refresh now and from the widget's \
-        refresh button, at most once every \
-        few minutes.
+        transactions when you pull down on \
+        the overview, on Refresh now and \
+        from the widget's refresh button, \
+        at most once every few minutes.
         """)
     }
   }

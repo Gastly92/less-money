@@ -292,6 +292,12 @@ too, like the widget's button: on the
 phone (2026-12-20) new purchases showed
 after Refresh now but not after opening
 the app, though Last refreshed moved.
+Since 0.7.6 opening only syncs again,
+without a word on screen, and a pull
+down on the overview asks the banks:
+with the widget fetching for itself,
+the maintainer found asking on every
+open too much (2026-12-26).
 The widget button and the timed
 refresh below build on this call. To
 prove on the

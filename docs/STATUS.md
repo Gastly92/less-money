@@ -442,16 +442,19 @@ parts:
    hours, with the token read from the
    Keychain in the App Group's access
    group.
-   - To prove on the phone: open 0.7.5
-     once (that copies the saved token
-     to where the widget reads it),
-     swipe it away, and note the
-     widget's Updated times over a day.
-   - Not known until then: how often
-     iOS reloads the widget, whether
+   - Proven on the phone on 2026-12-26
+     (0.7.5, TestFlight build 15, tag
+     `v0.7.5-build15`): opened once at
+     2:10 AM Pacific and swiped away,
+     the widget said Updated 4:10 AM,
+     two hours on to the minute. So
      the copied token reads from the
-     widget, and whether ten seconds a
-     call is enough there.
+     widget, the deployed `recent`
+     answers and ten seconds was
+     enough.
+   - Not known yet: how regular iOS
+     keeps the reloads over a whole
+     day.
    - Each fetch asks the banks, which
      paid Plaid plans bill per request
      (the Trial doesn't). Wakes and the
@@ -459,20 +462,35 @@ parts:
      together at most 12 a day per
      bank; refreshes the user starts
      come on top.
-   - The background wakes (part 3) stay
-     until this is proven; then decide
-     whether to remove them. `Wake.plan`
-     drops iOS's refusal to schedule
-     without recording it.
-   - The backend half must be deployed
-     (merged to `main`) before the
-     widget's fetch can work; until
-     then `recent` answers 404 and the
-     widget keeps the app's feed.
+   - The background wakes (part 3) now
+     do nothing the widget doesn't:
+     proposed to the maintainer to
+     remove them (`Wake`, the
+     `BGAppRefreshTask` in
+     `Info.plist`); not yet agreed.
+     `Wake.plan` drops iOS's refusal to
+     schedule without recording it.
+6. Opening the app no longer asks the
+   banks (0.7.6). The maintainer found
+   a refresh on every open or return
+   too much, and the "Asked your
+   banks… can take a minute to show"
+   note looked stuck (it stayed for
+   the minute of follow-up syncs). Now
+   opening or returning only syncs
+   what Plaid has, saying nothing;
+   pulling down on the overview asks
+   the banks, as Refresh now and the
+   widget's button do; and the note
+   goes once the banks answered and
+   the first sync ended. To check on
+   the phone: the pull down (a UI test
+   drags it, but the feel isn't
+   tested).
 
-What's left of roadmap 7 is that check
-on the phone, whether to wake with the
-widget off, and whether the widget's
+What's left of roadmap 7 is a day of
+the widget's reloads, whether to keep
+the wakes, and whether the widget's
 button works after a swipe-away.
 
 ## After that: roadmap 8, linking in the app

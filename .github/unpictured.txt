@@ -24,6 +24,11 @@ ScreenHost.swift
 Now.swift
   set { self[NowKey.self] = newValue }
 
+# Pulling down (OverviewTests does).
+OverviewView.swift
+  await refresher.pulled(
+  in: context, now: now
+
 # The Bank screen's buttons (BankTests
 # taps them).
 BankView.swift
