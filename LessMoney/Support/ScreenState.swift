@@ -27,8 +27,8 @@ extension ScreenID {
     case .overviewLinked, .bankProblems,
       .transactionsProblem:
       .signIn
-    case .bankLinked, .bankAsked,
-      .overviewAsked:
+    case .bankLinked, .bankAsking,
+      .overviewAsking:
       .linked
     case .overviewEmpty, .widgetEmpty,
       .storeError, .bank,
@@ -55,9 +55,9 @@ extension ScreenID {
   /// app token are set.
   var isLinked: Bool {
     let linked: [Self] = [
-      .overviewLinked, .overviewAsked,
+      .overviewLinked, .overviewAsking,
       .bankLinked, .bankProblems,
-      .bankAsked, .transactionsProblem,
+      .bankAsking, .transactionsProblem,
     ]
     return linked.contains(self)
   }
@@ -113,15 +113,15 @@ extension ScreenID {
     guard isLinked else {
       return
     }
-    let asked: [Self] = [
-      .bankAsked, .overviewAsked,
+    let asking: [Self] = [
+      .bankAsking, .overviewAsking,
     ]
-    let done = asked + [.bankLinked]
+    let done = asking + [.bankLinked]
     let result: SyncResult =
       done.contains(self) ? .done : .failed
-    if asked.contains(self) {
+    if asking.contains(self) {
       defaults.set(
-        AskPhase.asked.rawValue,
+        AskPhase.asking.rawValue,
         forKey: AskPhase.key
       )
     }

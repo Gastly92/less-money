@@ -285,18 +285,24 @@ only there, a record without both is
 never used, and changing the address
 means removing the token and saving it
 again. Each time the app opens or comes
-back, on Refresh now and from the
-widget's refresh button, `Refresher`
-asks `sync` for pages until no bank has
-more (at most 100 replies). It also
-calls `refresh`, at the same time as its
-first sync, so Plaid fetches the banks'
-newest (since 0.6.4 on every one of
-those, not only Refresh now: a sync
-alone showed nothing new until Plaid's
-own schedule came round); the Bank
-screen says the banks are being asked
-from the start. If a
+back, `Refresher` asks `sync` for pages
+until no bank has more (at most 100
+replies): what Plaid already has, with
+nothing said on screen (since 0.7.6;
+from 0.6.4 it asked the banks too, which
+the maintainer found too much once the
+widget fetched for itself). On a pull
+down on the overview (`pulled`, whose
+spinner goes once the first sync ends),
+on Refresh now and from the widget's
+refresh button it also calls `refresh`,
+at the same time as its first sync, so
+Plaid fetches the banks' newest; the
+Bank screen and the overview say the
+banks are being asked from the start,
+until they answer and the first sync
+ends, and nothing through the syncs
+that follow. If a
 bank was asked, it syncs again 5, 15, 30
 and 60 seconds after the answer and says
 the banks were asked meanwhile (kept
@@ -394,8 +400,8 @@ noted is skipped), and neither
 runs within two hours of the other, so
 together they ask the banks at most 12
 times a day. A
-refresh the user starts (opening the
-app, Refresh now, the widget's button)
+refresh the user starts (a pull down,
+Refresh now, the widget's button)
 isn't held back.
 
 ### Setting it up (from the iPhone)

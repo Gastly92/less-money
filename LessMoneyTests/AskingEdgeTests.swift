@@ -117,9 +117,10 @@ final class AskingEdgeTests: XCTestCase,
     )
   }
 
-  /// The banks' answer shows as soon as
-  /// it comes, while the first refresh is
-  /// still going.
+  /// Once the banks answer, the screen
+  /// says a refresh is going while the
+  /// first one is, and nothing through
+  /// those that follow.
   func testAnswerShowsBeforeSync()
     async throws {
     let web = HeldWeb()
@@ -131,7 +132,7 @@ final class AskingEdgeTests: XCTestCase,
     let answered = XCTKVOExpectation(
       keyPath: AskPhase.key,
       object: defaults,
-      expectedValue: "asked"
+      expectedValue: "refreshing"
     )
     let tap = Task {
       await refresher.refreshNow(
@@ -156,6 +157,7 @@ final class AskingEdgeTests: XCTestCase,
       1 - ask, with: AskWeb.synced()
     )
     await web.wait(for: 3)
+    XCTAssertEqual(phase, "asked")
     try await web.answer(
       2, with: AskWeb.synced()
     )
