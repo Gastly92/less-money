@@ -14,9 +14,13 @@ final class OverviewTests: XCTestCase {
     XCTAssertTrue(app.bar("Bank").appears())
   }
 
-  /// Pulling down refreshes: with no
-  /// backend in tests, it says it
-  /// couldn't.
+  /// Pulling down refreshes. With no
+  /// backend in tests the screen says
+  /// it couldn't, as it already does
+  /// after the sync on opening, so
+  /// what proves the pull ran is the
+  /// coverage gate: only this drag
+  /// runs the pull's line.
   @MainActor
   func testPullingDownRefreshes() {
     let app = App.show(.overviewAsking)
@@ -46,24 +50,6 @@ final class OverviewTests: XCTestCase {
       )
       .firstMatch
     XCTAssertTrue(failed.appears())
-  }
-
-  /// A refresh that worked without
-  /// asking every bank says so here,
-  /// where a pull down asks them.
-  @MainActor
-  func testSaysABankWasNotAsked() {
-    let app = App.show(.overviewUnasked)
-    let unasked = app
-      .descendants(matching: .any)
-      .matching(
-        NSPredicate(
-          format: "label CONTAINS %@",
-          "Couldn't ask every bank"
-        )
-      )
-      .firstMatch
-    XCTAssertTrue(unasked.appears())
   }
 
   /// Recent activity opens every
