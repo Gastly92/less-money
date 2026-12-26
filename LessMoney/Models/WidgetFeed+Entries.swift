@@ -41,7 +41,8 @@ extension WidgetFeed {
     return Self(
       isOn: isOn,
       updated: now,
-      rows: made
+      rows: made,
+      detail: Detail(hides: hidesDetails)
     )
   }
 
@@ -76,8 +77,25 @@ extension WidgetFeed {
       isOn: isOn,
       updated: time > 0 ? good : updated,
       rows: rows,
-      problem: marks[last]
+      problem: marks[last],
+      detail: detail,
+      setup: setup
     )
+  }
+
+  /// The setting that names the saved
+  /// token with a made-up ID
+  /// (`WidgetFeed.setup`), kept by
+  /// `Refresher`.
+  static let setupKey = "pairingSetup"
+
+  /// This feed as for the saved token
+  /// `setup` names (nil or empty: none).
+  func tagged(_ setup: String?) -> Self {
+    var next = self
+    next.setup = setup?.isEmpty == false
+      ? setup : nil
+    return next
   }
 
   /// Whether `old`, if the widget still
@@ -91,6 +109,21 @@ extension WidgetFeed {
     else { return false }
     return !isOn
       || old.showsDetails && !showsDetails
+  }
+
+  /// Whether this asks for less to show
+  /// than `old` allows, whatever rows
+  /// either has: off where `old` is on,
+  /// or hiding details `old` shows. The
+  /// widget fetches rows itself under the
+  /// saved feed's settings, so a change
+  /// like this that can't be saved must
+  /// not leave `old` in place.
+  func tightens(_ old: Self?) -> Bool {
+    guard let old, old.isOn else {
+      return false
+    }
+    return !isOn || hides && !old.hides
   }
 
   /// Whether any row has a payee or amount.

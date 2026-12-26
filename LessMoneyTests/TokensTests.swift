@@ -6,81 +6,142 @@ import XCTest
 /// use.
 @MainActor
 final class TokensTests: XCTestCase {
-  /// What the fake Keychain was asked.
-  private var added: [String: Any] = [:]
-  private var asked: [String: Any] = [:]
+  private let group = WidgetFeed.group
+  /// What the fake Keychain holds, by
+  /// access group ("own": the app's).
+  private var held: [String: Data] = [:]
+  /// The groups it won't save in.
+  private var refused: Set<String> = []
+  private var added: [[String: Any]] = []
   private var removed = 0
 
-  private func keychain(
-    status: OSStatus = errSecSuccess,
-    holds: Data? = nil
-  ) -> Keychain {
+  private func place(
+    _ query: CFDictionary
+  ) -> String? {
+    let fields = query as? [String: Any]
+    return fields?[
+      kSecAttrAccessGroup as String
+    ] as? String
+  }
+
+  private func keychain() -> Keychain {
     Keychain(
       add: { query, _ in
-        self.added = query as? [String: Any]
-          ?? [:]
-        return status
+        let fields = query
+          as? [String: Any] ?? [:]
+        self.added.append(fields)
+        let place = self.place(query)
+          ?? "own"
+        if self.refused.contains(place) {
+          return errSecMissingEntitlement
+        }
+        self.held[place] = fields[
+          kSecValueData as String
+        ] as? Data
+        return errSecSuccess
       },
       copy: { query, found in
-        self.asked = query as? [String: Any]
-          ?? [:]
-        found?.pointee = holds.map {
+        let data = self.place(query).map {
+          self.held[$0]
+        } ?? self.held.values.first
+        found?.pointee = data.map {
           $0 as CFTypeRef
         }
-        return holds == nil
-          ? errSecItemNotFound : status
+        return data == nil
+          ? errSecItemNotFound
+          : errSecSuccess
       },
       remove: { _ in
         self.removed += 1
+        self.held = [:]
         return errSecSuccess
       }
     )
   }
 
-  func testSavesOnThisPhoneOnly() {
+  func testSavesWhereTheWidgetReads()
+    throws {
     let keys = keychain()
     XCTAssertTrue(keys.save("t0"))
+    let sent = try XCTUnwrap(added.last)
+    XCTAssertEqual(added.count, 1)
     XCTAssertEqual(
-      added[kSecValueData as String]
+      sent[kSecValueData as String]
         as? Data,
       Data("t0".utf8)
     )
     XCTAssertEqual(
-      added[kSecAttrAccessible as String]
+      sent[kSecAttrAccessible as String]
         as? String,
       "cku"
     )
     XCTAssertEqual(
-      added[kSecAttrAccount as String]
+      sent[kSecAttrAccount as String]
         as? String,
       "backendToken"
     )
+    XCTAssertEqual(
+      held, [group: Data("t0".utf8)]
+    )
     // An older token goes first.
     XCTAssertEqual(removed, 1)
+    XCTAssertEqual(keys.read(), "t0")
+    XCTAssertEqual(
+      SharedToken.read(
+        SharedToken.shared
+      ) { _, found in
+        found?.pointee =
+          self.held[self.group].map {
+            $0 as CFTypeRef
+          }
+        return errSecSuccess
+      },
+      "t0"
+    )
+  }
+
+  /// A build without the App Group keeps
+  /// the token in the app's own place.
+  func testSavesWithoutTheGroup() {
+    refused = [group]
+    let keys = keychain()
+    XCTAssertTrue(keys.save("t0"))
+    XCTAssertEqual(
+      held, ["own": Data("t0".utf8)]
+    )
+    XCTAssertEqual(keys.read(), "t0")
   }
 
   func testSaveCanFail() {
-    let keys = keychain(
-      status: errSecDuplicateItem
-    )
-    XCTAssertFalse(keys.save("t0"))
-  }
-
-  func testReads() {
-    let keys = keychain(
-      holds: Data("t0".utf8)
-    )
-    XCTAssertEqual(keys.read(), "t0")
-    let returns = asked[
-      kSecReturnData as String
-    ] as? Bool
-    XCTAssertTrue(returns ?? false)
+    refused = [group, "own"]
+    XCTAssertFalse(keychain().save("t0"))
     XCTAssertNil(keychain().read())
   }
 
+  /// A token saved before the widget read
+  /// it is copied to where the widget
+  /// can, with no need to enter it again.
+  func testReadSharesAnOlderToken() {
+    held = ["own": Data("t0".utf8)]
+    let keys = keychain()
+    XCTAssertEqual(keys.read(), "t0")
+    XCTAssertEqual(
+      held[group], Data("t0".utf8)
+    )
+    XCTAssertNotNil(held["own"])
+    XCTAssertEqual(added.count, 1)
+    XCTAssertEqual(keys.read(), "t0")
+    XCTAssertEqual(added.count, 1)
+  }
+
   func testDeletes() {
+    held = [
+      "own": Data("t0".utf8),
+      group: Data("t0".utf8),
+    ]
     keychain().delete()
     XCTAssertEqual(removed, 1)
+    XCTAssertNil(keychain().read())
   }
 
   func testMemory() {

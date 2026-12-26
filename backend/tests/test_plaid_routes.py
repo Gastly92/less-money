@@ -1,6 +1,7 @@
 """The Plaid routes: who gets in, CORS for
 the setup page, and what each sends back.
 Plaid and Key Vault are faked."""
+import datetime
 import json
 import os
 import unittest
@@ -814,6 +815,142 @@ class Refresh(Base):
         self.env = "production"
         self.assertEqual(
             self.asked(), [("B2", True)])
+
+
+def raw(ident, date, pending=False):
+    """A transaction as Plaid sends it."""
+    return {
+        "transaction_id": ident,
+        "account_id": "acct",
+        "name": "Shop " + ident,
+        "amount": 4.5,
+        "iso_currency_code": "USD",
+        "date": date,
+        "pending": pending,
+    }
+
+
+class Recent(Base):
+    def setUp(self):
+        super().setUp()
+        self.patch(
+            "lessmoney.api.today",
+            return_value=datetime.date(
+                2026, 1, 31))
+        self.found = {
+            "access-a": [
+                raw("t2", "2026-01-30"),
+                raw("t9", "2026-01-29"),
+            ],
+            "access-b": [
+                raw("t1", "2026-01-30",
+                    pending=True),
+            ],
+        }
+        self.gets = self.patch(
+            "lessmoney.plaid.recent",
+            side_effect=self.get)
+
+    def get(self, access, *_):
+        found = self.found[access]
+        if isinstance(found, Exception):
+            raise found
+        return found
+
+    def test_newest_across_items(self):
+        _, body = call(api.recent, {})
+        self.assertEqual(body["items"], [
+            {"item": "A1"}, {"item": "B2"}])
+        rows = body["transactions"]
+        # Newest first; the same day by ID.
+        self.assertEqual(
+            [r["id"] for r in rows],
+            ["t1", "t2", "t9"])
+        # Only what the widget shows.
+        self.assertEqual(rows[0], {
+            "id": "t1",
+            "payee": "Shop t1",
+            "amount": "-4.5",
+            "currency": "USD",
+            "date": "2026-01-30",
+            "pending": True,
+        })
+        self.assertEqual(
+            self.gets.call_args_list, [
+                mock.call(
+                    "access-a",
+                    "2026-01-01",
+                    "2026-02-01",
+                    api.RECENT),
+                mock.call(
+                    "access-b",
+                    "2026-01-01",
+                    "2026-02-01",
+                    api.RECENT),
+            ])
+
+    def test_keeps_the_newest_few(self):
+        self.found["access-a"] = [
+            raw(f"a{n:02}", "2026-01-20")
+            for n in range(api.RECENT)]
+        _, body = call(api.recent, {})
+        rows = body["transactions"]
+        self.assertEqual(
+            len(rows), api.RECENT)
+        self.assertEqual(rows[0]["id"], "t1")
+        self.assertEqual(
+            rows[-1]["id"], "a14")
+
+    def test_item_errors(self):
+        self.found["access-a"] = \
+            plaid.PlaidError(
+                "ITEM_LOGIN_REQUIRED", 400)
+        self.found["access-b"] = \
+            plaid.PlaidError(
+                "PRODUCT_NOT_READY", 400)
+        _, body = call(api.recent, {})
+        self.assertEqual(body, {
+            "items": [
+                {"item": "A1",
+                 "error": "reconnect"},
+                {"item": "B2",
+                 "error": "preparing"},
+            ],
+            "transactions": [],
+        })
+        self.found["access-b"] = \
+            plaid.PlaidError("UNREACHABLE")
+        _, body = call(api.recent, {})
+        self.assertEqual(
+            body["items"][1]["error"],
+            "unavailable")
+
+    def test_token_gone(self):
+        del self.tokens["A1"]
+        _, body = call(api.recent, {})
+        self.assertEqual(body["items"], [
+            {"item": "A1",
+             "error": "unavailable"},
+            {"item": "B2"},
+        ])
+        self.assertEqual(
+            [r["id"] for r in
+             body["transactions"]], ["t1"])
+
+    def test_needs_the_token(self):
+        res, _ = call(
+            api.recent, {}, headers={})
+        self.assertEqual(
+            res.status_code, 401)
+        self.gets.assert_not_called()
+
+
+class Today(unittest.TestCase):
+    def test_is_utc(self):
+        self.assertEqual(
+            api.today(),
+            datetime.datetime.now(
+                datetime.timezone.utc).date())
 
 
 if __name__ == "__main__":

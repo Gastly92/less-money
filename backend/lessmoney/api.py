@@ -23,6 +23,8 @@ import logging
 import os
 import threading
 import time
+from datetime import datetime, timedelta
+from datetime import timezone
 
 import azure.functions as func
 
@@ -51,6 +53,13 @@ GONE = (
 # be asked again (`refresh`). Plaid bills
 # each ask on a paid plan.
 REFRESH_WAIT = 300
+# What `recent` gives: this many
+# transactions, from this many days back.
+RECENT = 16
+RECENT_DAYS = 30
+# Plaid's answer while it's still getting
+# a new Item's transactions.
+NOT_READY = "PRODUCT_NOT_READY"
 # When each Item was last asked, by this
 # instance's clock. Requests run on
 # several threads.
@@ -452,3 +461,60 @@ def refresh(body: dict) -> tuple:
     return 200, {"items": [
         refresh_one(item)
         for item in sorted(linked())]}
+
+
+def today():
+    """The day now, in UTC."""
+    return datetime.now(timezone.utc).date()
+
+
+def recent_one(item: str, start: str,
+               end: str) -> tuple:
+    """(the Item's status, its rows)."""
+    access = vault.item_token(item)
+    if not access:
+        return {"item": item,
+                "error": "unavailable"}, []
+    try:
+        found = plaid.recent(
+            access, start, end, RECENT)
+    except plaid.PlaidError as err:
+        return {"item": item, "error": {
+            RECONNECT: "reconnect",
+            NOT_READY: "preparing",
+        }.get(err.code, "unavailable")}, []
+    return {"item": item}, [
+        feed.row(t) for t in found]
+
+
+@route
+def recent(body: dict) -> tuple:
+    """POST /api/recent: the newest
+    RECENT transactions across every
+    linked Item, newest first, for the
+    widget, which keeps no cursors and
+    stores nothing else. Only what it
+    shows: no accounts, no balances.
+    Per Item, `error` is `reconnect` or
+    `unavailable`, as for sync, or
+    `preparing` while Plaid is still
+    getting its transactions: the rows
+    then lack that Item's."""
+    day = today()
+    # A day ahead: the bank's day may be
+    # past UTC's.
+    start = (day - timedelta(
+        days=RECENT_DAYS)).isoformat()
+    end = (day + timedelta(
+        days=1)).isoformat()
+    items, rows = [], []
+    for item in sorted(linked()):
+        status, found = recent_one(
+            item, start, end)
+        items.append(status)
+        rows += found
+    return 200, {
+        "items": items,
+        "transactions": feed.newest(
+            rows, RECENT),
+    }

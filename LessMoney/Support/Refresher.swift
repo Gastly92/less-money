@@ -86,6 +86,24 @@ final class Refresher {
     defaults.removeObject(
       forKey: AskPhase.key
     )
+    // A token saved before 0.7.5 has no
+    // ID yet.
+    let key = WidgetFeed.setupKey
+    if pairing != nil,
+      defaults.string(forKey: key) == nil {
+      name(saved: true)
+    }
+  }
+
+  /// Gives the saved token a new made-up
+  /// ID, or none without one: what the
+  /// widget fetched for another token is
+  /// then never shown (`WidgetFeed.fits`).
+  private func name(saved: Bool) {
+    defaults.set(
+      saved ? UUID().uuidString : nil,
+      forKey: WidgetFeed.setupKey
+    )
   }
 
   /// The saved token and its address, read
@@ -128,10 +146,12 @@ final class Refresher {
     defaults.removeObject(
       forKey: SyncResult.askedKey
     )
-    return tokens.save(
+    let saved = tokens.save(
       Pairing(address: url, token: trimmed)
         .record
     )
+    name(saved: saved)
+    return saved
   }
 
   /// Forgets the token and how the last
@@ -139,6 +159,7 @@ final class Refresher {
   func removeToken() {
     setup += 1
     tokens.delete()
+    name(saved: false)
     defaults.removeObject(
       forKey: SyncResult.key
     )

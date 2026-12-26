@@ -181,16 +181,7 @@ struct BankStatus {
   /// The backend's address from what was
   /// typed: https only, with a host.
   static func url(_ text: String) -> URL? {
-    let trimmed = text.trimmingCharacters(
-      in: .whitespacesAndNewlines
-    )
-    guard let url = URL(string: trimmed),
-      url.scheme == "https",
-      url.host() != nil
-    else {
-      return nil
-    }
-    return url
+    Pairing.url(text)
   }
 
   /// Whether `token` can be saved with

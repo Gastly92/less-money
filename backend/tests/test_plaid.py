@@ -327,6 +327,24 @@ class Calls(Base):
         self.assertEqual(
             body, {"access_token": "acc"})
 
+    def test_recent(self):
+        web = self.fake((200, {
+            "transactions": [{"x": 1}]}))
+        found = plaid.recent(
+            "acc", "2026-01-01",
+            "2026-01-31", 16)
+        self.assertEqual(found, [{"x": 1}])
+        path, body = web.sent[0][1:3]
+        self.assertTrue(path.endswith(
+            "/transactions/get"))
+        self.assertEqual(body, {
+            "access_token": "acc",
+            "start_date": "2026-01-01",
+            "end_date": "2026-01-31",
+            "options": {
+                "count": 16, "offset": 0},
+        })
+
     def test_reset_login(self):
         web = self.fake((200, {}))
         plaid.reset_login("a")

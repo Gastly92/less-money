@@ -420,9 +420,60 @@ parts:
    buttons are inactive, and a wake
    works after first unlock.
 
-Roadmap 7 is built. What's left of it is
-the day-long check on the phone (part 3)
-and whether to wake with the widget off.
+5. The widget refreshing itself (0.7.5).
+   On 2026-12-25 the widget went from
+   9:35 AM to past 3:48 PM Pacific with
+   no update: Background App Refresh
+   was on and Low Power Mode off, but
+   the app had been swiped away, and
+   iOS gives a swiped-away app no wakes
+   until it's opened again. The
+   maintainer wants refreshes without
+   the app in the app switcher, at
+   times iOS picks, keeping the
+   widget's button. So the widget
+   extension now fetches for itself
+   when iOS reloads it
+   (`docs/ROADMAP.md`, 7, "The widget
+   refreshing itself";
+   `docs/BACKEND.md`, "The app"): `POST
+   /api/recent`, then `POST
+   /api/refresh`, at most every two
+   hours, with the token read from the
+   Keychain in the App Group's access
+   group.
+   - To prove on the phone: open 0.7.5
+     once (that copies the saved token
+     to where the widget reads it),
+     swipe it away, and note the
+     widget's Updated times over a day.
+   - Not known until then: how often
+     iOS reloads the widget, whether
+     the copied token reads from the
+     widget, and whether ten seconds a
+     call is enough there.
+   - Each fetch asks the banks, which
+     paid Plaid plans bill per request
+     (the Trial doesn't). Wakes and the
+     widget share one pace, so
+     together at most 12 a day per
+     bank; refreshes the user starts
+     come on top.
+   - The background wakes (part 3) stay
+     until this is proven; then decide
+     whether to remove them. `Wake.plan`
+     drops iOS's refusal to schedule
+     without recording it.
+   - The backend half must be deployed
+     (merged to `main`) before the
+     widget's fetch can work; until
+     then `recent` answers 404 and the
+     widget keeps the app's feed.
+
+What's left of roadmap 7 is that check
+on the phone, whether to wake with the
+widget off, and whether the widget's
+button works after a swipe-away.
 
 ## After that: roadmap 8, linking in the app
 

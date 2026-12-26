@@ -88,6 +88,91 @@ final class WakeTests: XCTestCase {
       to: "refresh"
     )
     XCTAssertEqual(asks.count, 1)
+    // The feed names the saved token by
+    // its made-up ID.
+    XCTAssertNotNil(feed?.setup)
+    XCTAssertEqual(
+      feed?.setup,
+      rig.defaults.string(
+        forKey: WidgetFeed.setupKey
+      )
+    )
+  }
+
+  /// A wake that can't claim its turn
+  /// (the lock is held) sends nothing.
+  func testAWakeWithoutAClaimDoesNothing()
+    async throws {
+    let path = try XCTUnwrap(
+      rig.fetches.lock?.path
+    )
+    let held = open(
+      path, O_CREAT | O_RDWR, 0o644
+    )
+    defer { close(held) }
+    XCTAssertEqual(flock(held, LOCK_EX), 0)
+    let web = RoutedWeb(asks: [], syncs: [])
+    try await rig.wake(web).run(now: now)
+    let sent = await web.sent
+    XCTAssertTrue(sent.isEmpty)
+    XCTAssertEqual(flock(held, LOCK_UN), 0)
+  }
+
+  /// The widget's own fetch and the wakes
+  /// share one pace: a wake within two
+  /// hours of the widget's try sends
+  /// nothing but still asks for the next,
+  /// and one that runs, even if it
+  /// fails, makes the widget wait.
+  func testWakesAndTheWidgetShareAPace()
+    async throws {
+    XCTAssertTrue(
+      rig.fetches.claim(
+        now - 600, every: Wake.gap
+      )
+    )
+    let web = RoutedWeb(asks: [], syncs: [])
+    let woken = try rig.wake(web)
+    await woken.run(now: now)
+    var sent = await web.sent
+    XCTAssertTrue(sent.isEmpty)
+    XCTAssertEqual(
+      rig.begins, [now + Wake.gap]
+    )
+    let later = now - 600 + Wake.gap
+    await woken.run(now: later)
+    sent = await web.sent
+    XCTAssertFalse(sent.isEmpty)
+    XCTAssertEqual(
+      rig.fetches.paced, later
+    )
+    // The widget, ten minutes on.
+    let app = WidgetFeed(
+      isOn: true,
+      updated: now - Wake.gap * 3,
+      rows: [],
+      detail: .shown,
+      setup: "s0"
+    )
+    try rig.file.write(app)
+    rig.fetches.write(
+      Fetched(seen: Fetched.stamp(of: app))
+    )
+    let quiet = TestWeb([])
+    let fetch = FeedFetch(
+      feeds: rig.file,
+      fetches: rig.fetches,
+      record: { "https://x.example\nt0" },
+      transport: quiet
+    )
+    let next = await fetch.run(
+      now: later + 600
+    )
+    XCTAssertEqual(
+      next, later + FeedFetch.gap
+    )
+    let asked = await quiet.sent
+    XCTAssertTrue(asked.isEmpty)
   }
 
   /// With the widget off a wake sends

@@ -145,6 +145,21 @@ and the app token, never data in a URL:
   Plaid may have taken it.
   Plaid bills this per request outside
   the Trial.
+- `recent`: the sixteen newest
+  transactions across every bank, newest
+  first, from the last 30 days
+  (`/transactions/get`, part of
+  Transactions, which Plaid bills by the
+  bank, not the request). For the
+  widget, which keeps no cursors: only
+  what it shows (payee, amount,
+  currency, day, pending), no accounts
+  or balances. Per bank, `error` is
+  `reconnect` or `unavailable`, or
+  `preparing` while Plaid is still
+  getting its transactions; the rows
+  then lack that bank's, so the widget
+  keeps what it has.
 
 ### Real banks (roadmap 6)
 
@@ -328,6 +343,60 @@ removing banks stays on the setup page
 until roadmap 8 moves it into the app.
 With no bank linked, the overview is
 empty and opens the Bank screen.
+
+The widget also refreshes by itself
+(0.7.5, `FeedFetch`), whether or not the
+app is running: when iOS reloads it, at
+most every two hours counting the app's
+own refreshes, and only while it's
+turned on, it calls `recent`, keeps
+those rows in its own file in the App
+Group (`Fetched`), then calls `refresh`
+so the next reload has the banks'
+newest. For that the Keychain record is
+kept in the App Group's access group
+(`SharedToken`), same protection, where
+the widget can read it; a record 0.7.4
+saved is copied there the first time
+the app reads it. The widget shows its
+own rows only when they're newer than
+the app's feed and were fetched under
+the same setting for details and for
+the same saved token, which the app
+names in its feed with a made-up ID,
+new each time a token is saved
+(`WidgetFeed.fits`); it never writes
+the app's feed or opens the store. A
+failed call, or a bank that didn't
+answer, keeps what it had. When the
+rows come back it checks the app's
+feed and the Keychain record again: if
+the widget was turned off, details
+were hidden or shown, or the token
+changed meanwhile, it drops them and
+doesn't ask the banks. The app drops
+the widget's rows itself as it saves
+such a change (`FeedWriter`), and if a
+change that hides more can't be saved,
+counts them as shown; a change that
+asks for less to show (off, or details
+hidden) and can't be saved never
+leaves the old feed in place, rows or
+not, since the widget fetches under the
+saved feed's settings. Background wakes
+and the widget share one pace: each
+claims its turn under a file lock
+beside the widget's file
+(`FetchFile.claim`), which is kept when
+the widget is turned off and never
+waits (a turn that can't be claimed or
+noted is skipped), and neither
+runs within two hours of the other, so
+together they ask the banks at most 12
+times a day. A
+refresh the user starts (opening the
+app, Refresh now, the widget's button)
+isn't held back.
 
 ### Setting it up (from the iPhone)
 

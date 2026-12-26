@@ -62,8 +62,12 @@ struct FeedMoment: TimelineEntry {
   let feed: WidgetFeed?
 }
 
-/// Reads the feed; the app reloads the
-/// widget whenever it writes one.
+/// Shows the app's feed or what the
+/// widget fetched itself, whichever is
+/// newer (`WidgetFeed.current`). The app
+/// reloads the widget whenever it writes
+/// a feed; iOS reloads it through the
+/// day, when it fetches (`FeedFetch`).
 struct FeedProvider: TimelineProvider {
   func placeholder(
     in context: Context
@@ -81,7 +85,7 @@ struct FeedProvider: TimelineProvider {
     let now = Date.now
     let feed = context.isPreview
       ? .sample(at: now)
-      : FeedFile.shared.read()
+      : WidgetFeed.current
     completion(
       FeedMoment(date: now, feed: feed)
     )
@@ -89,17 +93,28 @@ struct FeedProvider: TimelineProvider {
 
   func getTimeline(
     in context: Context,
-    completion: @escaping (
+    completion: @escaping @Sendable (
       Timeline<FeedMoment>
     ) -> Void
   ) {
-    let feed = FeedFile.shared.read()
-    let moments = WidgetFeed.redraws(
-      of: feed, from: .now
-    )
-    .map { FeedMoment(date: $0, feed: feed) }
-    completion(
-      Timeline(entries: moments, policy: .never)
-    )
+    Task { @MainActor in
+      let next = await FeedFetch.live
+        .run(now: .now)
+      let feed = WidgetFeed.current
+      let moments = WidgetFeed.redraws(
+        of: feed, from: .now
+      )
+      .map {
+        FeedMoment(date: $0, feed: feed)
+      }
+      let policy = next.map(
+        TimelineReloadPolicy.after
+      ) ?? .never
+      completion(
+        Timeline(
+          entries: moments, policy: policy
+        )
+      )
+    }
   }
 }

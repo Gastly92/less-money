@@ -232,6 +232,11 @@ final class RefresherTests: XCTestCase,
       )
     )
     XCTAssertNil(refresher.pairing)
+    XCTAssertNil(
+      defaults.string(
+        forKey: WidgetFeed.setupKey
+      )
+    )
   }
 
   /// Only the saved record counts: an

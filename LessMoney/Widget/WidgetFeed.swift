@@ -8,11 +8,12 @@ import Foundation
 /// IDs). With details hidden, it leaves out
 /// payees and amounts too. Compiled into
 /// the app and the widget.
-struct WidgetFeed: Codable, Equatable {
+struct WidgetFeed: Codable, Equatable,
+  Sendable {
   /// One transaction as the widget shows
   /// it.
   struct Row: Codable, Equatable,
-    Identifiable {
+    Identifiable, Sendable {
     let id: String
     /// Nil when details are hidden.
     let payee: String?
@@ -38,7 +39,8 @@ struct WidgetFeed: Codable, Equatable {
   }
 
   /// Why the rows may be behind.
-  enum Problem: String, Codable {
+  enum Problem: String, Codable,
+    Sendable {
     /// The last refresh failed: the rows
     /// are the last ones saved.
     case failed
@@ -46,6 +48,16 @@ struct WidgetFeed: Codable, Equatable {
     /// is still getting a new bank's
     /// transactions.
     case preparing
+  }
+
+  /// Whether rows have payees and
+  /// amounts.
+  enum Detail: String, Codable, Sendable {
+    case shown, hidden
+
+    init(hides: Bool) {
+      self = hides ? .hidden : .shown
+    }
   }
 
   /// What the widget draws.
@@ -86,6 +98,39 @@ struct WidgetFeed: Codable, Equatable {
   /// Nil when all is well (and in feeds
   /// saved before 0.6.3).
   var problem: Problem?
+  /// Whether payees and amounts are left
+  /// out (nil in feeds saved before
+  /// 0.7.5).
+  var detail: Detail?
+  /// Which saved token the rows are for:
+  /// a made-up ID, new each time one is
+  /// saved, never the token (nil with
+  /// none, and in feeds saved before
+  /// 0.7.5).
+  var setup: String?
+
+  /// Whether this, fetched by the widget,
+  /// may show in place of the app's
+  /// feed: only with the widget on, for
+  /// the same saved token and the same
+  /// setting for details.
+  func fits(_ app: Self) -> Bool {
+    app.isOn && setup != nil
+      && setup == app.setup
+      && hides == app.hides
+  }
+
+  /// Whether it leaves payees and amounts
+  /// out. A feed that doesn't say does,
+  /// unless a row shows one.
+  var hides: Bool {
+    if let detail {
+      return detail == .hidden
+    }
+    return !rows.contains {
+      $0.payee != nil || $0.amountText != nil
+    }
+  }
 
   /// Made-up transactions for the widget
   /// gallery's preview, as of `now`.

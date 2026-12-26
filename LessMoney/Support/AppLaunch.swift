@@ -63,7 +63,10 @@ struct AppLaunch {
       ? Self.cleanDefaults() : .standard
     writer = testing
       ? Self.feed(for: screen)
-      : FeedWriter(store: FeedFile.shared)
+      : FeedWriter(
+        store: FeedFile.shared,
+        fetches: .shared
+      )
     refresher = testing
       ? Self.offline(screen, defaults)
       : Refresher(
