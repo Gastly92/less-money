@@ -83,19 +83,26 @@ final class FetchRig {
 
   /// Saves what the widget keeps after
   /// it has seen the app's feed as it is
-  /// now: last tried `ago` seconds
-  /// before now (nil: never).
+  /// now.
   func seen(
-    tried ago: TimeInterval? = nil,
     feed: WidgetFeed? = nil
   ) throws {
     let app = try XCTUnwrap(feeds.read())
     fetches.write(
       Fetched(
-        tried: ago.map { now - $0 }
-          ?? .distantPast,
         feed: feed,
         seen: Fetched.stamp(of: app)
+      )
+    )
+  }
+
+  /// Notes an automatic refresh `ago`
+  /// seconds before now, whatever was
+  /// noted before.
+  func paced(_ ago: TimeInterval) {
+    XCTAssertTrue(
+      fetches.claim(
+        now - ago, every: -.infinity
       )
     )
   }

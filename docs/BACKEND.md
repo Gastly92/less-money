@@ -378,12 +378,20 @@ doesn't ask the banks. The app drops
 the widget's rows itself as it saves
 such a change (`FeedWriter`), and if a
 change that hides more can't be saved,
-counts them as shown. Background wakes
+counts them as shown; a change that
+asks for less to show (off, or details
+hidden) and can't be saved never
+leaves the old feed in place, rows or
+not, since the widget fetches under the
+saved feed's settings. Background wakes
 and the widget share one pace: each
-notes its time in the widget's file,
-and neither runs within two hours of
-the other, so together they ask the
-banks at most 12 times a day. A
+claims its turn under a file lock
+beside the widget's file
+(`FetchFile.claim`), which is kept when
+the widget is turned off, and neither
+runs within two hours of the other, so
+together they ask the banks at most 12
+times a day. A
 refresh the user starts (opening the
 app, Refresh now, the widget's button)
 isn't held back.

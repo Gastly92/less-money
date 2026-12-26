@@ -86,9 +86,7 @@ final class FetchPrivacyTests: XCTestCase {
     ]
     for change in changes {
       rig.fetches.write(
-        Fetched(
-          tried: now, feed: detailed
-        )
+        Fetched(feed: detailed, seen: "s")
       )
       let saved = writer(
         rig.feeds, rig.fetches
@@ -97,13 +95,11 @@ final class FetchPrivacyTests: XCTestCase {
       XCTAssertEqual(saved, .done)
       XCTAssertEqual(
         rig.fetches.read(),
-        Fetched(tried: now)
+        Fetched(seen: "s")
       )
     }
     // One that still fits stays.
-    let kept = Fetched(
-      tried: now, feed: detailed
-    )
+    let kept = Fetched(feed: detailed)
     rig.fetches.write(kept)
     _ = writer(rig.feeds, rig.fetches)
       .save { self.rig.feed(age: 60) }
@@ -112,28 +108,97 @@ final class FetchPrivacyTests: XCTestCase {
 
   /// The app's feed has no rows, the
   /// widget shows its own with details,
-  /// and hiding them can't be saved: the
-  /// widget's rows still go, so nothing
-  /// hidden shows.
-  func testFailedChangeDropsFetchedRows() {
+  /// and hiding them, or turning the
+  /// widget off, can't be saved: the
+  /// widget's rows go, the old feed goes
+  /// with its setting, and the widget is
+  /// redrawn. A fetch after that finds
+  /// no feed to fetch under.
+  func testFailedChangeLeavesNoOldSetting()
+    async {
+    let changes = [
+      rig.feed(age: 0, hides: true),
+      rig.feed(age: 0, isOn: false),
+    ]
+    for change in changes {
+      let store = FakeStore()
+      store.feed = rig.feed(age: 60)
+      rig.fetches.write(
+        Fetched(feed: detailed)
+      )
+      reloads = 0
+      let saved = writer(store, rig.fetches)
+        .save { change }
+      XCTAssertEqual(saved, .done)
+      XCTAssertEqual(reloads, 1)
+      XCTAssertNil(rig.fetches.read()?.feed)
+      XCTAssertNil(store.feed)
+    }
+    // The widget's next run: the feed
+    // file is gone, as the store's was.
+    let web = TestWeb([])
+    let next = await rig.fetch(web)
+      .run(now: now + FeedFetch.gap * 3)
+    XCTAssertNil(next)
+    XCTAssertNil(rig.fetches.read())
+    let sent = await web.sent
+    XCTAssertTrue(sent.isEmpty)
+  }
+
+  /// With no rows in either file, a
+  /// tighter setting that can't be saved
+  /// still removes the old one; if that
+  /// fails too, the save says so.
+  func testTighterSettingNeedsNoRows() {
+    let store = FakeStore()
+    store.feed = rig.feed(age: 60)
+    let hidden = rig.feed(
+      age: 0, hides: true
+    )
+    XCTAssertTrue(
+      hidden.tightens(store.feed)
+    )
+    XCTAssertFalse(
+      rig.feed(age: 0).tightens(hidden)
+    )
+    XCTAssertFalse(hidden.tightens(nil))
+    let off = rig.feed(age: 0, isOn: false)
+    XCTAssertFalse(hidden.tightens(off))
+    store.clears = false
+    var saved = writer(store, rig.fetches)
+      .save { hidden }
+    XCTAssertEqual(saved, .exposed)
+    store.clears = true
+    saved = writer(store, rig.fetches)
+      .save { hidden }
+    XCTAssertEqual(saved, .done)
+    XCTAssertNil(store.feed)
+  }
+
+  /// A change that isn't tighter (another
+  /// token) and can't be saved keeps the
+  /// app's feed, but the widget's rows
+  /// are dropped and it's redrawn.
+  func testFailedOtherChangeRedraws() {
     let store = FakeStore()
     store.feed = rig.feed(age: 60)
     rig.fetches.write(
-      Fetched(tried: now, feed: detailed)
+      Fetched(feed: detailed)
     )
     let saved = writer(store, rig.fetches)
       .save {
-        self.rig.feed(age: 0, hides: true)
+        self.rig.feed(age: 0, setup: "s1")
       }
     XCTAssertEqual(saved, .kept)
+    XCTAssertEqual(reloads, 1)
     XCTAssertNil(rig.fetches.read()?.feed)
-    XCTAssertEqual(
-      WidgetFeed.shown(
-        app: store.feed,
-        fetched: rig.fetches.read()?.feed
-      ),
-      store.feed
-    )
+    // Nothing dropped, nothing redrawn.
+    let again = writer(store, rig.fetches)
+      .save {
+        self.rig.feed(age: 0, setup: "s1")
+      }
+    XCTAssertEqual(again, .kept)
+    XCTAssertEqual(reloads, 1)
   }
 
   /// If the widget's rows can't be
@@ -151,9 +216,7 @@ final class FetchPrivacyTests: XCTestCase {
     let fetches = FetchFile(
       url: folder.appending(path: "f.json")
     )
-    fetches.write(
-      Fetched(tried: now, feed: detailed)
-    )
+    fetches.write(Fetched(feed: detailed))
     try lock(true)
     defer { try? lock(false) }
     let store = FakeStore()

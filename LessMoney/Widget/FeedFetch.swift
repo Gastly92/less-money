@@ -15,8 +15,9 @@ import Security
 /// Only with the widget on, and at most
 /// once in `gap`, counting the app's own
 /// refreshes and its background wakes
-/// (`Wake`, which notes each in the same
-/// file). A reload the app asked for by
+/// (`Wake`): each claims its turn in one
+/// place (`FetchFile.claim`). A reload
+/// the app asked for by
 /// changing a setting or the token never
 /// waits on the network, and a fetch
 /// that ends after such a change is
@@ -82,25 +83,22 @@ struct FeedFetch {
       // (or the widget is new): draw
       // that now, fetch a little later.
       // What was fetched before goes.
-      fetches.write(
-        Fetched(
-          tried: last?.tried
-            ?? .distantPast,
-          seen: stamp
-        )
-      )
+      fetches.write(Fetched(seen: stamp))
       return now + Self.soon
     }
     let due = max(
-      last?.tried ?? .distantPast,
+      fetches.paced ?? .distantPast,
       app.updated
     ) + Self.gap
     if now < due {
       return due
     }
+    // Claimed last, so that only a fetch
+    // that goes out counts; a wake that
+    // claimed just now leaves none.
     if let saved = record(),
-      let pairing = Pairing(record: saved) {
-      fetches.stamp(now)
+      let pairing = Pairing(record: saved),
+      fetches.claim(now, every: Self.gap) {
       await fetch(
         with: pairing,
         saved: saved,
@@ -164,7 +162,6 @@ struct FeedFetch {
       )
       fetches.write(
         Fetched(
-          tried: now,
           feed: feed,
           seen: Fetched.stamp(of: app)
         )

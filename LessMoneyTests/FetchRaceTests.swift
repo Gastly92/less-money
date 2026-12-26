@@ -19,6 +19,7 @@ final class FetchRaceTests: XCTestCase {
   ) async throws -> [URLRequest] {
     try rig.app(age: FeedFetch.gap)
     try rig.seen()
+    rig.paced(FeedFetch.gap)
     let web = HeldWeb()
     let fetch = rig.fetch(web)
     let time = now

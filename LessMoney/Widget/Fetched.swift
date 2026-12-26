@@ -7,9 +7,6 @@ import Foundation
 /// the app's feed stays the app's, so a
 /// fetch can never undo a setting.
 struct Fetched: Codable, Equatable {
-  /// When the widget last tried, whether
-  /// or not it worked.
-  var tried: Date
   /// What it last got: on, without a
   /// problem, dated when it was fetched.
   var feed: WidgetFeed?
@@ -28,8 +25,12 @@ struct Fetched: Codable, Equatable {
   }
 }
 
-/// `Fetched` on disk.
-struct FetchFile {
+/// `Fetched` on disk, and beside it when
+/// an automatic refresh last ran (the
+/// widget's own, or a background wake),
+/// which outlasts the widget being
+/// turned off.
+struct FetchFile: Sendable {
   /// The shared file; nil without the App
   /// Group (an unsigned build).
   static let shared = Self(
@@ -63,8 +64,7 @@ struct FetchFile {
   }
 
   /// Drops the rows the widget fetched,
-  /// keeping when it tried and what it
-  /// saw.
+  /// keeping what it saw.
   func dropFeed() {
     if var last = read() {
       last.feed = nil
@@ -72,14 +72,62 @@ struct FetchFile {
     }
   }
 
-  /// Notes an automatic refresh at `now`,
-  /// the widget's or a background wake's:
-  /// the two share one pace.
-  func stamp(_ now: Date) {
-    var last = read()
-      ?? Fetched(tried: now)
-    last.tried = now
-    write(last)
+  /// Where the time of the last
+  /// automatic refresh is kept.
+  private var mark: URL? {
+    url?.appendingPathExtension("pace")
+  }
+
+  /// When an automatic refresh last ran.
+  var paced: Date? {
+    guard let mark,
+      let text = try? String(
+        contentsOf: mark, encoding: .utf8
+      ),
+      let time = Double(text)
+    else { return nil }
+    return Date(
+      timeIntervalSinceReferenceDate: time
+    )
+  }
+
+  /// Claims an automatic refresh at
+  /// `now`: true, noting the time, unless
+  /// one ran within `gap`. The widget and
+  /// the app are two processes, so the
+  /// check and the note happen under a
+  /// file lock, held only for these
+  /// lines and freed by iOS if either
+  /// dies: of two that claim at once,
+  /// one gets it. Without the App Group
+  /// there's nothing shared to pace
+  /// against: always true.
+  func claim(
+    _ now: Date,
+    every gap: TimeInterval
+  ) -> Bool {
+    guard let mark else {
+      return true
+    }
+    let lock = open(
+      mark.appendingPathExtension("lock")
+        .path,
+      O_CREAT | O_RDWR,
+      0o644
+    )
+    defer { close(lock) }
+    flock(lock, LOCK_EX)
+    if let last = paced, now < last + gap {
+      return false
+    }
+    let time =
+      now.timeIntervalSinceReferenceDate
+    try? "\(time)".write(
+      to: mark,
+      atomically: true,
+      encoding: .utf8
+    )
+    return true
   }
 
   func clear() {

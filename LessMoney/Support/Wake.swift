@@ -85,14 +85,13 @@ struct Wake {
     )
     // The widget fetches by itself too
     // (`FeedFetch`): the two share one
-    // pace, so a wake soon after it does
-    // nothing, and notes its own time.
+    // pace, so a wake claims its turn,
+    // and one soon after the widget's
+    // fetch does nothing.
     let fetches = refresh.writer.fetches
-    let last = fetches.read()?.tried
-      ?? .distantPast
-    guard planned, now >= last + Self.gap
+    guard planned,
+      fetches.claim(now, every: Self.gap)
     else { return }
-    fetches.stamp(now)
     await refresh.run(now: now, timed: true)
   }
 }

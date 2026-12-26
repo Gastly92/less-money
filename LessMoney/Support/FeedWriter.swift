@@ -86,7 +86,12 @@ struct FeedWriter {
   /// wouldn't let show (off, details
   /// hidden or shown, another token) are
   /// dropped first, and count as shown
-  /// if that fails.
+  /// if that fails. And since the widget
+  /// fetches under the saved feed's
+  /// settings, a feed that asks for less
+  /// to show (`tightens`) never leaves
+  /// the last one in place, even with no
+  /// rows in either.
   func save(
     _ make: () throws -> WidgetFeed
   ) -> Saved {
@@ -94,19 +99,29 @@ struct FeedWriter {
       return .kept
     }
     let fetched = fetches.read()?.feed
-    if fetched?.fits(feed) == false {
+    let drops = fetched?.fits(feed) == false
+    if drops {
       fetches.dropFeed()
     }
     if (try? store.write(feed)) != nil {
       reload()
       return .done
     }
+    let old = store.read()
     let shown = WidgetFeed.shown(
-      app: store.read(),
+      app: old,
       fetched: fetches.read()?.feed
     )
-    guard feed.hidesMore(than: shown)
-    else { return .kept }
+    guard feed.tightens(old)
+      || feed.hidesMore(than: shown)
+    else {
+      // The widget may still be drawing
+      // the rows just dropped.
+      if drops {
+        reload()
+      }
+      return .kept
+    }
     guard (try? store.clear()) != nil else {
       return .exposed
     }

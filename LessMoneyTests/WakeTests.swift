@@ -107,8 +107,10 @@ final class WakeTests: XCTestCase {
   /// fails, makes the widget wait.
   func testWakesAndTheWidgetShareAPace()
     async throws {
-    rig.fetches.write(
-      Fetched(tried: now - 600)
+    XCTAssertTrue(
+      rig.fetches.claim(
+        now - 600, every: Wake.gap
+      )
     )
     let web = RoutedWeb(asks: [], syncs: [])
     let woken = try rig.wake(web)
@@ -123,7 +125,7 @@ final class WakeTests: XCTestCase {
     sent = await web.sent
     XCTAssertFalse(sent.isEmpty)
     XCTAssertEqual(
-      rig.fetches.read()?.tried, later
+      rig.fetches.paced, later
     )
     // The widget, ten minutes on.
     let app = WidgetFeed(
@@ -135,10 +137,7 @@ final class WakeTests: XCTestCase {
     )
     try rig.file.write(app)
     rig.fetches.write(
-      Fetched(
-        tried: later,
-        seen: Fetched.stamp(of: app)
-      )
+      Fetched(seen: Fetched.stamp(of: app))
     )
     let quiet = TestWeb([])
     let fetch = FeedFetch(

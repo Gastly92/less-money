@@ -111,6 +111,21 @@ extension WidgetFeed {
       || old.showsDetails && !showsDetails
   }
 
+  /// Whether this asks for less to show
+  /// than `old` allows, whatever rows
+  /// either has: off where `old` is on,
+  /// or hiding details `old` shows. The
+  /// widget fetches rows itself under the
+  /// saved feed's settings, so a change
+  /// like this that can't be saved must
+  /// not leave `old` in place.
+  func tightens(_ old: Self?) -> Bool {
+    guard let old, old.isOn else {
+      return false
+    }
+    return !isOn || hides && !old.hides
+  }
+
   /// Whether any row has a payee or amount.
   private var showsDetails: Bool {
     rows.contains {

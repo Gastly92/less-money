@@ -29,33 +29,79 @@ final class FetchedTests: XCTestCase {
     let file = rig.fetches
     XCTAssertNil(file.read())
     let kept = Fetched(
-      tried: now, feed: feed(age: 0)
+      feed: feed(age: 0), seen: "s0 false"
     )
     file.write(kept)
     XCTAssertEqual(file.read(), kept)
-    // Its rows can go alone, and an
-    // automatic refresh notes its time.
+    // Its rows can go alone.
     file.dropFeed()
-    file.stamp(now + 60)
     XCTAssertEqual(
-      file.read(), Fetched(tried: now + 60)
+      file.read(), Fetched(seen: "s0 false")
     )
     file.clear()
     XCTAssertNil(file.read())
     file.dropFeed()
     XCTAssertNil(file.read())
-    file.stamp(now)
-    XCTAssertEqual(
-      file.read(), Fetched(tried: now)
-    )
-    file.clear()
     // Without the App Group there's no
     // file: nothing is kept.
     let none = FetchFile(url: nil)
     none.write(kept)
-    none.stamp(now)
     none.clear()
     XCTAssertNil(none.read())
+    XCTAssertNil(none.paced)
+    XCTAssertTrue(
+      none.claim(now, every: 60)
+    )
+    XCTAssertTrue(
+      none.claim(now, every: 60)
+    )
+  }
+
+  /// An automatic refresh claims its
+  /// turn: one in each gap, and the time
+  /// stays when the rest is cleared.
+  func testOneClaimInEachGap() {
+    let file = rig.fetches
+    XCTAssertNil(file.paced)
+    XCTAssertTrue(file.claim(now, every: 60))
+    XCTAssertEqual(file.paced, now)
+    XCTAssertFalse(
+      file.claim(now + 59, every: 60)
+    )
+    XCTAssertEqual(file.paced, now)
+    file.clear()
+    XCTAssertFalse(
+      file.claim(now + 59, every: 60)
+    )
+    XCTAssertTrue(
+      file.claim(now + 60, every: 60)
+    )
+    XCTAssertEqual(file.paced, now + 60)
+  }
+
+  /// The widget and the app claim from
+  /// two processes: of many at once, one
+  /// gets it.
+  func testCompetingClaimsGiveOne()
+    async {
+    let file = rig.fetches
+    let time = now
+    let won = await withTaskGroup(
+      of: Bool.self
+    ) { group in
+      for _ in 0..<24 {
+        group.addTask {
+          file.claim(time, every: 60)
+        }
+      }
+      var count = 0
+      for await claimed in group
+      where claimed {
+        count += 1
+      }
+      return count
+    }
+    XCTAssertEqual(won, 1)
   }
 
   /// The newer of the two shows, only
