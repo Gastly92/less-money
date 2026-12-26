@@ -315,22 +315,13 @@ so no exact schedule is promised. Choose
 the interval and the approach from the
 pilot's timings (issuer, Plaid, widget).
 
-Part 3 (0.7.3) builds it with background
-app refresh alone: the app asks iOS for
-a wake (`Wake`, `BGAppRefreshTask`) at
-least two hours on, each time it opens
-or leaves and at each wake, only with
-the widget on and a token saved, since
-each wake asks the banks. A wake runs
-what the widget's button runs. iOS gives
-it about half a minute; when time is up
-the refresh stops with the wake's task
-(a `timed` refresh), records no result,
-and the feed keeps its rows and the time
-a refresh last got everything. Still to
-prove on the phone: how fresh the widget
-stays over a day with the app in the
-background.
+Part 3 (0.7.3) built it with background
+app refresh alone (`BGAppRefreshTask`):
+the app asked iOS for a wake at least
+two hours on and ran what the widget's
+button runs. iOS gives a swiped-away
+app no wakes, so part 4 below replaced
+it, and 0.7.7 removed the wakes.
 
 **On demand.** A refresh button on the
 widget (an App Intent, iOS 17+) that
@@ -405,15 +396,12 @@ and a reload after such a change draws
 at once without the network. A fetch
 that ends after one is dropped, and
 the app drops the widget's rows itself
-as it saves one. Wakes and the widget
-share one pace, two hours between any
-two of them. The widget's button
-still refreshes in the app. The
-background wakes stay until this is
-proven on the phone: swipe the app
-away, leave the widget on the Home
-Screen for a day and note its Updated
-times.
+as it saves one. Fetches are at least
+two hours apart. The widget's button
+still refreshes in the app, also after
+the app is swiped away. It works on the
+phone (2026-12-26), so 0.7.7 removed
+the background wakes.
 
 **Dropped: the same intent elsewhere.**
 A "Refresh Less Money" action in
@@ -424,8 +412,8 @@ here. The maintainer dropped them on
 the widget's own button is all they
 need. With them goes the timed
 Shortcuts automation, so refreshes
-through the day are background refresh
-alone, at times iOS picks.
+through the day are the widget's own,
+at times iOS picks.
 
 **Locked phone.** Nothing here needs a
 decision of its own; Apple's
@@ -433,17 +421,14 @@ documentation settles what's left. On a
 locked phone a widget's buttons are
 inactive until the person unlocks it,
 so the refresh button never runs
-unattended there. A background wake can
-come while the phone is locked: the
-token is kept after first unlock, this
-device only, so the refresh works then.
-Before first unlock after a restart the
-token can't be read: the refresh does
-nothing, the last feed stays, and no
-further wake is asked for until the app
-is next opened (`Wake.plan`). What only
-the phone can show: whether iOS brings
-wakes back by itself after a restart.
+unattended there. The widget's own
+fetch can come while the phone is
+locked: the token is kept after first
+unlock, this device only, so it works
+then. Before first unlock after a
+restart the token can't be read: the
+fetch does nothing and the last feed
+stays.
 [Widget interactivity](https://developer.apple.com/documentation/WidgetKit/Adding-interactivity-to-widgets-and-Live-Activities)
 ·
 [Keychain accessibility](https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly)

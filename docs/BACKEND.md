@@ -387,17 +387,20 @@ asks for less to show (off, or details
 hidden) and can't be saved never
 leaves the old feed in place, rows or
 not, since the widget fetches under the
-saved feed's settings. Background wakes
-and the widget share one pace: each
+saved feed's settings. Each fetch
 claims its turn under a file lock
 beside the widget's file
 (`FetchFile.claim`), which is kept when
 the widget is turned off and never
 waits (a turn that can't be claimed or
-noted is skipped), and neither
-runs within two hours of the other, so
-together they ask the banks at most 12
-times a day. A
+noted is skipped), and none runs within
+two hours of the last, so the widget
+asks the banks at most 12 times a day.
+The app's background wakes (0.7.3),
+which shared that pace, were removed in
+0.7.7: iOS gave a swiped-away app none,
+and the widget's own fetch does their
+work. A
 refresh the user starts (a pull down,
 Refresh now, the widget's button)
 isn't held back.

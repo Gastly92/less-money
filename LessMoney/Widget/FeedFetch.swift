@@ -14,9 +14,8 @@ import Security
 /// neither the app's store nor its feed.
 /// Only with the widget on, and at most
 /// once in `gap`, counting the app's own
-/// refreshes and its background wakes
-/// (`Wake`): each claims its turn in one
-/// place (`FetchFile.claim`). A reload
+/// refreshes: it claims its turn first
+/// (`FetchFile.claim`). A reload
 /// the app asked for by
 /// changing a setting or the token never
 /// waits on the network, and a fetch
@@ -24,9 +23,9 @@ import Security
 /// dropped.
 @MainActor
 struct FeedFetch {
-  /// How long between fetches: two hours,
-  /// as between background wakes. iOS
-  /// reloads the widget then or later.
+  /// How long between fetches: two
+  /// hours. iOS reloads the widget then
+  /// or later.
   static let gap: TimeInterval = 7200
   /// How long after a change to what
   /// the widget shows it fetches again.
@@ -94,8 +93,7 @@ struct FeedFetch {
       return due
     }
     // Claimed last, so that only a fetch
-    // that goes out counts; a wake that
-    // claimed just now leaves none.
+    // that goes out counts.
     if let saved = record(),
       let pairing = Pairing(record: saved),
       fetches.claim(now, every: Self.gap) {

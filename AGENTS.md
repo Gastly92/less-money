@@ -83,17 +83,7 @@ uploading) runs in CI.
   failed or found Plaid still getting a
   bank's transactions
   (`WidgetFeed.after`,
-  `SyncResult.doneKey`). Through the
-  day iOS wakes the app in the
-  background to run the same refresh
-  (`Wake`, a `BGAppRefreshTask` named in
-  `LessMoney/Info.plist`): asked for
-  each time the app opens or leaves and
-  at each wake, at least two hours on,
-  only with the widget on and a token
-  saved. When iOS says time is up the
-  refresh stops with the wake's task
-  (`timed`), recording no result. The
+  `SyncResult.doneKey`). The
   widget also fetches by itself when
   iOS reloads it, app running or not
   (`FeedFetch`, 0.7.5): the newest rows
@@ -102,8 +92,8 @@ uploading) runs in CI.
   than the app's feed and fetched under
   the same settings and saved token
   (`WidgetFeed.shown`, `fits`; the app
-  drops them on such a change), at one
-  pace with the wakes, with the token
+  drops them on such a change), at
+  most every two hours, with the token
   read from the Keychain in the App
   Group's access group (`SharedToken`).
   Its
