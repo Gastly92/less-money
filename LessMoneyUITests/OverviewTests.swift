@@ -48,6 +48,24 @@ final class OverviewTests: XCTestCase {
     XCTAssertTrue(failed.appears())
   }
 
+  /// A refresh that worked without
+  /// asking every bank says so here,
+  /// where a pull down asks them.
+  @MainActor
+  func testSaysABankWasNotAsked() {
+    let app = App.show(.overviewUnasked)
+    let unasked = app
+      .descendants(matching: .any)
+      .matching(
+        NSPredicate(
+          format: "label CONTAINS %@",
+          "Couldn't ask every bank"
+        )
+      )
+      .firstMatch
+    XCTAssertTrue(unasked.appears())
+  }
+
   /// Recent activity opens every
   /// transaction.
   @MainActor

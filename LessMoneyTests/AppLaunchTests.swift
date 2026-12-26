@@ -103,6 +103,7 @@ final class AppLaunchTests: XCTestCase {
       .widgetEmpty: 0,
       .overviewLinked: 3,
       .overviewAsking: 3,
+      .overviewUnasked: 3,
       .bankLinked: 3,
       .bankProblems: 3,
       .bankAsking: 3,
@@ -176,6 +177,7 @@ final class AppLaunchTests: XCTestCase {
       .bankAsking: "done",
       .overviewLinked: "failed",
       .overviewAsking: "done",
+      .overviewUnasked: "done",
     ]
     let asked: [ScreenID] = [
       .bankAsking, .overviewAsking,
@@ -204,6 +206,13 @@ final class AppLaunchTests: XCTestCase {
         ),
         asked.contains(screen)
           ? "asking" : nil,
+        "\(screen)"
+      )
+      XCTAssertEqual(
+        defaults.bool(
+          forKey: SyncResult.unaskedKey
+        ),
+        screen == .overviewUnasked,
         "\(screen)"
       )
     }

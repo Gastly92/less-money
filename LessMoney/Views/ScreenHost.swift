@@ -89,7 +89,8 @@ struct ScreenHost: View {
     switch screen {
     case .overview, .overviewEmpty,
       .overviewGaps, .overviewActivity,
-      .overviewLinked, .overviewAsking:
+      .overviewLinked, .overviewAsking,
+      .overviewUnasked:
       NavigationStack {
         OverviewView(
           defaults: defaults,

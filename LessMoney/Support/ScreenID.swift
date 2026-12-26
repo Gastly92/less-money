@@ -25,6 +25,10 @@ enum ScreenID: String, CaseIterable,
   /// The banks being asked for their
   /// newest transactions.
   case overviewAsking
+  /// A refresh that worked, though a
+  /// bank couldn't be asked for its
+  /// newest transactions.
+  case overviewUnasked
   /// Linking banks: nothing set yet, a
   /// bank linked and refreshed, a bank
   /// that wants its sign-in after a failed
