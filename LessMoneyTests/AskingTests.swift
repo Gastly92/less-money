@@ -102,7 +102,7 @@ final class AskingTests: XCTestCase,
   func testAPullEndsWithTheFirstRefresh()
     async throws {
     let page = try AskWeb.synced()
-    let web = RoutedWeb(
+    let web = try RoutedWeb(
       AskWeb.asked(true), [page, page, page]
     )
     let held = expectation(
