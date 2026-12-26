@@ -184,7 +184,7 @@ Status: done. Part 1, the backend and
 the Safari setup page (#12, #15), and
 part 2, the app (#14, #17). The
 maintainer checked TestFlight 0.5.1
-(build 6) on the phone on 2026-12-18,
+on the phone on 2026-12-18,
 including a refresh with the backend
 stopped, and the request telemetry
 held no token, query string, client IP
@@ -729,8 +729,8 @@ app. The pilot deferred this check, and
 the next bank links (Amex), to this step.
 
 Ideas from the maintainer's first try of
-the filters (TestFlight build 11,
-2026-12-22), written down, not planned:
+the filters (2026-12-22), written
+down, not planned:
 
 - The filters are useful; how they look
   and feel can improve later.
