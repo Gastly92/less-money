@@ -10,9 +10,13 @@ import SwiftUI
 /// that wants its sign-in, or a refresh
 /// that failed, shows first, under what
 /// a refresh still under way is doing.
+/// Pulling down asks the banks for
+/// their newest transactions.
 struct OverviewView: View {
   @Environment(\.now)
   private var now
+  @Environment(\.modelContext)
+  private var context
   @Query(sort: \Account.name)
   private var accounts: [Account]
   @Query private var banks: [Bank]
@@ -85,6 +89,11 @@ struct OverviewView: View {
           )
         }
       }
+    }
+    .refreshable {
+      await refresher.pulled(
+        in: context, now: now
+      )
     }
     .overlay {
       if accounts.isEmpty {

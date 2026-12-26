@@ -154,12 +154,7 @@ final class BankStatusTests: XCTestCase {
     )
     XCTAssertNil(asked.alert)
     XCTAssertTrue(asked.canRefresh)
-    XCTAssertEqual(
-      asked.note,
-      "Asked your banks for new "
-        + "transactions. They can take a "
-        + "minute to show."
-    )
+    XCTAssertNil(asked.note)
     let refreshing = BankStatus(
       banks: [],
       accounts: [],

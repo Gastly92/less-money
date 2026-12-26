@@ -89,7 +89,7 @@ struct ScreenHost: View {
     switch screen {
     case .overview, .overviewEmpty,
       .overviewGaps, .overviewActivity,
-      .overviewLinked, .overviewAsked:
+      .overviewLinked, .overviewAsking:
       NavigationStack {
         OverviewView(
           defaults: defaults,
@@ -98,7 +98,7 @@ struct ScreenHost: View {
         )
       }
     case .bank, .bankLinked, .bankProblems,
-      .bankAsked:
+      .bankAsking:
       NavigationStack {
         BankView(refresher: refresher)
       }
