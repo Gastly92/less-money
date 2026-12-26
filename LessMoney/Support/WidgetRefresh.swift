@@ -92,5 +92,10 @@ struct WidgetRefresh {
         forKey: SyncResult.doneKey
       )
     )
+    .tagged(
+      defaults.string(
+        forKey: WidgetFeed.setupKey
+      )
+    )
   }
 }

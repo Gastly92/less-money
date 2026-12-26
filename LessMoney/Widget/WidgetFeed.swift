@@ -102,6 +102,23 @@ struct WidgetFeed: Codable, Equatable,
   /// out (nil in feeds saved before
   /// 0.7.5).
   var detail: Detail?
+  /// Which saved token the rows are for:
+  /// a made-up ID, new each time one is
+  /// saved, never the token (nil with
+  /// none, and in feeds saved before
+  /// 0.7.5).
+  var setup: String?
+
+  /// Whether this, fetched by the widget,
+  /// may show in place of the app's
+  /// feed: only with the widget on, for
+  /// the same saved token and the same
+  /// setting for details.
+  func fits(_ app: Self) -> Bool {
+    app.isOn && setup != nil
+      && setup == app.setup
+      && hides == app.hides
+  }
 
   /// Whether it leaves payees and amounts
   /// out. A feed that doesn't say does,

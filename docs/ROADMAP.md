@@ -394,9 +394,14 @@ still decides whether the widget shows
 anything and whether details show:
 what the widget fetched is used only
 when newer and fetched under the same
-setting, and a reload after a setting
-change draws at once, fetching five
-minutes later. The widget's button
+setting and for the same saved token,
+and a reload after such a change draws
+at once without the network. A fetch
+that ends after one is dropped, and
+the app drops the widget's rows itself
+as it saves one. Wakes and the widget
+share one pace, two hours between any
+two of them. The widget's button
 still refreshes in the app. The
 background wakes stay until this is
 proven on the phone: swipe the app

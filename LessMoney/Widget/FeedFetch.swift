@@ -14,9 +14,13 @@ import Security
 /// neither the app's store nor its feed.
 /// Only with the widget on, and at most
 /// once in `gap`, counting the app's own
-/// refreshes. A reload the app asked for
-/// by changing a setting never waits on
-/// the network.
+/// refreshes and its background wakes
+/// (`Wake`, which notes each in the same
+/// file). A reload the app asked for by
+/// changing a setting or the token never
+/// waits on the network, and a fetch
+/// that ends after such a change is
+/// dropped.
 @MainActor
 struct FeedFetch {
   /// How long between fetches: two hours,
@@ -61,23 +65,29 @@ struct FeedFetch {
   /// Fetches if it's time. Gives when the
   /// widget should next reload; nil
   /// (never, until the app reloads it)
-  /// with the widget off, when what was
-  /// fetched is removed too.
+  /// with the widget off or no token
+  /// saved, when what was fetched is
+  /// removed too.
   func run(now: Date) async -> Date? {
-    guard let app = feeds.read(), app.isOn
+    guard let app = feeds.read(),
+      app.isOn, app.setup != nil
     else {
       fetches.clear()
       return nil
     }
     let last = fetches.read()
-    if let had = last?.feed,
-      had.hides != app.hides {
-      // The app just changed what shows:
-      // draw that now, fetch a little
-      // later. What was fetched under
-      // the other setting goes.
+    let stamp = Fetched.stamp(of: app)
+    if last?.seen != stamp {
+      // The app just changed what shows
+      // (or the widget is new): draw
+      // that now, fetch a little later.
+      // What was fetched before goes.
       fetches.write(
-        Fetched(tried: now - Self.gap)
+        Fetched(
+          tried: last?.tried
+            ?? .distantPast,
+          seen: stamp
+        )
       )
       return now + Self.soon
     }
@@ -88,27 +98,46 @@ struct FeedFetch {
     if now < due {
       return due
     }
-    let pairing = record().flatMap(
-      Pairing.init(record:)
-    )
-    if let pairing {
-      fetches.write(
-        Fetched(tried: now, feed: last?.feed)
-      )
+    if let saved = record(),
+      let pairing = Pairing(record: saved) {
+      fetches.stamp(now)
       await fetch(
         with: pairing,
-        hides: app.hides,
+        saved: saved,
+        as: app,
         now: now
       )
     }
     return now + Self.gap
   }
 
+  /// Whether the app's feed still has
+  /// `app`'s settings and the Keychain
+  /// still holds the record `saved`, and
+  /// nothing cancelled the fetch: if
+  /// not, what came back is dropped and
+  /// nothing more is sent.
+  private func holds(
+    _ app: WidgetFeed,
+    _ saved: String
+  ) -> Bool {
+    guard !Task.isCancelled,
+      let current = feeds.read(),
+      current.isOn,
+      Fetched.stamp(of: current)
+        == Fetched.stamp(of: app)
+    else { return false }
+    return record() == saved
+  }
+
   /// Keeps the newest rows, if they came,
-  /// then asks the banks.
+  /// then asks the banks: neither if
+  /// something changed while the rows
+  /// were on their way (`holds`).
   private func fetch(
     with pairing: Pairing,
-    hides: Bool,
+    saved: String,
+    as app: WidgetFeed,
     now: Date
   ) async {
     let wire = Wire(
@@ -118,19 +147,27 @@ struct FeedFetch {
       timeout: Self.timeout
     )
     let got = await rows(
-      from: wire, hides: hides
+      from: wire, hides: app.hides
     )
+    guard holds(app, saved) else {
+      return
+    }
     if let got {
       let feed = WidgetFeed(
         isOn: true,
         updated: now,
         rows: got,
         detail: WidgetFeed.Detail(
-          hides: hides
-        )
+          hides: app.hides
+        ),
+        setup: app.setup
       )
       fetches.write(
-        Fetched(tried: now, feed: feed)
+        Fetched(
+          tried: now,
+          feed: feed,
+          seen: Fetched.stamp(of: app)
+        )
       )
     }
     _ = try? await wire.read(

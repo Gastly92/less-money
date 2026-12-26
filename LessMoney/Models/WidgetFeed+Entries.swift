@@ -78,8 +78,24 @@ extension WidgetFeed {
       updated: time > 0 ? good : updated,
       rows: rows,
       problem: marks[last],
-      detail: detail
+      detail: detail,
+      setup: setup
     )
+  }
+
+  /// The setting that names the saved
+  /// token with a made-up ID
+  /// (`WidgetFeed.setup`), kept by
+  /// `Refresher`.
+  static let setupKey = "pairingSetup"
+
+  /// This feed as for the saved token
+  /// `setup` names (nil or empty: none).
+  func tagged(_ setup: String?) -> Self {
+    var next = self
+    next.setup = setup?.isEmpty == false
+      ? setup : nil
+    return next
   }
 
   /// Whether `old`, if the widget still

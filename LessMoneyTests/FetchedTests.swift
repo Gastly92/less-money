@@ -13,13 +13,15 @@ final class FetchedTests: XCTestCase {
   private func feed(
     age: TimeInterval,
     isOn: Bool = true,
-    detail: WidgetFeed.Detail? = .shown
+    detail: WidgetFeed.Detail? = .shown,
+    setup: String? = "s0"
   ) -> WidgetFeed {
     WidgetFeed(
       isOn: isOn,
       updated: now - age,
       rows: [],
-      detail: detail
+      detail: detail,
+      setup: setup
     )
   }
 
@@ -31,12 +33,27 @@ final class FetchedTests: XCTestCase {
     )
     file.write(kept)
     XCTAssertEqual(file.read(), kept)
+    // Its rows can go alone, and an
+    // automatic refresh notes its time.
+    file.dropFeed()
+    file.stamp(now + 60)
+    XCTAssertEqual(
+      file.read(), Fetched(tried: now + 60)
+    )
     file.clear()
     XCTAssertNil(file.read())
+    file.dropFeed()
+    XCTAssertNil(file.read())
+    file.stamp(now)
+    XCTAssertEqual(
+      file.read(), Fetched(tried: now)
+    )
+    file.clear()
     // Without the App Group there's no
     // file: nothing is kept.
     let none = FetchFile(url: nil)
     none.write(kept)
+    none.stamp(now)
     none.clear()
     XCTAssertNil(none.read())
   }
@@ -70,6 +87,17 @@ final class FetchedTests: XCTestCase {
         app, feed(age: 0, detail: .hidden)
       ),
       app
+    )
+    // Nor what was fetched for another
+    // saved token, or with none.
+    XCTAssertEqual(
+      shown(app, feed(age: 0, setup: "s1")),
+      app
+    )
+    let bare = feed(age: 60, setup: nil)
+    XCTAssertEqual(
+      shown(bare, feed(age: 0, setup: nil)),
+      bare
     )
   }
 

@@ -74,16 +74,25 @@ struct Wake {
   /// at once with the task, the feed
   /// keeps its rows and the time a
   /// refresh last got everything, and
-  /// the next refresh catches up.
+  /// the next refresh catches up. Within
+  /// `gap` of the widget's own fetch it
+  /// only asks for the next wake.
   func run(now: Date = .now) async {
     let planned = Self.plan(
       for: refresh.refresher,
       from: now,
       with: scheduler
     )
-    guard planned else {
-      return
-    }
+    // The widget fetches by itself too
+    // (`FeedFetch`): the two share one
+    // pace, so a wake soon after it does
+    // nothing, and notes its own time.
+    let fetches = refresh.writer.fetches
+    let last = fetches.read()?.tried
+      ?? .distantPast
+    guard planned, now >= last + Self.gap
+    else { return }
+    fetches.stamp(now)
     await refresh.run(now: now, timed: true)
   }
 }

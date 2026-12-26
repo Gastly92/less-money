@@ -100,8 +100,10 @@ uploading) runs in CI.
   from `POST /api/recent` into its own
   file (`Fetched`), shown when newer
   than the app's feed and fetched under
-  the same settings
-  (`WidgetFeed.shown`), with the token
+  the same settings and saved token
+  (`WidgetFeed.shown`, `fits`; the app
+  drops them on such a change), at one
+  pace with the wakes, with the token
   read from the Keychain in the App
   Group's access group (`SharedToken`).
   Its

@@ -454,9 +454,11 @@ parts:
      call is enough there.
    - Each fetch asks the banks, which
      paid Plaid plans bill per request
-     (the Trial doesn't): about 12 a
-     day per bank at most, as with the
-     wakes.
+     (the Trial doesn't). Wakes and the
+     widget share one pace, so
+     together at most 12 a day per
+     bank; refreshes the user starts
+     come on top.
    - The background wakes (part 3) stay
      until this is proven; then decide
      whether to remove them. `Wake.plan`

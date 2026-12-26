@@ -3,7 +3,8 @@ import XCTest
 
 /// The widget refreshing by itself: when
 /// it fetches, what it sends and what it
-/// keeps.
+/// keeps. Changes while a fetch is under
+/// way are in `FetchRaceTests`.
 @MainActor
 final class FeedFetchTests: XCTestCase {
   private let rig = FetchRig()
@@ -22,6 +23,7 @@ final class FeedFetchTests: XCTestCase {
   func testFetchesAndAsksTheBanks()
     async throws {
     try rig.app(age: gap)
+    try rig.seen()
     let web = try routed(
       FetchRig.recent([
         FetchRig.line("t0"),
@@ -39,6 +41,7 @@ final class FeedFetchTests: XCTestCase {
     XCTAssertTrue(feed.isOn)
     XCTAssertEqual(feed.updated, now)
     XCTAssertNil(feed.problem)
+    XCTAssertEqual(feed.setup, "s0")
     XCTAssertEqual(
       feed.rows.map(\.payee),
       ["Shop t0", "Shop t1"]
@@ -66,6 +69,7 @@ final class FeedFetchTests: XCTestCase {
   /// widget's shorter time.
   func testSendsTwoCalls() async throws {
     try rig.app(age: gap)
+    try rig.seen()
     let web = try routed(FetchRig.recent([]))
     _ = await rig.fetch(web).run(now: now)
     let sent = await web.sent
@@ -96,6 +100,7 @@ final class FeedFetchTests: XCTestCase {
   func testHiddenDetailsStayOut()
     async throws {
     try rig.app(age: gap, hides: true)
+    try rig.seen()
     let web = try routed(
       FetchRig.recent([FetchRig.line("t0")])
     )
@@ -109,22 +114,27 @@ final class FeedFetchTests: XCTestCase {
     XCTAssertTrue(feed.hides)
   }
 
-  /// Off, or never written: nothing is
-  /// sent and what was fetched goes.
+  /// Off, never written, or with no token
+  /// saved: nothing is sent and what was
+  /// fetched goes.
   func testOffFetchesNothing()
     async throws {
     let web = TestWeb([])
-    rig.fetches.write(Fetched(tried: now))
-    var next = await rig.fetch(web)
-      .run(now: now)
-    XCTAssertNil(next)
-    XCTAssertNil(rig.fetches.read())
-    try rig.app(age: gap, isOn: false)
-    rig.fetches.write(Fetched(tried: now))
-    next = await rig.fetch(web)
-      .run(now: now)
-    XCTAssertNil(next)
-    XCTAssertNil(rig.fetches.read())
+    let feeds = [
+      nil,
+      rig.feed(age: gap, isOn: false),
+      rig.feed(age: gap, setup: nil),
+    ]
+    for feed in feeds {
+      if let feed {
+        try rig.feeds.write(feed)
+      }
+      rig.fetches.write(Fetched(tried: now))
+      let next = await rig.fetch(web)
+        .run(now: now)
+      XCTAssertNil(next)
+      XCTAssertNil(rig.fetches.read())
+    }
     let sent = await web.sent
     XCTAssertTrue(sent.isEmpty)
   }
@@ -135,13 +145,12 @@ final class FeedFetchTests: XCTestCase {
     async throws {
     let web = TestWeb([])
     try rig.app(age: 60)
+    try rig.seen()
     var next = await rig.fetch(web)
       .run(now: now)
     XCTAssertEqual(next, now - 60 + gap)
     try rig.app(age: gap * 2)
-    rig.fetches.write(
-      Fetched(tried: now - 120)
-    )
+    try rig.seen(tried: 120)
     next = await rig.fetch(web)
       .run(now: now)
     XCTAssertEqual(next, now - 120 + gap)
@@ -155,14 +164,17 @@ final class FeedFetchTests: XCTestCase {
   func testNeedsTheToken() async throws {
     let web = TestWeb([])
     try rig.app(age: gap)
-    var none = rig
+    try rig.seen()
     for record in [nil, "cut short"] {
-      none.record = record
-      let next = await none.fetch(web)
+      rig.record = record
+      let next = await rig.fetch(web)
         .run(now: now)
       XCTAssertEqual(next, now + gap)
     }
-    XCTAssertNil(rig.fetches.read())
+    XCTAssertEqual(
+      rig.fetches.read()?.tried,
+      .distantPast
+    )
     let sent = await web.sent
     XCTAssertTrue(sent.isEmpty)
   }
@@ -173,12 +185,7 @@ final class FeedFetchTests: XCTestCase {
   func testFailureKeepsTheLast()
     async throws {
     try rig.app(age: gap * 3)
-    let old = WidgetFeed(
-      isOn: true,
-      updated: now - gap,
-      rows: [],
-      detail: .shown
-    )
+    let old = rig.feed(age: gap)
     let replies = try [
       TestWeb.reply("no", status: 500),
       TestWeb.reply("{}"),
@@ -188,17 +195,14 @@ final class FeedFetchTests: XCTestCase {
       ),
     ]
     for reply in replies {
-      rig.fetches.write(
-        Fetched(tried: now - gap, feed: old)
-      )
+      try rig.seen(tried: gap, feed: old)
       let web = try routed(reply)
       let next = await rig.fetch(web)
         .run(now: now)
       XCTAssertEqual(next, now + gap)
-      XCTAssertEqual(
-        rig.fetches.read(),
-        Fetched(tried: now, feed: old)
-      )
+      let kept = rig.fetches.read()
+      XCTAssertEqual(kept?.tried, now)
+      XCTAssertEqual(kept?.feed, old)
       let asks = await web.requests(
         to: "refresh"
       )
@@ -206,36 +210,52 @@ final class FeedFetchTests: XCTestCase {
     }
   }
 
-  /// After the app changes whether details
-  /// show, the reload it asked for sends
-  /// nothing, drops what was fetched the
-  /// other way and fetches soon after.
-  func testSettingChangeDrawsAtOnce()
+  /// The first reload, and one after the
+  /// app changes whether details show or
+  /// which token is saved, sends nothing
+  /// and drops what was fetched before;
+  /// the fetch comes when it's next due.
+  func testAChangeDrawsAtOnce()
     async throws {
     try rig.app(age: gap * 3, hides: true)
-    let shown = WidgetFeed(
-      isOn: true,
-      updated: now - gap,
-      rows: [],
-      detail: .shown
-    )
-    rig.fetches.write(
-      Fetched(tried: now - 60, feed: shown)
-    )
     let quiet = TestWeb([])
-    var next = await rig.fetch(quiet)
-      .run(now: now)
-    XCTAssertEqual(
-      next, now + FeedFetch.soon
-    )
-    XCTAssertNil(rig.fetches.read()?.feed)
+    let lasts = [
+      nil,
+      Fetched(
+        tried: now - 60,
+        feed: rig.feed(age: gap),
+        seen: "s0 false"
+      ),
+      Fetched(
+        tried: now - 60, seen: "s9 true"
+      ),
+    ]
+    for last in lasts {
+      rig.fetches.clear()
+      if let last {
+        rig.fetches.write(last)
+      }
+      let next = await rig.fetch(quiet)
+        .run(now: now)
+      XCTAssertEqual(
+        next, now + FeedFetch.soon
+      )
+      let kept = rig.fetches.read()
+      XCTAssertNil(kept?.feed)
+      XCTAssertEqual(kept?.seen, "s0 true")
+      XCTAssertEqual(
+        kept?.tried,
+        last?.tried ?? .distantPast
+      )
+    }
     let sent = await quiet.sent
     XCTAssertTrue(sent.isEmpty)
+    // Two hours after its last try.
     let web = try routed(
       FetchRig.recent([FetchRig.line("t0")])
     )
-    next = await rig.fetch(web)
-      .run(now: now + FeedFetch.soon)
+    _ = await rig.fetch(web)
+      .run(now: now - 60 + gap)
     XCTAssertEqual(
       rig.fetches.read()?.feed?.rows.count,
       1

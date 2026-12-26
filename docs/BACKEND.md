@@ -361,10 +361,32 @@ saved is copied there the first time
 the app reads it. The widget shows its
 own rows only when they're newer than
 the app's feed and were fetched under
-the same setting for details; it never
-writes the app's feed or opens the
-store. A failed call, or a bank that
-didn't answer, keeps what it had.
+the same setting for details and for
+the same saved token, which the app
+names in its feed with a made-up ID,
+new each time a token is saved
+(`WidgetFeed.fits`); it never writes
+the app's feed or opens the store. A
+failed call, or a bank that didn't
+answer, keeps what it had. When the
+rows come back it checks the app's
+feed and the Keychain record again: if
+the widget was turned off, details
+were hidden or shown, or the token
+changed meanwhile, it drops them and
+doesn't ask the banks. The app drops
+the widget's rows itself as it saves
+such a change (`FeedWriter`), and if a
+change that hides more can't be saved,
+counts them as shown. Background wakes
+and the widget share one pace: each
+notes its time in the widget's file,
+and neither runs within two hours of
+the other, so together they ask the
+banks at most 12 times a day. A
+refresh the user starts (opening the
+app, Refresh now, the widget's button)
+isn't held back.
 
 ### Setting it up (from the iPhone)
 

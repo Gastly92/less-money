@@ -195,6 +195,13 @@ final class WakeRig: SyncTesting {
     )
   }
 
+  /// What the widget fetched itself, a
+  /// new file for each test.
+  let fetches = FetchFile(
+    url: .temporaryDirectory
+      .appending(path: UUID().uuidString)
+  )
+
   func wake(
     _ web: any Transport,
     pause: Refresher.Pause? = nil
@@ -204,7 +211,9 @@ final class WakeRig: SyncTesting {
         refresher: refresher(
           web, pause: pause
         ),
-        writer: FeedWriter(store: file),
+        writer: FeedWriter(
+          store: file, fetches: fetches
+        ),
         defaults: defaults,
         context: context()
       ),

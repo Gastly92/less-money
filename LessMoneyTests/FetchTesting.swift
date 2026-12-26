@@ -5,10 +5,12 @@ import XCTest
 /// share: its two files, new for each
 /// test, and the backend's answers.
 @MainActor
-struct FetchRig {
+final class FetchRig {
   let now = TestScreens.now
   let feeds: FeedFile
   let fetches: FetchFile
+  /// The saved token and address; a test
+  /// may change it mid-fetch.
   var record: String? =
     "https://api.example\ntest-token"
 
@@ -37,17 +39,35 @@ struct FetchRig {
   func fetch(
     _ web: any Transport
   ) -> FeedFetch {
-    let saved = record
-    return FeedFetch(
+    FeedFetch(
       feeds: feeds,
       fetches: fetches,
-      record: { saved },
+      record: { self.record },
       transport: web,
       calendar: Self.utc
     )
   }
 
-  /// The app's feed: on, last refreshed
+  /// A feed with no rows, `age` seconds
+  /// old, for the saved token "s0".
+  func feed(
+    age: TimeInterval,
+    isOn: Bool = true,
+    hides: Bool = false,
+    setup: String? = "s0"
+  ) -> WidgetFeed {
+    WidgetFeed(
+      isOn: isOn,
+      updated: now - age,
+      rows: [],
+      detail: WidgetFeed.Detail(
+        hides: hides
+      ),
+      setup: setup
+    )
+  }
+
+  /// Saves the app's feed: last refreshed
   /// `age` seconds before now.
   func app(
     age: TimeInterval,
@@ -55,13 +75,27 @@ struct FetchRig {
     hides: Bool = false
   ) throws {
     try feeds.write(
-      WidgetFeed(
-        isOn: isOn,
-        updated: now - age,
-        rows: [],
-        detail: WidgetFeed.Detail(
-          hides: hides
-        )
+      feed(
+        age: age, isOn: isOn, hides: hides
+      )
+    )
+  }
+
+  /// Saves what the widget keeps after
+  /// it has seen the app's feed as it is
+  /// now: last tried `ago` seconds
+  /// before now (nil: never).
+  func seen(
+    tried ago: TimeInterval? = nil,
+    feed: WidgetFeed? = nil
+  ) throws {
+    let app = try XCTUnwrap(feeds.read())
+    fetches.write(
+      Fetched(
+        tried: ago.map { now - $0 }
+          ?? .distantPast,
+        feed: feed,
+        seen: Fetched.stamp(of: app)
       )
     )
   }

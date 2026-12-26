@@ -13,6 +13,19 @@ struct Fetched: Codable, Equatable {
   /// What it last got: on, without a
   /// problem, dated when it was fetched.
   var feed: WidgetFeed?
+  /// The app's feed's token ID and
+  /// setting for details when the widget
+  /// last looked (`stamp(of:)`): a reload
+  /// after either changed draws at once
+  /// and fetches later.
+  var seen: String?
+
+  /// What `seen` keeps of the app's feed.
+  static func stamp(
+    of app: WidgetFeed
+  ) -> String {
+    "\(app.setup ?? "") \(app.hides)"
+  }
 }
 
 /// `Fetched` on disk.
@@ -49,6 +62,26 @@ struct FetchFile {
     )
   }
 
+  /// Drops the rows the widget fetched,
+  /// keeping when it tried and what it
+  /// saw.
+  func dropFeed() {
+    if var last = read() {
+      last.feed = nil
+      write(last)
+    }
+  }
+
+  /// Notes an automatic refresh at `now`,
+  /// the widget's or a background wake's:
+  /// the two share one pace.
+  func stamp(_ now: Date) {
+    var last = read()
+      ?? Fetched(tried: now)
+    last.tried = now
+    write(last)
+  }
+
   func clear() {
     if let url {
       try? FileManager.default
@@ -63,15 +96,15 @@ extension WidgetFeed {
   /// itself when that's newer. The app's
   /// feed decides whether anything shows
   /// and whether details do, so what was
-  /// fetched under another setting is
-  /// never shown.
+  /// fetched under another setting, or
+  /// for another saved token, is never
+  /// shown (`fits`).
   static func shown(
     app: Self?,
     fetched: Self?
   ) -> Self? {
-    guard let app, app.isOn,
-      let fetched,
-      fetched.hides == app.hides,
+    guard let app, let fetched,
+      fetched.fits(app),
       fetched.updated > app.updated
     else { return app }
     return fetched

@@ -88,6 +88,73 @@ final class WakeTests: XCTestCase {
       to: "refresh"
     )
     XCTAssertEqual(asks.count, 1)
+    // The feed names the saved token by
+    // its made-up ID.
+    XCTAssertNotNil(feed?.setup)
+    XCTAssertEqual(
+      feed?.setup,
+      rig.defaults.string(
+        forKey: WidgetFeed.setupKey
+      )
+    )
+  }
+
+  /// The widget's own fetch and the wakes
+  /// share one pace: a wake within two
+  /// hours of the widget's try sends
+  /// nothing but still asks for the next,
+  /// and one that runs, even if it
+  /// fails, makes the widget wait.
+  func testWakesAndTheWidgetShareAPace()
+    async throws {
+    rig.fetches.write(
+      Fetched(tried: now - 600)
+    )
+    let web = RoutedWeb(asks: [], syncs: [])
+    let woken = try rig.wake(web)
+    await woken.run(now: now)
+    var sent = await web.sent
+    XCTAssertTrue(sent.isEmpty)
+    XCTAssertEqual(
+      rig.begins, [now + Wake.gap]
+    )
+    let later = now - 600 + Wake.gap
+    await woken.run(now: later)
+    sent = await web.sent
+    XCTAssertFalse(sent.isEmpty)
+    XCTAssertEqual(
+      rig.fetches.read()?.tried, later
+    )
+    // The widget, ten minutes on.
+    let app = WidgetFeed(
+      isOn: true,
+      updated: now - Wake.gap * 3,
+      rows: [],
+      detail: .shown,
+      setup: "s0"
+    )
+    try rig.file.write(app)
+    rig.fetches.write(
+      Fetched(
+        tried: later,
+        seen: Fetched.stamp(of: app)
+      )
+    )
+    let quiet = TestWeb([])
+    let fetch = FeedFetch(
+      feeds: rig.file,
+      fetches: rig.fetches,
+      record: { "https://x.example\nt0" },
+      transport: quiet
+    )
+    let next = await fetch.run(
+      now: later + 600
+    )
+    XCTAssertEqual(
+      next, later + FeedFetch.gap
+    )
+    let asked = await quiet.sent
+    XCTAssertTrue(asked.isEmpty)
   }
 
   /// With the widget off a wake sends

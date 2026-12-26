@@ -15,6 +15,8 @@ struct FeedSync: View {
   /// one last got every bank up to date.
   @AppStorage private var result: String
   @AppStorage private var synced: Double
+  /// Which saved token it's for.
+  @AppStorage private var setup: String
   @Environment(\.now)
   private var now
   private let writer: FeedWriter
@@ -49,6 +51,11 @@ struct FeedSync: View {
       SyncResult.doneKey,
       store: defaults
     )
+    _setup = AppStorage(
+      wrappedValue: "",
+      WidgetFeed.setupKey,
+      store: defaults
+    )
   }
 
   var body: some View {
@@ -75,5 +82,6 @@ struct FeedSync: View {
       now: date
     )
     .after(refresh: result, good: synced)
+    .tagged(setup)
   }
 }
