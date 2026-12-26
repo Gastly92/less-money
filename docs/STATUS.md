@@ -323,64 +323,18 @@ parts:
    Amex link (roadmap 9).
    Then this, approved on 2026-12-24
    and built as 0.7.3 (#43):
-   - The app asks iOS to wake it in
+   - The app asked iOS to wake it in
      the background
-     (`BGAppRefreshTask`, `Wake`) and
-     runs the refresh the widget's
-     button runs: ask the banks, sync,
-     redraw the widget.
-   - At least 2 hours on from each time
-     the app opens or leaves and from
-     each wake, so about 12 a day at
-     most and likely fewer. Each one
-     asks Plaid for fresh data, which
-     the Trial includes and paid plans
-     bill per request, so wakes are
-     asked for only with the widget on
-     and a token saved (not in the
-     proposal; say if it should wake
-     with the widget off too).
-   - No exact times: iOS picks them by
-     battery and how often the app is
-     used. It stops when the app is
-     swiped away, until it's next
-     opened, and while Background App
-     Refresh is off in Settings. Exact
-     times aren't offered: part 4,
-     which had them, was dropped.
-   - iOS gives a wake about 30 seconds.
-     When it says time is up, the
-     wake's task is cancelled and its
-     refresh stops with it, requests
-     included (a `timed` refresh): what
-     comes back anyway is dropped and
-     it records no result, so the feed
-     keeps its rows and the time a
-     refresh last got everything, shows
-     no "Couldn't refresh", and the
-     next wake or refresh catches up
-     (`WakeTests`, `WakeCutTests`).
-   - CI can't run a wake: the simulator
-     refuses to schedule one, and only
-     iOS calls the task. The one line
-     only iOS runs is the call in
-     `LessMoneyApp`; a test checks
-     `Info.plist` names the task.
-   - To prove on the phone: leave the
-     app in the background (not swiped
-     away) for a day, with the widget
-     on, and note the widget's Updated
-     times. Then with Background App
-     Refresh off in Settings: opening
-     the app and the widget's button
-     still refresh.
-   - On 2026-12-25 the maintainer's
-     widget said "Out of date": 0.7.3
-     had installed but hadn't been
-     opened, and wakes are asked for
-     only from the app. Opening it
-     refreshed the widget; the
-     day-long check is under way.
+     (`BGAppRefreshTask`) and ran the
+     refresh the widget's button runs.
+     iOS gives a swiped-away app no
+     wakes, which is how the maintainer
+     uses the phone, so the widget now
+     fetches for itself (5 below) and
+     0.7.7 removed the wakes, with the
+     `timed` refresh only they used
+     (the maintainer agreed on
+     2026-12-26).
    - 0.7.4 (#45): the overview
      says at its top what a refresh
      under way is doing ("Asking your
@@ -442,19 +396,12 @@ parts:
      is enough.
    - Each fetch asks the banks, which
      paid Plaid plans bill per request
-     (the Trial doesn't). Wakes and the
-     widget share one pace, so
-     together at most 12 a day per
-     bank; refreshes the user starts
-     come on top.
-   - The background wakes (part 3) now
-     do nothing the widget doesn't:
-     proposed to the maintainer to
-     remove them (`Wake`, the
-     `BGAppRefreshTask` in
-     `Info.plist`); not yet agreed.
-     `Wake.plan` drops iOS's refusal to
-     schedule without recording it.
+     (the Trial doesn't): at most 12 a
+     day per bank; refreshes the user
+     starts come on top.
+   - The widget's button works after
+     the app is swiped away too (the
+     maintainer, 2026-12-26).
 6. Opening the app no longer asks the
    banks (0.7.6). The maintainer found
    a refresh on every open or return
@@ -480,9 +427,7 @@ parts:
    coverage gate.
 
 What's left of roadmap 7 is how the
-pull down looks, whether to keep the
-wakes, and whether the widget's button
-works after a swipe-away.
+pull down looks.
 
 Don't record TestFlight build numbers
 or tags here, clock times of checks on

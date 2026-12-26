@@ -26,8 +26,7 @@ struct Fetched: Codable, Equatable {
 }
 
 /// `Fetched` on disk, and beside it when
-/// an automatic refresh last ran (the
-/// widget's own, or a background wake),
+/// the widget's own fetch last ran,
 /// which outlasts the widget being
 /// turned off.
 struct FetchFile: Sendable {
@@ -98,13 +97,12 @@ struct FetchFile: Sendable {
 
   /// Claims an automatic refresh at
   /// `now`: true, noting the time, unless
-  /// one ran within `gap`. The widget and
-  /// the app are two processes, so the
-  /// check and the note happen under a
-  /// file lock, held only for these
-  /// lines and freed by iOS if either
-  /// dies: of two that claim at once,
-  /// one gets it. It never waits: if the
+  /// one ran within `gap`. The check and
+  /// the note happen under a file lock,
+  /// held only for these lines and freed
+  /// by iOS if the process dies: of two
+  /// that claim at once, one gets it. It
+  /// never waits: if the
   /// lock is taken, or can't be opened,
   /// or the time can't be noted, the
   /// answer is false and this automatic
