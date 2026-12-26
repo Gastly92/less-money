@@ -201,6 +201,62 @@ final class FetchPrivacyTests: XCTestCase {
     XCTAssertEqual(reloads, 1)
   }
 
+  /// An automatic refresh whose turn
+  /// can't be claimed doesn't run: the
+  /// time can't be noted (a folder that
+  /// can't be written), or the lock is
+  /// held.
+  func testNoClaimNoFetch() async throws {
+    try FileManager.default
+      .createDirectory(
+        at: folder,
+        withIntermediateDirectories: true
+      )
+    let fetches = FetchFile(
+      url: folder.appending(path: "f.json")
+    )
+    try rig.app(age: FeedFetch.gap)
+    let app = try XCTUnwrap(
+      rig.feeds.read()
+    )
+    fetches.write(
+      Fetched(seen: Fetched.stamp(of: app))
+    )
+    let path = try XCTUnwrap(
+      fetches.lock?.path
+    )
+    let held = open(
+      path, O_CREAT | O_RDWR, 0o644
+    )
+    defer { close(held) }
+    let web = TestWeb([])
+    let fetch = FeedFetch(
+      feeds: rig.feeds,
+      fetches: fetches,
+      record: { self.rig.record },
+      transport: web
+    )
+    // Held by another.
+    XCTAssertEqual(flock(held, LOCK_EX), 0)
+    XCTAssertFalse(
+      fetches.claim(now, every: 60)
+    )
+    var next = await fetch.run(now: now)
+    XCTAssertEqual(next, now + FeedFetch.gap)
+    XCTAssertEqual(flock(held, LOCK_UN), 0)
+    // Free, but the time can't be noted.
+    try lock(true)
+    defer { try? lock(false) }
+    XCTAssertFalse(
+      fetches.claim(now, every: 60)
+    )
+    next = await fetch.run(now: now)
+    XCTAssertEqual(next, now + FeedFetch.gap)
+    XCTAssertNil(fetches.paced)
+    let sent = await web.sent
+    XCTAssertTrue(sent.isEmpty)
+  }
+
   /// If the widget's rows can't be
   /// dropped either, the app's feed goes,
   /// which stops them showing; if that

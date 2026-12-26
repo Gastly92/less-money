@@ -99,6 +99,25 @@ final class WakeTests: XCTestCase {
     )
   }
 
+  /// A wake that can't claim its turn
+  /// (the lock is held) sends nothing.
+  func testAWakeWithoutAClaimDoesNothing()
+    async throws {
+    let path = try XCTUnwrap(
+      rig.fetches.lock?.path
+    )
+    let held = open(
+      path, O_CREAT | O_RDWR, 0o644
+    )
+    defer { close(held) }
+    XCTAssertEqual(flock(held, LOCK_EX), 0)
+    let web = RoutedWeb(asks: [], syncs: [])
+    try await rig.wake(web).run(now: now)
+    let sent = await web.sent
+    XCTAssertTrue(sent.isEmpty)
+    XCTAssertEqual(flock(held, LOCK_UN), 0)
+  }
+
   /// The widget's own fetch and the wakes
   /// share one pace: a wake within two
   /// hours of the widget's try sends

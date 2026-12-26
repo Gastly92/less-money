@@ -388,7 +388,9 @@ and the widget share one pace: each
 claims its turn under a file lock
 beside the widget's file
 (`FetchFile.claim`), which is kept when
-the widget is turned off, and neither
+the widget is turned off and never
+waits (a turn that can't be claimed or
+noted is skipped), and neither
 runs within two hours of the other, so
 together they ask the banks at most 12
 times a day. A

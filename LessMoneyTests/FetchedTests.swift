@@ -77,6 +77,16 @@ final class FetchedTests: XCTestCase {
       file.claim(now + 60, every: 60)
     )
     XCTAssertEqual(file.paced, now + 60)
+    // With no folder for the lock,
+    // there's no claim.
+    let lost = FetchFile(
+      url: .temporaryDirectory.appending(
+        path: "\(UUID())/f.json"
+      )
+    )
+    XCTAssertFalse(
+      lost.claim(now, every: 60)
+    )
   }
 
   /// The widget and the app claim from

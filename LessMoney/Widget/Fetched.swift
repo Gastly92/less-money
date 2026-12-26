@@ -78,6 +78,11 @@ struct FetchFile: Sendable {
     url?.appendingPathExtension("pace")
   }
 
+  /// The file whose lock a claim holds.
+  var lock: URL? {
+    mark?.appendingPathExtension("lock")
+  }
+
   /// When an automatic refresh last ran.
   var paced: Date? {
     guard let mark,
@@ -99,35 +104,41 @@ struct FetchFile: Sendable {
   /// file lock, held only for these
   /// lines and freed by iOS if either
   /// dies: of two that claim at once,
-  /// one gets it. Without the App Group
-  /// there's nothing shared to pace
-  /// against: always true.
+  /// one gets it. It never waits: if the
+  /// lock is taken, or can't be opened,
+  /// or the time can't be noted, the
+  /// answer is false and this automatic
+  /// refresh is skipped. Without the App
+  /// Group there's nothing shared to
+  /// pace against: always true.
   func claim(
     _ now: Date,
     every gap: TimeInterval
   ) -> Bool {
-    guard let mark else {
+    guard let mark, let lock else {
       return true
     }
-    let lock = open(
-      mark.appendingPathExtension("lock")
-        .path,
-      O_CREAT | O_RDWR,
-      0o644
+    let held = open(
+      lock.path, O_CREAT | O_RDWR, 0o644
     )
-    defer { close(lock) }
-    flock(lock, LOCK_EX)
+    guard held >= 0 else {
+      return false
+    }
+    defer { close(held) }
+    guard
+      flock(held, LOCK_EX | LOCK_NB) == 0
+    else { return false }
     if let last = paced, now < last + gap {
       return false
     }
     let time =
       now.timeIntervalSinceReferenceDate
-    try? "\(time)".write(
+    let noted: Void? = try? "\(time)".write(
       to: mark,
       atomically: true,
       encoding: .utf8
     )
-    return true
+    return noted != nil
   }
 
   func clear() {
