@@ -10,8 +10,9 @@ opens; delete what's done.
 ## Shipped
 
 - Roadmap 1–3: TestFlight 0.3.0 has
-  the overview and the widget. The maintainer checked
-  all six widget steps on the phone.
+  the overview and the widget. The
+  maintainer checked all six widget
+  steps on the phone.
 - Roadmap 4, the staging backend (#6,
   #7; `docs/BACKEND.md`): deployed from
   `main` over OIDC. Resource group
