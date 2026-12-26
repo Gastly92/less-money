@@ -15,16 +15,15 @@ protocol TokenStore {
 /// once the iPhone has been unlocked after
 /// starting, and only on this iPhone (a
 /// backup restored to another leaves it
-/// out). The Keychain's calls are passed
-/// in, so tests can fake them.
+/// out). Kept where the widget can read
+/// it too (`SharedToken`). The Keychain's
+/// calls are passed in, so tests can fake
+/// them.
 @MainActor
 struct Keychain: TokenStore {
   /// `SecItemAdd`'s and
   /// `SecItemCopyMatching`'s shape.
-  typealias Call = (
-    CFDictionary,
-    UnsafeMutablePointer<CFTypeRef?>?
-  ) -> OSStatus
+  typealias Call = SharedToken.Call
   /// `SecItemDelete`'s shape.
   typealias Delete = (CFDictionary)
     -> OSStatus
@@ -50,37 +49,49 @@ struct Keychain: TokenStore {
   /// a line here.
   static let deviceOnly = "cku" as CFString
 
-  /// Which Keychain item holds it.
-  private var item: [String: Any] {
-    [
-      kSecClass as String:
-        kSecClassGenericPassword,
-      kSecAttrService as String:
-        "com.gastly92.lessmoney",
-      kSecAttrAccount as String:
-        "backendToken",
-    ]
+  /// The token. One saved before the
+  /// widget read it (0.7.4 and earlier)
+  /// is copied to where the widget can,
+  /// the first time it's read; the app's
+  /// own copy stays, and removing the
+  /// token removes both.
+  func read() -> String? {
+    let shared = SharedToken.read(
+      SharedToken.shared, copy: copy
+    )
+    if let shared {
+      return shared
+    }
+    let old = SharedToken.read(
+      SharedToken.item, copy: copy
+    )
+    if let old {
+      _ = keep(old, in: SharedToken.shared)
+    }
+    return old
   }
 
-  func read() -> String? {
-    var query = item
-    query[kSecReturnData as String] = true
-    query[kSecMatchLimit as String] =
-      kSecMatchLimitOne
-    var found: CFTypeRef?
-    guard copy(query as CFDictionary, &found)
-      == errSecSuccess,
-      let data = found as? Data
-    else {
-      return nil
-    }
-    return String(
-      bytes: data, encoding: .utf8
+  /// Kept where the widget can read it;
+  /// in a build without the App Group,
+  /// the app's own place, as before.
+  func save(_ token: String) -> Bool {
+    delete()
+    return keep(
+      token, in: SharedToken.shared
+    ) || keep(token, in: SharedToken.item)
+  }
+
+  /// Removes it, wherever it's kept.
+  func delete() {
+    _ = remove(
+      SharedToken.item as CFDictionary
     )
   }
 
-  func save(_ token: String) -> Bool {
-    delete()
+  private func keep(
+    _ token: String,
+    in item: [String: Any]
+  ) -> Bool {
     var query = item
     query[kSecValueData as String] =
       Data(token.utf8)
@@ -88,10 +99,6 @@ struct Keychain: TokenStore {
       Self.deviceOnly
     return add(query as CFDictionary, nil)
       == errSecSuccess
-  }
-
-  func delete() {
-    _ = remove(item as CFDictionary)
   }
 }
 

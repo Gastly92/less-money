@@ -57,7 +57,7 @@ final class BackendTests: XCTestCase {
     )
     XCTAssertEqual(
       request.timeoutInterval,
-      Backend.timeout
+      Wire.timeout
     )
     let body = try JSONSerialization
       .jsonObject(

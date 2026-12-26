@@ -197,6 +197,22 @@ def accounts(access: str) -> list:
     ).get("accounts", [])
 
 
+def recent(access: str, start: str,
+           end: str, count: int) -> list:
+    """Up to `count` of the Item's
+    transactions dated `start` to `end`
+    (YYYY-MM-DD), pending ones too. Part
+    of Transactions, which Plaid bills by
+    the Item, not the request."""
+    return call("/transactions/get", {
+        "access_token": access,
+        "start_date": start,
+        "end_date": end,
+        "options": {
+            "count": count, "offset": 0},
+    }).get("transactions", [])
+
+
 def refresh(access: str) -> None:
     """Asks Plaid to fetch the Item's
     newest transactions from its bank

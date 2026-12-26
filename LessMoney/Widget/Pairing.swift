@@ -4,6 +4,7 @@ import Foundation
 /// it was saved for, kept as one Keychain
 /// record, so neither is ever read without
 /// the other: the token only goes there.
+/// The widget reads it too (`FeedFetch`).
 struct Pairing: Equatable {
   let address: URL
   let token: String
@@ -28,14 +29,27 @@ extension Pairing {
     )
     guard parts.count == 2,
       !parts[1].isEmpty,
-      let url = BankStatus.url(
-        String(parts[0])
-      )
+      let url = Self.url(String(parts[0]))
     else {
       return nil
     }
     self.init(
       address: url, token: String(parts[1])
     )
+  }
+
+  /// A backend's address from text:
+  /// https only, with a host.
+  static func url(_ text: String) -> URL? {
+    let trimmed = text.trimmingCharacters(
+      in: .whitespacesAndNewlines
+    )
+    guard let url = URL(string: trimmed),
+      url.scheme == "https",
+      url.host() != nil
+    else {
+      return nil
+    }
+    return url
   }
 }

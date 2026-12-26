@@ -145,6 +145,21 @@ and the app token, never data in a URL:
   Plaid may have taken it.
   Plaid bills this per request outside
   the Trial.
+- `recent`: the sixteen newest
+  transactions across every bank, newest
+  first, from the last 30 days
+  (`/transactions/get`, part of
+  Transactions, which Plaid bills by the
+  bank, not the request). For the
+  widget, which keeps no cursors: only
+  what it shows (payee, amount,
+  currency, day, pending), no accounts
+  or balances. Per bank, `error` is
+  `reconnect` or `unavailable`, or
+  `preparing` while Plaid is still
+  getting its transactions; the rows
+  then lack that bank's, so the widget
+  keeps what it has.
 
 ### Real banks (roadmap 6)
 
@@ -328,6 +343,28 @@ removing banks stays on the setup page
 until roadmap 8 moves it into the app.
 With no bank linked, the overview is
 empty and opens the Bank screen.
+
+The widget also refreshes by itself
+(0.7.5, `FeedFetch`), whether or not the
+app is running: when iOS reloads it, at
+most every two hours counting the app's
+own refreshes, and only while it's
+turned on, it calls `recent`, keeps
+those rows in its own file in the App
+Group (`Fetched`), then calls `refresh`
+so the next reload has the banks'
+newest. For that the Keychain record is
+kept in the App Group's access group
+(`SharedToken`), same protection, where
+the widget can read it; a record 0.7.4
+saved is copied there the first time
+the app reads it. The widget shows its
+own rows only when they're newer than
+the app's feed and were fetched under
+the same setting for details; it never
+writes the app's feed or opens the
+store. A failed call, or a bank that
+didn't answer, keeps what it had.
 
 ### Setting it up (from the iPhone)
 

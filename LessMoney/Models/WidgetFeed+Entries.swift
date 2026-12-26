@@ -41,7 +41,8 @@ extension WidgetFeed {
     return Self(
       isOn: isOn,
       updated: now,
-      rows: made
+      rows: made,
+      detail: Detail(hides: hidesDetails)
     )
   }
 
@@ -76,7 +77,8 @@ extension WidgetFeed {
       isOn: isOn,
       updated: time > 0 ? good : updated,
       rows: rows,
-      problem: marks[last]
+      problem: marks[last],
+      detail: detail
     )
   }
 

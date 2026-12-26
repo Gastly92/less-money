@@ -1,0 +1,156 @@
+@testable import LessMoney
+import XCTest
+
+/// What the widget fetched itself: its
+/// file, when the widget shows it rather
+/// than the app's feed, and how the
+/// backend's answer reads.
+@MainActor
+final class FetchedTests: XCTestCase {
+  private let rig = FetchRig()
+  private var now: Date { rig.now }
+
+  private func feed(
+    age: TimeInterval,
+    isOn: Bool = true,
+    detail: WidgetFeed.Detail? = .shown
+  ) -> WidgetFeed {
+    WidgetFeed(
+      isOn: isOn,
+      updated: now - age,
+      rows: [],
+      detail: detail
+    )
+  }
+
+  func testFileKeepsWhatWasFetched() {
+    let file = rig.fetches
+    XCTAssertNil(file.read())
+    let kept = Fetched(
+      tried: now, feed: feed(age: 0)
+    )
+    file.write(kept)
+    XCTAssertEqual(file.read(), kept)
+    file.clear()
+    XCTAssertNil(file.read())
+    // Without the App Group there's no
+    // file: nothing is kept.
+    let none = FetchFile(url: nil)
+    none.write(kept)
+    none.clear()
+    XCTAssertNil(none.read())
+  }
+
+  /// The newer of the two shows, only
+  /// with the widget on in the app's feed
+  /// and details as the app's feed has
+  /// them.
+  func testShowsTheNewer() {
+    let app = feed(age: 60)
+    let newer = feed(age: 0)
+    let shown = WidgetFeed.shown
+    XCTAssertEqual(
+      shown(app, newer), newer
+    )
+    XCTAssertEqual(
+      shown(app, feed(age: 120)), app
+    )
+    XCTAssertEqual(shown(app, nil), app)
+    XCTAssertNil(shown(nil, newer))
+    let off = feed(age: 60, isOn: false)
+    XCTAssertEqual(shown(off, newer), off)
+    let hidden = feed(
+      age: 60, detail: .hidden
+    )
+    XCTAssertEqual(
+      shown(hidden, newer), hidden
+    )
+    XCTAssertEqual(
+      shown(
+        app, feed(age: 0, detail: .hidden)
+      ),
+      app
+    )
+  }
+
+  /// A feed saved before 0.7.5 doesn't say
+  /// whether it hides details: it does,
+  /// unless a row shows one.
+  func testOlderFeedsHideUnlessShown() {
+    XCTAssertTrue(
+      feed(age: 0, detail: nil).hides
+    )
+    XCTAssertFalse(
+      WidgetFeed.sample(at: now).hides
+    )
+    XCTAssertFalse(feed(age: 0).hides)
+  }
+
+  private func reply(
+    _ answer: TestWeb.Reply
+  ) throws -> RecentReply {
+    try JSONDecoder().decode(
+      RecentReply.self,
+      from: answer.get().0
+    )
+  }
+
+  func testAnswerReadsAsRows() throws {
+    let read = try reply(
+      FetchRig.recent([
+        FetchRig.line("t0"),
+        FetchRig.line("t1", date: "soon"),
+        FetchRig.line("t2", currency: nil),
+        FetchRig.line(
+          "t3", date: "2026-01-29"
+        ),
+      ])
+    )
+    XCTAssertTrue(read.isWhole)
+    let rows = read.rows(
+      hides: false, calendar: FetchRig.utc
+    )
+    XCTAssertEqual(
+      rows.map(\.payee),
+      ["Shop t0", "Shop t3"]
+    )
+    XCTAssertEqual(
+      rows.map(\.id), ["0", "3"]
+    )
+    XCTAssertEqual(rows[0].amount, -4.5)
+    XCTAssertEqual(rows[0].currency, "USD")
+    XCTAssertTrue(rows[0].isPending)
+    // Noon that day.
+    let noon = Date(
+      timeIntervalSince1970: 1_769_774_400
+    )
+    XCTAssertEqual(rows[0].date, noon)
+    let hidden = read.rows(
+      hides: true, calendar: FetchRig.utc
+    )
+    XCTAssertEqual(hidden.count, 2)
+    XCTAssertNil(hidden[0].payee)
+    XCTAssertNil(hidden[0].amountText)
+  }
+
+  func testKeepsOnlyWhatTheWidgetShows()
+    throws {
+    let many = (0..<20).map {
+      FetchRig.line("t\($0)")
+    }
+    let read = try reply(
+      FetchRig.recent(
+        many, errors: [nil, "preparing"]
+      )
+    )
+    XCTAssertFalse(read.isWhole)
+    XCTAssertEqual(
+      read.rows(
+        hides: false,
+        calendar: FetchRig.utc
+      )
+      .count,
+      WidgetFeed.limit
+    )
+  }
+}

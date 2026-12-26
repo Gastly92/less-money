@@ -93,7 +93,18 @@ uploading) runs in CI.
   only with the widget on and a token
   saved. When iOS says time is up the
   refresh stops with the wake's task
-  (`timed`), recording no result. Its
+  (`timed`), recording no result. The
+  widget also fetches by itself when
+  iOS reloads it, app running or not
+  (`FeedFetch`, 0.7.5): the newest rows
+  from `POST /api/recent` into its own
+  file (`Fetched`), shown when newer
+  than the app's feed and fetched under
+  the same settings
+  (`WidgetFeed.shown`), with the token
+  read from the Keychain in the App
+  Group's access group (`SharedToken`).
+  Its
   code is in `LessMoney/Widget/`,
   compiled into the app so tests run it;
   only `LessMoneyWidget/` is untested

@@ -80,6 +80,28 @@ def transaction(raw: dict) -> dict:
     }
 
 
+def row(raw: dict) -> dict:
+    """A transaction as the widget shows
+    it: no account, nothing it replaces."""
+    full = transaction(raw)
+    return {
+        key: full[key] for key in (
+            "id", "payee", "amount",
+            "currency", "date", "pending")}
+
+
+def newest(rows: list, count: int) -> list:
+    """The `count` newest of `rows`. Ties
+    (a source gives only the day) go by
+    ID, as in the app, so the order is
+    the same every time."""
+    by_id = sorted(
+        rows, key=lambda r: r["id"])
+    return sorted(
+        by_id, key=lambda r: r["date"],
+        reverse=True)[:count]
+
+
 def page(raw: dict) -> dict:
     """One /transactions/sync page.
     `cursor` is empty while Plaid is

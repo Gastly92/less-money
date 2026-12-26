@@ -363,6 +363,47 @@ to read, the feed stays as it is. Still
 to prove on the phone, with the app
 suspended and with it force-quit.
 
+**The widget refreshing itself (part 4,
+0.7.5).** Background wakes turned out
+not to be enough: on 2026-12-25 the
+widget went six hours without one, with
+Background App Refresh on, because the
+app had been swiped away, and iOS wakes
+no app after that until it's opened
+again. The maintainer wants the widget
+to refresh without the app in the app
+switcher, at times iOS picks. So the
+widget extension fetches for itself
+each time iOS reloads its timeline,
+which doesn't depend on the app
+(`FeedFetch`): it asks the backend for
+the newest transactions (`POST
+/api/recent`), keeps them in its own
+file beside the app's feed, then asks
+the banks (`POST /api/refresh`) so the
+next reload has their newest. It asks
+iOS for a reload two hours on; iOS
+decides when, within the widget's daily
+budget. It reads the token from the
+Keychain, in the App Group's access
+group (below), and leaves the app's
+store, cursors and feed alone, so there
+is nothing to migrate and no second
+sync to keep in step. The app's feed
+still decides whether the widget shows
+anything and whether details show:
+what the widget fetched is used only
+when newer and fetched under the same
+setting, and a reload after a setting
+change draws at once, fetching five
+minutes later. The widget's button
+still refreshes in the app. The
+background wakes stay until this is
+proven on the phone: swipe the app
+away, leave the widget on the Home
+Screen for a day and note its Updated
+times.
+
 **Dropped: the same intent elsewhere.**
 A "Refresh Less Money" action in
 Shortcuts and Siri, and a Control Center
@@ -396,8 +437,16 @@ wakes back by itself after a restart.
 ·
 [Keychain accessibility](https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly)
 
-**Where the sync runs.** The widget
-extension now reads only the feed file
+**Where the sync runs.** What follows
+was written before part 4, which took
+its fallback in a narrower form: the
+extension fetches rows for the widget
+alone, never the store's sync, and the
+Keychain record is shared through the
+App Group's name, which works as an
+access group without an entitlement of
+its own. Until then the widget
+extension read only the feed file
 in the App Group
 (`group.com.gastly92.lessmoney`). The
 token and the backend address it was
