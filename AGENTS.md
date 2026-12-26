@@ -14,10 +14,13 @@ When authoring a pull request, follow
 For local time and notifications, follow
 [PREFERENCES.md](PREFERENCES.md):
 @PREFERENCES.md
-All three are identical copies of the
+For decisions and session handoffs, follow
+[CONTINUITY.md](CONTINUITY.md):
+@CONTINUITY.md
+All four are identical copies of the
 masters in `Gastly92/agent-city`. Change
-them there first, then copy all three to
-every repo.
+them there first, then copy every master
+to every repo.
 
 LessMoney: a SwiftUI iPhone app, set up for
 developing entirely from an iPhone with
