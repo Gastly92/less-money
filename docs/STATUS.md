@@ -466,14 +466,18 @@ and its tests until that ships.
   the deploy identity, and what the
   site really serves. The first Links
   deploy shows all three.
-- Paused on 2026-12-27, before any PR
-  or deploy: the site makes the Apple
-  team ID public (every Universal
-  Link's file does), and the maintainer
-  first wants the question below
-  settled. If it goes ahead, after the
-  merge: run `setup.sh` again in Cloud
-  Shell, save the `AZURE_STAGING` value
+- The site makes the Apple team ID
+  public, as every Universal Link's
+  file does. The maintainer is at ease
+  with that (2026-12-27): a published
+  app's signature carries it already.
+- [x] In-app linking, with the Safari
+  page removed, is what the maintainer
+  wants (2026-12-27), so roadmap 8
+  stands as written.
+- Not yet in a PR or on Azure. After
+  the merge: run `setup.sh` again in
+  Cloud Shell, save the `AZURE_STAGING` value
   it prints over the old one, run
   **Links deploy**, and see its check
   pass.
@@ -518,9 +522,24 @@ and its tests until that ships.
   as optional polish. Not rechecked
   against Plaid's terms or App Review
   for a public listing.
-- Blocks: roadmap 8 (whether to build
-  it, and the paused Static Web App
-  above) and roadmap 11.
+- Blocks: roadmap 11, and what roadmap
+  8 does about the return site if the
+  answer is 2. Not roadmap 8 itself.
+- Plaid above the Trial (read
+  2026-12-27,
+  [pricing](https://plaid.com/pricing/),
+  [billing](https://plaid.com/docs/account/billing/)):
+  Pay as You Go has no monthly fee,
+  minimum or commitment. Its prices
+  aren't published: the dashboard shows
+  them before a Production request is
+  submitted. This app would pay for
+  Transactions monthly per linked bank
+  (not pro-rated; ends with Remove) and
+  for each Transactions Refresh call,
+  which the widget makes up to 12 times
+  a day per bank: look at that price
+  first.
 
 ## Open follow-ups
 
