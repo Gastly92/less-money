@@ -436,129 +436,92 @@ maintainer's own transactions: say
 what works (the maintainer asked on
 2026-12-26).
 
-## After that: roadmap 8, linking in the app
+## Put off: roadmap 8, linking in the app
 
-The maintainer wants linking, reconnecting
-and removing banks done in the app, with
-Plaid's iOS SDK, and the setup page
-retired (`docs/ROADMAP.md`, 8). It needs a
-domain for the Universal Link that Plaid's
-OAuth return uses. Keep the setup page
-and its tests until that ships.
+- [x] Decided by the maintainer on
+  2026-12-27: bank linking stays on the
+  Safari setup page. Moving it into the
+  app (Plaid's iOS SDK, a Universal
+  Link) isn't worth the work for the two
+  more banks the maintainer expects to
+  link, in an app that can't be
+  published in a meaningful way while it
+  runs on one Plaid Trial. Keep the
+  setup page and its tests.
+- What was weighed that day, so it
+  needn't be asked again:
+  - The Universal Link's domain would
+    be an Azure Static Web App, Free
+    plan (no charge; past 100 GB a month
+    Azure stops serving, never bills).
+    It was built and then taken out
+    unmerged: commit `82098f5` on
+    `claude/dazzling-euler-b1atyi` has
+    the resource, `links/`, its deploy
+    workflow and check, never tried on
+    Azure. The association file makes
+    the Apple team ID public; the
+    maintainer is at ease with that,
+    since a published app's signature
+    carries it already.
+  - The Trial has no stated end, only
+    its 10 links
+    ([pricing](https://plaid.com/pricing/),
+    [billing](https://plaid.com/docs/account/billing/)).
+    Above it, Pay as You Go has no
+    monthly fee or minimum; its prices
+    show only in the dashboard, before a
+    Production request is sent. This
+    app would pay for Transactions
+    monthly per linked bank and for each
+    Transactions Refresh call, which
+    the widget makes up to 12 times a
+    day per bank: look at that price
+    before ever leaving the Trial.
+    Growth and Custom are sales
+    contracts for businesses.
+  - Rocket Money, which this replaces,
+    says accounts update once every 24
+    hours, with a manual sync in the
+    app for Premium only, and names no
+    widget refresh interval
+    ([widgets](https://help.rocketmoney.com/en/articles/9217610-rocket-money-widgets),
+    [balances](https://help.rocketmoney.com/en/articles/1315287-wrong-account-balance)).
+- For others (roadmap 11), not decided
+  and not pressing: fork and build
+  your own, as written; one App Store
+  app that takes each user's own
+  backend; never one hosted service,
+  which paid Plaid plans make costly.
+- Idea, not planned: another provider
+  beside or in place of Plaid if a
+  better one turns up. SimpleFIN Bridge
+  ([protocol](https://www.simplefin.org/protocol.html),
+  [developer guide](https://beta-bridge.simplefin.org/info/developers)):
+  the user pays $1.50 a month or $15 a
+  year and pastes a token, with no
+  Plaid team or Link; but it updates
+  daily, expects 24 requests a day at
+  most, has no refresh on demand, gives
+  no account type, and sends a window
+  of dates, not changes since a cursor.
+  The stored models are neutral
+  already; the backend's reply and the
+  app's sync follow Plaid's cursors and
+  Items, so a new provider needs a seam
+  there: about one roadmap step.
+  Whether it lists Amex and Citi wasn't
+  checked.
 
-- [x] Which domain (decided 2026-12-27):
-  Azure Static Web Apps, Free plan, on
-  its own address. It costs nothing, and
-  it keeps Plaid's return out of the
-  Function's logs.
-- Built, not yet on Azure: the site
-  (`links/`), its resource in
-  `main.bicep`, `links-deploy.yml` and
-  `links/check.sh` (`docs/BACKEND.md`,
-  "The Universal Link"). Checked here:
-  the Bicep compiles, the workflow and
-  scripts lint, and the check script's
-  tests pass. Not checked, since agents
-  never sign in to Azure: that the
-  deployment creates the site, that
-  `az staticwebapp secrets list` gives
-  the token at `properties.apiKey` to
-  the deploy identity, and what the
-  site really serves. The first Links
-  deploy shows all three.
-- The site makes the Apple team ID
-  public, as every Universal Link's
-  file does. The maintainer is at ease
-  with that (2026-12-27): a published
-  app's signature carries it already.
-- [x] In-app linking, with the Safari
-  page removed, is what the maintainer
-  wants (2026-12-27), so roadmap 8
-  stands as written.
-- Not yet in a PR or on Azure. After
-  the merge: run `setup.sh` again in
-  Cloud Shell, save the `AZURE_STAGING` value
-  it prints over the old one, run
-  **Links deploy**, and see its check
-  pass.
-- Then the rest of roadmap 8: the
-  Associated Domains entitlement (the
-  maintainer enables it on the App ID),
-  the address in Plaid's Allowed
-  redirect URIs, the backend's redirect
-  setting for the app, and LinkKit.
+## Next
 
-## Open decision: how others get the app
-
-- [ ] Asked on 2026-12-27. The goal, in
-  the maintainer's words: replace Rocket
-  Money's paid features with a free
-  version, and give others a framework
-  to set it up themselves. Which shape?
-  1. **Fork and build your own**
-     (roadmap 11 as written): each
-     person's own Apple developer
-     account, Plaid team and Azure.
-  2. **One App Store app, your own
-     backend**: the maintainer ships the
-     app; each user deploys the backend
-     and enters its address and token,
-     as the Bank screen does now.
-  3. **A hosted service**: one backend
-     and Plaid account for everyone. Not
-     free to run: paid Plaid plans bill
-     per linked bank, and the Trial's 10
-     links are for one team.
-- In-app linking is not what the App
-  Store needs: the Safari setup page
-  links banks without a Universal Link.
-  In shape 2 one App Store build can't
-  name each user's own domain, so the
-  setup page, or one shared return site,
-  fits better than a site per user.
-- Recommendation (Claude's): 1 now, 2
-  if wanted later, never 3; keep the
-  setup page and treat in-app linking
-  as optional polish. Not rechecked
-  against Plaid's terms or App Review
-  for a public listing.
-- Blocks: roadmap 11, and what roadmap
-  8 does about the return site if the
-  answer is 2. Not roadmap 8 itself.
-- Plaid above the Trial (read
-  2026-12-27,
-  [pricing](https://plaid.com/pricing/),
-  [billing](https://plaid.com/docs/account/billing/)):
-  Pay as You Go has no monthly fee,
-  minimum or commitment. Its prices
-  aren't published: the dashboard shows
-  them before a Production request is
-  submitted. This app would pay for
-  Transactions monthly per linked bank
-  (not pro-rated; ends with Remove) and
-  for each Transactions Refresh call,
-  which the widget makes up to 12 times
-  a day per bank: look at that price
-  first.
-
-- Idea, asked 2026-12-27, not planned:
-  a second provider beside Plaid, such
-  as SimpleFIN Bridge (read that day:
-  [protocol](https://www.simplefin.org/protocol.html),
-  [developer guide](https://beta-bridge.simplefin.org/info/developers)).
-  The user pays it $1.50 a month or $15
-  a year and pastes a token: no Plaid
-  team, Link or Universal Link. But it
-  updates daily, expects 24 requests a
-  day at most, has no refresh on
-  demand, gives no account type, and
-  sends a window of dates, not changes
-  since a cursor. The stored models are
-  already neutral; the backend's reply
-  and the app's sync follow Plaid's
-  cursors and Items, so a second
-  provider means a seam there. Whether
-  it lists Amex and Citi wasn't checked.
+- The maintainer links the next banks
+  on the setup page (Amex first; each
+  link is for good), then the phone
+  checks roadmap 9 still owes: pending
+  to posted, and picking a custom date
+  from its row.
+- How the pull down looks (roadmap 7).
 
 ## Open follow-ups
 

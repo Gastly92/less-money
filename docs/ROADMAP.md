@@ -512,6 +512,13 @@ measured behavior warrants it.
 
 ## 8. Bank connections in the app
 
+Status: put off by the maintainer on
+2026-12-27; linking stays on the Safari
+setup page ([STATUS.md](STATUS.md) has
+why, and where the unmerged Static Web
+App for the Universal Link is). What
+follows is the plan as it stood.
+
 Move linking, reconnecting and removing a
 bank from the Safari setup page
 (`site/link.html`) into the app's Bank
@@ -591,16 +598,10 @@ project page lives at
 `gastly92.github.io/less-money/`, and the
 file has to sit at the domain's root.
 
-**Which domain: Static Web Apps.** The
-maintainer chose it on 2026-12-27, for
-keeping the return out of the Function's
-logs. The site, its deploy and its check
-are built (`links/`, `links-deploy.yml`;
-[BACKEND.md](BACKEND.md#the-universal-link)):
-the file is served by a rewrite, so the
-`.well-known` folder question below no
-longer matters. The two options as they
-were weighed:
+**Which domain: decide with the
+maintainer.** They prefer Azure. Neither
+option has been tried; confirm each point
+against the linked docs first.
 
 - **The backend's own address**
   (`func-lessmoney-….azurewebsites.net`).

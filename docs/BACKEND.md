@@ -40,11 +40,7 @@ All in the resource group
 - **Deploy identity**
   (`id-lessmoney-deploy`): what GitHub
   signs in as. It may change only the
-  Function app and the Static Web App.
-- **Static Web App** (`swa-lessmoney-…`,
-  Free plan): the public site for the
-  app's Universal Link
-  ([below](#the-universal-link)).
+  Function app.
 - **Budget** (`lessmoney-monthly`): emails
   when the month's cost passes 80% of 5
   (in the billing currency), or is
@@ -465,69 +461,6 @@ deploy.
   the app has answered
   (`infra/probe.sh`).
 
-## The Universal Link
-
-Roadmap 8 links banks in the app. After
-a bank's own sign-in (OAuth), Plaid
-returns to an https address that iOS
-opens in the app: a Universal Link. iOS
-trusts one only if its domain serves
-Apple's association file, at the
-domain's root, over https, with no
-redirect, naming the app. GitHub Pages
-can't (the project page isn't at the
-root), so a Static Web App does, on its
-own `….azurestaticapps.net` address
-(`setup.sh` prints it; the maintainer
-chose this on 2026-12-27 over the
-Function's address, whose logs keep full
-URLs).
-
-- `links/` holds the site: `aasa.json`
-  (the association file; it lists only
-  `/oauth/*`), `oauth/index.html` (where
-  Plaid returns; shown only if iOS
-  didn't open the app) and
-  `staticwebapp.config.json`, which
-  serves `aasa.json` at
-  `/.well-known/apple-app-site-association`
-  as JSON. A rewrite, not a folder named
-  `.well-known`, so nothing rests on
-  whether dot folders deploy.
-- `links-deploy.yml` deploys it on a
-  push to `main` that changes `links/`
-  (or by hand), in the `staging`
-  environment, signed in as the
-  backend's deploy is. It fills in the
-  Apple team ID from the `APPLE_TEAM_ID`
-  secret, reads the site's deployment
-  token from Azure for that run only
-  (masked, never stored in GitHub),
-  uploads, then runs `links/check.sh`:
-  the file answers 200 as JSON with this
-  app's ID, and the page answers.
-  Needs `AZURE_STAGING` from a
-  `setup.sh` run that made the site.
-- Public by design: Apple's servers
-  fetch the file, so anyone can read
-  it, team ID and bundle ID included.
-  The site holds nothing else, runs no
-  code and takes no token.
-- The return page loads nothing and
-  runs no script, so what Plaid adds to
-  the address (`oauth_state_id`) goes
-  nowhere but Azure's own handling of
-  the request. No Application Insights
-  is attached to the site. What Azure
-  itself keeps of a Static Web App's
-  requests wasn't checked.
-- Not done yet (roadmap 8): the app's
-  Associated Domains entitlement, the
-  address in Plaid's Allowed redirect
-  URIs, and a redirect setting for the
-  app in the backend. Until then
-  nothing uses the site.
-
 ## One-time setup (from the iPhone)
 
 Claude walks you through this in the chat,
@@ -555,11 +488,7 @@ one step at a time. In short:
 
 Running `setup.sh` again updates the
 resources and keeps the token and the
-budget. When it adds something GitHub
-deploys (the Static Web App), save the
-`AZURE_STAGING` value it prints over the
-old one, then run that deploy (**Links
-deploy**).
+budget.
 
 ## Day to day
 
@@ -745,11 +674,6 @@ cost cents at this size, and Log
 Analytics' first 5 GB a month is free.
 Expect a few cents a month, not zero; the
 budget alert says if that changes.
-The Static Web App is on the Free plan:
-no charge, 100 GB of bandwidth a month,
-and past that Azure stops serving it
-rather than bills (Microsoft's pricing
-and quotas pages, read 2026-12-27).
 
 None of this is a hard limit. The logs'
 daily cap stops ingesting only after it's

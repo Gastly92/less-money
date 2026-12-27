@@ -3,8 +3,7 @@
 // Function app (fake data and Plaid,
 // Sandbox or real banks), its storage, logs and Key
 // Vault, the identity GitHub deploys
-// with, a monthly budget alert, and the
-// Static Web App for the Universal Link.
+// with, and a monthly budget alert.
 // setup.sh deploys it from Cloud Shell;
 // docs/BACKEND.md explains it.
 
@@ -24,13 +23,6 @@ param createBudget bool = true
 param budgetStart string = utcNow('yyyy-MM-01')
 
 param location string = resourceGroup().location
-
-// Static Web Apps exist in a few regions
-// only; setup.sh picks one. The Free
-// plan serves its files worldwide
-// wherever the resource is.
-@description('Region of the Static Web App.')
-param linksLocation string = location
 
 @description('Object ID of who runs setup.sh: may set the Plaid keys in Key Vault.')
 param adminId string
@@ -64,7 +56,6 @@ var roles = {
   secretsOfficer: 'b86a8fe4-44ce-4948-aee5-eccb2c155cd7'
   metricsPublisher: '3913510d-42f4-4e42-8a64-420c390055eb'
   websiteContributor: 'de139f84-1756-47ae-9be6-808fbbe84772'
-  contributor: 'b24988ac-6180-42a0-ab88-20f7382dd24c'
 }
 
 // Logs: 30 days kept. The 0.1 GB daily
@@ -306,41 +297,6 @@ resource deployerApp 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   }
 }
 
-// The app's Universal Link (links/,
-// docs/BACKEND.md): a public site with
-// Apple's association file and the page
-// Plaid's OAuth sign-in returns to. Free
-// plan: no charge, and past its monthly
-// quota Azure stops serving rather than
-// bills. No repo is linked and no
-// preview sites: links-deploy.yml
-// uploads the files.
-resource links 'Microsoft.Web/staticSites@2024-04-01' = {
-  name: 'swa-lessmoney-${suffix}'
-  location: linksLocation
-  sku: { name: 'Free', tier: 'Free' }
-  properties: {
-    stagingEnvironmentPolicy: 'Disabled'
-  }
-}
-
-// GitHub's deploy identity reads the
-// site's deployment token at each
-// deploy. No built-in role is narrower
-// for a Static Web App, so: Contributor,
-// on this one public site only.
-resource deployerLinks 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(links.id, deployer.id, roles.contributor)
-  scope: links
-  properties: {
-    roleDefinitionId: subscriptionResourceId(
-      'Microsoft.Authorization/roleDefinitions',
-      roles.contributor)
-    principalId: deployer.properties.principalId
-    principalType: 'ServicePrincipal'
-  }
-}
-
 // An alert, not a cap: Azure emails when
 // the month's cost passes 80% of the
 // budget, or is forecast to pass it.
@@ -374,18 +330,13 @@ output appName string = app.name
 output url string = 'https://${app.properties.defaultHostName}'
 output workspace string = logs.name
 output vault string = vault.name
-output linksUrl string = 'https://${links.properties.defaultHostname}'
 // GitHub's AZURE_STAGING variable: the
 // deploy identity's client ID, its tenant
-// and subscription, the app, and the
-// Static Web App with its group.
+// and subscription, and the app.
 output github object = {
   client: deployer.properties.clientId
   tenant: tenant().tenantId
   sub: subscription().subscriptionId
   app: app.name
   url: 'https://${app.properties.defaultHostName}'
-  group: resourceGroup().name
-  links: links.name
-  linksUrl: 'https://${links.properties.defaultHostname}'
 }
