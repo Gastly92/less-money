@@ -513,6 +513,26 @@ what works (the maintainer asked on
   Whether it lists Amex and Citi wasn't
   checked.
 
+- Idea, asked 2026-12-27, not planned
+  and not checked with Plaid: one App
+  Store app that each user points at
+  their own Plaid Trial. Ways to supply
+  the backend, easiest for the user
+  first: none at all (the app keeps the
+  user's Plaid client ID and secret in
+  the Keychain and calls Plaid itself,
+  linking through Plaid's Hosted Link);
+  a one-tap deploy of this backend to
+  the user's own cloud; or the fork and
+  `setup.sh` of today. To settle before
+  any of it: whether Plaid allows an
+  app made to run on its users' Trials
+  (its Developer Policy bars
+  distributing the Services without
+  written permission, and says secrets
+  belong on a server), and whether
+  Hosted Link works on the Trial.
+
 ## Next
 
 - The maintainer links the next banks
