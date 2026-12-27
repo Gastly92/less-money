@@ -466,8 +466,13 @@ and its tests until that ships.
   the deploy identity, and what the
   site really serves. The first Links
   deploy shows all three.
-- Next, the maintainer, after the PR
-  merges: run `setup.sh` again in Cloud
+- Paused on 2026-12-27, before any PR
+  or deploy: the site makes the Apple
+  team ID public (every Universal
+  Link's file does), and the maintainer
+  first wants the question below
+  settled. If it goes ahead, after the
+  merge: run `setup.sh` again in Cloud
   Shell, save the `AZURE_STAGING` value
   it prints over the old one, run
   **Links deploy**, and see its check
@@ -478,6 +483,44 @@ and its tests until that ships.
   the address in Plaid's Allowed
   redirect URIs, the backend's redirect
   setting for the app, and LinkKit.
+
+## Open decision: how others get the app
+
+- [ ] Asked on 2026-12-27. The goal, in
+  the maintainer's words: replace Rocket
+  Money's paid features with a free
+  version, and give others a framework
+  to set it up themselves. Which shape?
+  1. **Fork and build your own**
+     (roadmap 11 as written): each
+     person's own Apple developer
+     account, Plaid team and Azure.
+  2. **One App Store app, your own
+     backend**: the maintainer ships the
+     app; each user deploys the backend
+     and enters its address and token,
+     as the Bank screen does now.
+  3. **A hosted service**: one backend
+     and Plaid account for everyone. Not
+     free to run: paid Plaid plans bill
+     per linked bank, and the Trial's 10
+     links are for one team.
+- In-app linking is not what the App
+  Store needs: the Safari setup page
+  links banks without a Universal Link.
+  In shape 2 one App Store build can't
+  name each user's own domain, so the
+  setup page, or one shared return site,
+  fits better than a site per user.
+- Recommendation (Claude's): 1 now, 2
+  if wanted later, never 3; keep the
+  setup page and treat in-app linking
+  as optional polish. Not rechecked
+  against Plaid's terms or App Review
+  for a public listing.
+- Blocks: roadmap 8 (whether to build
+  it, and the paused Static Web App
+  above) and roadmap 11.
 
 ## Open follow-ups
 
