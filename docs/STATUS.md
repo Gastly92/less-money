@@ -516,14 +516,29 @@ what works (the maintainer asked on
     Plaid may suspend or change terms as
     it sees fit. Not read: the agreement
     accepted at sign-up (not on Plaid's
-    public pages) and the Trial help
-    article. Whether the Trial caps
-    refresh calls isn't stated.
+    public pages).
+  - Plaid's
+    [Trial FAQ](https://support.plaid.com/hc/en-us/articles/39994173227159-What-is-the-Plaid-Trial-plan),
+    as Dot read it in review on
+    2026-12-27 (it refused Claude's
+    fetches that day, so Claude didn't
+    check it): Items already connected
+    have no cap on API calls in all,
+    only each endpoint's usual rate
+    limits; Transactions Refresh is
+    part of the Trial; Amex and Citi
+    are among its OAuth banks; upgrading
+    is one-way; and support cases are
+    for paid plans, the Trial getting
+    Plaid's assistant, Bill.
   - A second Trial if this one fails:
     nothing read forbids or allows it.
     Sign-up verifies identity, so assume
-    one per person; ask Plaid support
-    before making another.
+    one per person. Asking Plaid first
+    may not be possible on the Trial:
+    support cases are for paid plans
+    (the FAQ above), which leaves Bill
+    or the sign-up form itself.
   - Claude's own Personal Finance
     feature reads accounts linked to
     Claude, in a chat: no source of data
@@ -561,21 +576,34 @@ what works (the maintainer asked on
   and not checked with Plaid: one App
   Store app that each user points at
   their own Plaid Trial. Ways to supply
-  the backend, easiest for the user
-  first: none at all (the app keeps the
-  user's Plaid client ID and secret in
-  the Keychain and calls Plaid itself,
-  linking through Plaid's Hosted Link);
-  a one-tap deploy of this backend to
-  the user's own cloud; or the fork and
-  `setup.sh` of today. To settle before
-  any of it: whether Plaid allows an
-  app made to run on its users' Trials
-  (its Developer Policy bars
-  distributing the Services without
-  written permission, and says secrets
-  belong on a server), and whether
-  Hosted Link works on the Trial.
+  the backend: the fork and `setup.sh`
+  of today; a one-tap deploy of this
+  backend to the user's own cloud; or
+  none at all (the app keeps the user's
+  Plaid client ID, secret and each
+  bank's access token in the Keychain
+  and calls Plaid itself, linking
+  through Plaid's Hosted Link). That
+  last one goes against Plaid's
+  documented guidance, so it is out
+  unless Plaid confirms an exception:
+  its [API docs](https://plaid.com/docs/api/)
+  say that except for the public and
+  link tokens, "all Plaid tokens are
+  long-lasting and should never be
+  exposed on the client side", and it
+  would keep long-lived access tokens
+  on the phone. Apart from that, and
+  for every way above, the
+  [Developer Policy](https://plaid.com/developer-policy/)
+  bars distributing the Services
+  without Plaid's written permission
+  and sharing the client ID or secret
+  with third parties: whether Plaid
+  allows an app made to run on its
+  users' Trials is to settle with Plaid
+  before any of it. Whether Hosted Link
+  works on the Trial wasn't checked.
 
 ## Next
 
