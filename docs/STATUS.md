@@ -443,11 +443,41 @@ and removing banks done in the app, with
 Plaid's iOS SDK, and the setup page
 retired (`docs/ROADMAP.md`, 8). It needs a
 domain for the Universal Link that Plaid's
-OAuth return uses; the maintainer prefers
-Azure, and the choice between the
-backend's own address and Static Web Apps
-is still open. Keep the setup page and
-its tests until that ships.
+OAuth return uses. Keep the setup page
+and its tests until that ships.
+
+- [x] Which domain (decided 2026-12-27):
+  Azure Static Web Apps, Free plan, on
+  its own address. It costs nothing, and
+  it keeps Plaid's return out of the
+  Function's logs.
+- Built, not yet on Azure: the site
+  (`links/`), its resource in
+  `main.bicep`, `links-deploy.yml` and
+  `links/check.sh` (`docs/BACKEND.md`,
+  "The Universal Link"). Checked here:
+  the Bicep compiles, the workflow and
+  scripts lint, and the check script's
+  tests pass. Not checked, since agents
+  never sign in to Azure: that the
+  deployment creates the site, that
+  `az staticwebapp secrets list` gives
+  the token at `properties.apiKey` to
+  the deploy identity, and what the
+  site really serves. The first Links
+  deploy shows all three.
+- Next, the maintainer, after the PR
+  merges: run `setup.sh` again in Cloud
+  Shell, save the `AZURE_STAGING` value
+  it prints over the old one, run
+  **Links deploy**, and see its check
+  pass.
+- Then the rest of roadmap 8: the
+  Associated Domains entitlement (the
+  maintainer enables it on the App ID),
+  the address in Plaid's Allowed
+  redirect URIs, the backend's redirect
+  setting for the app, and LinkKit.
 
 ## Open follow-ups
 

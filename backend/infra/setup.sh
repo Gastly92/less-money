@@ -26,6 +26,26 @@ if ! grep -qx "$region" <<< "$flex"; then
   exit 1
 fi
 
+# Static Web Apps exist in fewer regions.
+# Use this one if it has them, or else
+# the first that does: the Free plan
+# serves its files worldwide either way.
+static=$(az provider show -n Microsoft.Web \
+  --query "resourceTypes[?resourceType==\
+'staticSites'].locations[]" -o tsv \
+  | tr -d ' ' | tr '[:upper:]' '[:lower:]')
+links_region=$region
+if ! grep -qx "$region" <<< "$static"; then
+  links_region=$(head -n 1 <<< "$static")
+  echo "No Static Web Apps in $region:" \
+    "using $links_region for that one."
+fi
+if [ -z "$links_region" ]; then
+  echo "Found no region for Static Web" \
+    "Apps." >&2
+  exit 1
+fi
+
 echo "Registering resource providers..."
 for ns in Microsoft.Web Microsoft.Storage \
   Microsoft.OperationalInsights \
@@ -76,6 +96,7 @@ az deployment group create \
     alertEmail="$email" \
     createBudget="$create" \
     adminId="$admin" \
+    linksLocation="$links_region" \
   -o none
 
 echo
@@ -85,3 +106,5 @@ az deployment group show \
   --query properties.outputs.github.value \
   -o json | tr -d ' \n'
 echo
+echo "The Universal Link's address:"
+output linksUrl

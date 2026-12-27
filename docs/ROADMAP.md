@@ -591,10 +591,16 @@ project page lives at
 `gastly92.github.io/less-money/`, and the
 file has to sit at the domain's root.
 
-**Which domain: decide with the
-maintainer.** They prefer Azure. Neither
-option has been tried; confirm each point
-against the linked docs first.
+**Which domain: Static Web Apps.** The
+maintainer chose it on 2026-12-27, for
+keeping the return out of the Function's
+logs. The site, its deploy and its check
+are built (`links/`, `links-deploy.yml`;
+[BACKEND.md](BACKEND.md#the-universal-link)):
+the file is served by a rewrite, so the
+`.well-known` folder question below no
+longer matters. The two options as they
+were weighed:
 
 - **The backend's own address**
   (`func-lessmoney-….azurewebsites.net`).

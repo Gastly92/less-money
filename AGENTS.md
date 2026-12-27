@@ -124,8 +124,12 @@ uploading) runs in CI.
   are `backend/infra/main.bicep`, which
   the maintainer applies with `setup.sh`
   in Azure Cloud Shell; agents never sign
-  in to Azure. Run the tests before
-  pushing backend changes (`pip install
+  in to Azure. `links/` is the public
+  site for the app's Universal Link (a
+  Static Web App, `links-deploy.yml`;
+  `docs/BACKEND.md`, "The Universal
+  Link"). Run the tests before pushing
+  backend or `links/` changes (`pip install
   -r backend/requirements-test.txt`, then
   `coverage run -m unittest discover` and
   `coverage report` in `backend/`).
