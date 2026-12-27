@@ -541,6 +541,25 @@ and its tests until that ships.
   a day per bank: look at that price
   first.
 
+- Idea, asked 2026-12-27, not planned:
+  a second provider beside Plaid, such
+  as SimpleFIN Bridge (read that day:
+  [protocol](https://www.simplefin.org/protocol.html),
+  [developer guide](https://beta-bridge.simplefin.org/info/developers)).
+  The user pays it $1.50 a month or $15
+  a year and pastes a token: no Plaid
+  team, Link or Universal Link. But it
+  updates daily, expects 24 requests a
+  day at most, has no refresh on
+  demand, gives no account type, and
+  sends a window of dates, not changes
+  since a cursor. The stored models are
+  already neutral; the backend's reply
+  and the app's sync follow Plaid's
+  cursors and Items, so a second
+  provider means a seam there. Whether
+  it lists Amex and Citi wasn't checked.
+
 ## Open follow-ups
 
 ### Template: order-aware launch retry
