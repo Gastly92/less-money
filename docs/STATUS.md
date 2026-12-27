@@ -487,6 +487,50 @@ what works (the maintainer asked on
     widget refresh interval
     ([widgets](https://help.rocketmoney.com/en/articles/9217610-rocket-money-widgets),
     [balances](https://help.rocketmoney.com/en/articles/1315287-wrong-account-balance)).
+  - A link that fails before the bank
+    confirms the sign-in (cancel, wrong
+    password, bank down) uses no Trial
+    slot: Plaid counts access tokens
+    created. One that fails after the
+    backend got the token does, even
+    though the backend then ends it at
+    Plaid (`exchange`, `undo`). If a
+    link seems to hang, reload the page
+    and look for the bank before trying
+    again: the same login twice is two
+    slots.
+  - Plaid's public terms against this
+    setup
+    ([Developer Policy](https://plaid.com/developer-policy/),
+    the billing and OAuth docs): nothing
+    found against it. The Trial is "for
+    exploring Plaid or building a hobby
+    project" with real data; the client
+    ID and secret must never be
+    published (the repo has neither);
+    OAuth's company profile and security
+    questionnaire wait until an upgrade;
+    the widget's refreshes are far under
+    the rate limit. Three months without
+    use can deactivate an account, and
+    Plaid may suspend or change terms as
+    it sees fit. Not read: the agreement
+    accepted at sign-up (not on Plaid's
+    public pages) and the Trial help
+    article. Whether the Trial caps
+    refresh calls isn't stated.
+  - A second Trial if this one fails:
+    nothing read forbids or allows it.
+    Sign-up verifies identity, so assume
+    one per person; ask Plaid support
+    before making another.
+  - Claude's own Personal Finance
+    feature reads accounts linked to
+    Claude, in a chat: no source of data
+    for this app. The Plaid Developer
+    Tools connector (an Item's health,
+    usage) could let an agent check
+    Plaid's side; not connected.
 - For others (roadmap 11), not decided
   and not pressing: fork and build
   your own, as written; one App Store
