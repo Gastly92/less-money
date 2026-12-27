@@ -436,18 +436,184 @@ maintainer's own transactions: say
 what works (the maintainer asked on
 2026-12-26).
 
-## After that: roadmap 8, linking in the app
+## Put off: roadmap 8, linking in the app
 
-The maintainer wants linking, reconnecting
-and removing banks done in the app, with
-Plaid's iOS SDK, and the setup page
-retired (`docs/ROADMAP.md`, 8). It needs a
-domain for the Universal Link that Plaid's
-OAuth return uses; the maintainer prefers
-Azure, and the choice between the
-backend's own address and Static Web Apps
-is still open. Keep the setup page and
-its tests until that ships.
+- [x] Decided by the maintainer on
+  2026-12-27: bank linking stays on the
+  Safari setup page. Moving it into the
+  app (Plaid's iOS SDK, a Universal
+  Link) isn't worth the work for the two
+  more banks the maintainer expects to
+  link, in an app that can't be
+  published in a meaningful way while it
+  runs on one Plaid Trial. Keep the
+  setup page and its tests.
+- What was weighed that day, so it
+  needn't be asked again:
+  - The Universal Link's domain would
+    be an Azure Static Web App, Free
+    plan (no charge; past 100 GB a month
+    Azure stops serving, never bills).
+    It was built and then taken out
+    unmerged: commit `82098f5` on
+    `claude/dazzling-euler-b1atyi` has
+    the resource, `links/`, its deploy
+    workflow and check, never tried on
+    Azure. The association file makes
+    the Apple team ID public; the
+    maintainer is at ease with that,
+    since a published app's signature
+    carries it already.
+  - The Trial has no stated end, only
+    its 10 links
+    ([pricing](https://plaid.com/pricing/),
+    [billing](https://plaid.com/docs/account/billing/)).
+    Above it, Pay as You Go has no
+    monthly fee or minimum; its prices
+    show only in the dashboard, before a
+    Production request is sent. This
+    app would pay for Transactions
+    monthly per linked bank and for each
+    Transactions Refresh call, which
+    the widget makes up to 12 times a
+    day per bank: look at that price
+    before ever leaving the Trial.
+    Growth and Custom are sales
+    contracts for businesses.
+  - Rocket Money, which this replaces,
+    says accounts update once every 24
+    hours, with a manual sync in the
+    app for Premium only, and names no
+    widget refresh interval
+    ([widgets](https://help.rocketmoney.com/en/articles/9217610-rocket-money-widgets),
+    [balances](https://help.rocketmoney.com/en/articles/1315287-wrong-account-balance)).
+  - A link that fails before the bank
+    confirms the sign-in (cancel, wrong
+    password, bank down) uses no Trial
+    slot: Plaid counts access tokens
+    created. One that fails after the
+    backend got the token does, even
+    though the backend then ends it at
+    Plaid (`exchange`, `undo`). If a
+    link seems to hang, reload the page
+    and look for the bank before trying
+    again: the same login twice is two
+    slots.
+  - Plaid's public terms against this
+    setup
+    ([Developer Policy](https://plaid.com/developer-policy/),
+    the billing and OAuth docs): nothing
+    found against it. The Trial is "for
+    exploring Plaid or building a hobby
+    project" with real data; the client
+    ID and secret must never be
+    published (the repo has neither);
+    OAuth's company profile and security
+    questionnaire wait until an upgrade;
+    the widget's refreshes are far under
+    the rate limit. Three months without
+    use can deactivate an account, and
+    Plaid may suspend or change terms as
+    it sees fit. Not read: the agreement
+    accepted at sign-up (not on Plaid's
+    public pages).
+  - Plaid's
+    [Trial FAQ](https://support.plaid.com/hc/en-us/articles/39994173227159-What-is-the-Plaid-Trial-plan),
+    as Dot read it in review on
+    2026-12-27 (it refused Claude's
+    fetches that day, so Claude didn't
+    check it): Items already connected
+    have no cap on API calls in all,
+    only each endpoint's usual rate
+    limits; Transactions Refresh is
+    part of the Trial; Amex and Citi
+    are among its OAuth banks; upgrading
+    is one-way; and support cases are
+    for paid plans, the Trial getting
+    Plaid's assistant, Bill.
+  - A second Trial if this one fails:
+    nothing read forbids or allows it.
+    Sign-up verifies identity, so assume
+    one per person. Asking Plaid first
+    may not be possible on the Trial:
+    support cases are for paid plans
+    (the FAQ above), which leaves Bill
+    or the sign-up form itself.
+  - Claude's own Personal Finance
+    feature reads accounts linked to
+    Claude, in a chat: no source of data
+    for this app. The Plaid Developer
+    Tools connector (an Item's health,
+    usage) could let an agent check
+    Plaid's side; not connected.
+- For others (roadmap 11), not decided
+  and not pressing: fork and build
+  your own, as written; one App Store
+  app that takes each user's own
+  backend; never one hosted service,
+  which paid Plaid plans make costly.
+- Idea, not planned: another provider
+  beside or in place of Plaid if a
+  better one turns up. SimpleFIN Bridge
+  ([protocol](https://www.simplefin.org/protocol.html),
+  [developer guide](https://beta-bridge.simplefin.org/info/developers)):
+  the user pays $1.50 a month or $15 a
+  year and pastes a token, with no
+  Plaid team or Link; but it updates
+  daily, expects 24 requests a day at
+  most, has no refresh on demand, gives
+  no account type, and sends a window
+  of dates, not changes since a cursor.
+  The stored models are neutral
+  already; the backend's reply and the
+  app's sync follow Plaid's cursors and
+  Items, so a new provider needs a seam
+  there: about one roadmap step.
+  Whether it lists Amex and Citi wasn't
+  checked.
+
+- Idea, asked 2026-12-27, not planned
+  and not checked with Plaid: one App
+  Store app that each user points at
+  their own Plaid Trial. Ways to supply
+  the backend: the fork and `setup.sh`
+  of today; a one-tap deploy of this
+  backend to the user's own cloud; or
+  none at all (the app keeps the user's
+  Plaid client ID, secret and each
+  bank's access token in the Keychain
+  and calls Plaid itself, linking
+  through Plaid's Hosted Link). That
+  last one goes against Plaid's
+  documented guidance, so it is out
+  unless Plaid confirms an exception:
+  its [API docs](https://plaid.com/docs/api/)
+  say that except for the public and
+  link tokens, "all Plaid tokens are
+  long-lasting and should never be
+  exposed on the client side", and it
+  would keep long-lived access tokens
+  on the phone. Apart from that, and
+  for every way above, the
+  [Developer Policy](https://plaid.com/developer-policy/)
+  bars distributing the Services
+  without Plaid's written permission
+  and sharing the client ID or secret
+  with third parties: whether Plaid
+  allows an app made to run on its
+  users' Trials is to settle with Plaid
+  before any of it. Whether Hosted Link
+  works on the Trial wasn't checked.
+
+## Next
+
+- The maintainer links the next banks
+  on the setup page (Amex first; each
+  link is for good), then the phone
+  checks roadmap 9 still owes: pending
+  to posted, and picking a custom date
+  from its row.
+- How the pull down looks (roadmap 7).
 
 ## Open follow-ups
 

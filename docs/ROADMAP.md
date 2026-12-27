@@ -512,6 +512,13 @@ measured behavior warrants it.
 
 ## 8. Bank connections in the app
 
+Status: put off by the maintainer on
+2026-12-27; linking stays on the Safari
+setup page ([STATUS.md](STATUS.md) has
+why, and where the unmerged Static Web
+App for the Universal Link is). What
+follows is the plan as it stood.
+
 Move linking, reconnecting and removing a
 bank from the Safari setup page
 (`site/link.html`) into the app's Bank
