@@ -696,26 +696,6 @@ six-week month. The sheet has no
 snapshot (`.github/unpictured.txt`), so
 only the phone shows whether it fits.
 
-### Logs from the Azure app
-
-`logs.sh` works only in Safari's Cloud
-Shell (`docs/BACKEND.md`, phone notes).
-Agents never sign in to Azure.
-
-Keep request-level rows out of GitHub
-Actions: this repo is public, and anyone
-can download its workflow logs. A
-read-only identity limits what a
-workflow can query, not who reads the
-output. Request-level rows stay behind
-authenticated, private access (Cloud
-Shell, the portal). A public workflow,
-if still useful, may show only a
-sanitized aggregate or pass/fail (say,
-"N requests, M errors, last 24 h"),
-above all before live financial sync.
-The maintainer decides.
-
 ## Lessons from the first deploy
 
 - Check every role ID against Microsoft's

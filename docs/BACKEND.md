@@ -529,6 +529,17 @@ budget.
 - **Logs**: `backend/infra/logs.sh` in
   Safari's Cloud Shell (the last day's
   requests: time, route, status, ms).
+  Agents never sign in to Azure, and
+  request rows stay out of GitHub
+  Actions: this repo is public, so
+  anyone can download its workflow
+  logs, and a read-only identity limits
+  what a workflow can query, not who
+  reads its output. A workflow showing
+  only a summary (requests and errors
+  over a day) was weighed; the
+  maintainer found it not needed on
+  2026-12-28.
 - **Costs**: Cost Management in the Azure
   app, for the resource group. The budget
   emails before it's used up, but it's an
