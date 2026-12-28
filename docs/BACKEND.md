@@ -333,7 +333,7 @@ the reply no longer lists is removed
 with its accounts and transactions. An
 account a bank no longer lists (each
 page lists every open one) is kept as
-closed: out of the balances and totals,
+closed: out of the balances and sums,
 its transactions still shown.
 If
 the backend can't be reached or says a

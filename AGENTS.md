@@ -39,8 +39,9 @@ uploading) runs in CI.
   and open follow-ups:
   `docs/STATUS.md` (read it first, keep
   it current). So far: the
-  overview (balances by kind, totals per
-  currency, recent activity), the
+  overview (a row per kind with its sum,
+  opening to its accounts, Net cash,
+  recent activity; `Overview`), the
   Transactions screen (every one, by
   name, account, period or dates, and
   amount; `Ledger`), the Home

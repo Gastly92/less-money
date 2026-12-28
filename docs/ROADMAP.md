@@ -838,6 +838,11 @@ slot; the pilot deferred it to here.
 
 ## 12. Overview summary
 
+Status: built in 0.8.0 (`Overview`,
+`SumRow`), with the calendar sheet's
+fix. Neither is checked on the phone yet
+([STATUS.md](STATUS.md), "Next").
+
 Asked for by the maintainer on
 2026-12-28, as the view to put front and
 center: Rocket Money's dashboard card,
