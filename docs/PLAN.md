@@ -50,6 +50,14 @@ payments, money movement, trades, investment
 advice, budgeting suite, or subscription
 cancellation in this scope.
 
+Added by the maintainer on 2026-12-28
+([ROADMAP.md](ROADMAP.md), 12–15): an
+overview summary by kind with Net cash,
+money in and out by period, and
+recurring and upcoming transactions.
+Budgets stay out. Manual balances were
+scrapped with roadmap 10.
+
 ## Recommended first implementation
 
 - Follow

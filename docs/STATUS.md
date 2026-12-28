@@ -86,7 +86,10 @@ opens; delete what's done.
     reconnecting clears the flag.
   - Removing the bank gives the empty
     overview. The widget's empty state
-    wasn't looked at.
+    wasn't looked at, which the
+    maintainer accepted on 2026-12-28:
+    the banks stay linked, so it matters
+    only if a way to the App Store opens.
   - With the staging app stopped, a
     refresh shows "Couldn't refresh.
     Showing what's saved." on the
@@ -105,9 +108,10 @@ opens; delete what's done.
   Likely Plaid's test data: real signs
   in roadmap 6 were right for a purchase
   and a refund, but that doesn't explain
-  those two entries. Not confirmed until
-  their original Plaid amounts are
-  checked against the signs shown.
+  those two entries. Never confirmed;
+  the maintainer set it aside on
+  2026-12-28 and will report any quirk
+  seen with real bank data instead.
 
 ## Roadmap 6, the live pilot
 
@@ -189,19 +193,41 @@ until a plan to launch it for others.
     nothing sensitive was logged
     (`docs/BACKEND.md`, "Checking the
     logs for secrets").
+- Pending to posted, deferred to the
+  transactions screen and reported by
+  the maintainer on 2026-12-28: over
+  the past few days no charge showed
+  twice when it posted, as far as they
+  saw. That was the Citi card in day to
+  day use (Amex and Wells Fargo were
+  linked that day), not a count against
+  Citi's app; a stale pending row or a
+  changed posted amount
+  (`docs/ROADMAP.md`, 9) wasn't looked
+  for one by one: both stay unverified
+  ("Next").
 - Deferred by the maintainer:
-  - Pending to posted (each charge shows
-    once when it posts): the overview
-    shows only the 3 newest, so it waits
-    for the transactions screen
-    (`docs/ROADMAP.md`, 9).
-  - Amex and any further links: after
-    the transactions screen too, to keep
-    the checks uncluttered.
   - Remove revoking access: only with a
     plan to launch for other users
-    (`docs/ROADMAP.md`, 11). A test needs
-    a fresh link, as Remove frees none.
+    (`docs/ROADMAP.md`, 11, scrapped on
+    2026-12-28). A test needs a fresh
+    link, as Remove frees none.
+- On 2026-12-28 the maintainer linked
+  American Express and Wells Fargo on
+  the setup page, each on the first try
+  (3 of the 10 links used; these are the
+  two more banks roadmap 8's decision
+  expected). Wells Fargo is on the
+  Trial too, which nothing read had
+  confirmed. The token saved on
+  2026-12-17 still worked: only a new
+  `setup.sh` token replaces it. The
+  maintainer looked over the app after
+  a refresh and reported that all the
+  accounts appeared correctly, without
+  a line-by-line check against the
+  banks' apps. Wells Fargo is the first
+  bank that isn't a card on real data.
 
 ## Next: roadmap 7, widget refresh
 
@@ -317,10 +343,12 @@ parts:
    `transactionsRange-large`. The
    maintainer saw the large widget
    fill its space on 2026-12-23.
-   Still open: on the phone, picking a
-   custom date from its row, the
-   pending-to-posted check and the
-   Amex link (roadmap 9).
+   On the phone, 2026-12-28: Amex
+   linked, pending to posted reported
+   fine, and the custom dates filter
+   the list as they should, but the
+   calendar sheet is cut off ("Open
+   follow-ups", the calendar sheet).
    Then this, approved on 2026-12-24
    and built as 0.7.3 (#43):
    - The app asked iOS to wake it in
@@ -426,8 +454,10 @@ parts:
    what proves the pull ran is the
    coverage gate.
 
-What's left of roadmap 7 is how the
-pull down looks.
+Roadmap 7 is done. The maintainer
+called the pull down fine on 2026-12-28
+and will do a UX pass over the app
+later, at a time of their choosing.
 
 Don't record TestFlight build numbers
 or tags here, clock times of checks on
@@ -436,7 +466,24 @@ maintainer's own transactions: say
 what works (the maintainer asked on
 2026-12-26).
 
-## Put off: roadmap 8, linking in the app
+## Scrapped: roadmap 8, 10 and 11
+
+- [x] Decided by the maintainer on
+  2026-12-28:
+  - Roadmap 8, linking in the app:
+    scrapped, a step past the put-off
+    below. Revisit only if a way to
+    launch the app comes up. The
+    maintainer expects that only without
+    Plaid, "Apple transactions at best"
+    (not looked into).
+  - Roadmap 10, manual balances and CSV
+    import: scrapped; it wasn't the
+    maintainer's idea.
+  - Roadmap 11, self-hosting and release
+    docs: scrapped, as the app can't be
+    launched for now. Its test of Remove
+    on a real bank goes with it.
 
 - [x] Decided by the maintainer on
   2026-12-27: bank linking stays on the
@@ -455,11 +502,15 @@ what works (the maintainer asked on
     plan (no charge; past 100 GB a month
     Azure stops serving, never bills).
     It was built and then taken out
-    unmerged: commit `82098f5` on
-    `claude/dazzling-euler-b1atyi` has
+    unmerged, never tried on Azure:
+    commit `82098f5` on
+    `claude/dazzling-euler-b1atyi` had
     the resource, `links/`, its deploy
-    workflow and check, never tried on
-    Azure. The association file makes
+    workflow and check. With roadmap 8
+    scrapped, the maintainer deletes
+    that branch (said on 2026-12-28),
+    so the work would be written again.
+    The association file makes
     the Apple team ID public; the
     maintainer is at ease with that,
     since a published app's signature
@@ -546,12 +597,16 @@ what works (the maintainer asked on
     Tools connector (an Item's health,
     usage) could let an agent check
     Plaid's side; not connected.
-- For others (roadmap 11), not decided
-  and not pressing: fork and build
+- For others (roadmap 11, scrapped on
+  2026-12-28), not decided: fork and build
   your own, as written; one App Store
   app that takes each user's own
   backend; never one hosted service,
   which paid Plaid plans make costly.
+- The maintainer on 2026-12-28: no new
+  data provider for now, and the App
+  Store idea below is moot without a
+  way to launch.
 - Idea, not planned: another provider
   beside or in place of Plaid if a
   better one turns up. SimpleFIN Bridge
@@ -607,80 +662,93 @@ what works (the maintainer asked on
 
 ## Next
 
-- The maintainer links the next banks
-  on the setup page (Amex first; each
-  link is for good), then the phone
-  checks roadmap 9 still owes: pending
-  to posted, and picking a custom date
-  from its row.
-- How the pull down looks (roadmap 7).
+- The banks are linked (Amex and Wells
+  Fargo, 2026-12-28; roadmap 6 above).
+  Pending to posted showed no charge
+  twice (roadmap 6 above). Custom
+  dates work.
+- Unverified from roadmap 9's phone
+  check, and not waived: that no
+  pending row goes stale, and that a
+  charge whose posted amount differs
+  from the pending one (a fuel hold)
+  shows once at the posted amount.
+  Neither blocks roadmap 12. Look for
+  them when one comes up on a real
+  card; the maintainer reports quirks
+  seen with real bank data.
+- Roadmap 8, 10 and 11 are scrapped
+  (above). On 2026-12-28 the maintainer
+  described what comes next, from the
+  parts of Rocket Money they use most:
+  its dashboard card of accounts by
+  kind with Net cash, its Spending tab
+  (money in and out by period) and its
+  recurring transactions, with an
+  upcoming view. The plan is
+  `docs/ROADMAP.md`, 12–15, one pull
+  request each. Take the ideas, not
+  Rocket Money's look.
+- Start with roadmap 12, the overview
+  summary: app only, and the calendar
+  sheet's fix goes in it ("Open
+  follow-ups"). The decisions it and
+  13–15 needed are below.
+- A UX pass over the app, the pull
+  down included: the maintainer's, later.
+
+### Decided by the maintainer
+
+All four on 2026-12-28, so nothing
+holds roadmap 12–15.
+
+- [x] **D1, the overview's totals**:
+  the summary replaces both the Held,
+  Owed and Net totals and the account
+  sections under each kind.
+- [x] **D2, Plaid's categories on the
+  phone**: yes. The backend sends each
+  transaction's category and the app
+  stores it, so card payments and
+  transfers aren't counted as spending
+  or income.
+- [x] **D3, a tab bar**: yes, from
+  roadmap 14 on: Overview, Spending and
+  Transactions, with Recurring joining
+  in 15; Bank and Widget stay in the
+  toolbar.
+- [x] **D4, older history**: not
+  needed. The three banks keep the 90
+  days each was linked with, and
+  history grows from late September
+  2026. Plaid can't extend it on a
+  linked bank; only linking again asks
+  for more, at a Trial link each
+  ([Plaid on days requested](https://plaid.com/docs/transactions/troubleshooting/)).
+  Don't suggest linking again for it.
 
 ## Open follow-ups
 
-### Template: order-aware launch retry
+### The calendar sheet is cut off
 
-`run-tests.sh` reruns a shard when the
-app never launched
-(`launch-stall.py`, ios-template #47).
-The template's AGENTS.md says "before any
-UI test passed", but the script refuses
-once any UI test passed anywhere in the
-log, even after the stalled one.
-
-- Evidence: run 49007099460 attempt 3
-  (PR #7). The shard's first UI test,
-  `OverviewTests.testSampleAccounts`,
-  failed with "does not have a process
-  ID" after 417 s. The three UI tests
-  after it passed, so no retry.
-- Fix: count only UI tests that passed
-  before the first stalled test. Add that
-  log as a case in `test_stall.py`.
-- The maintainer is open to it riding
-  along in ios-template v2.3.0 (with #49
-  and #50); ask before opening it. Apps
-  get it from the release's pin bump.
-
-### Fewer app launches in UI tests
-
-CI's macOS runners stalled on four runs
-in two days: on #6, a hung terminate
-(a7f61b0), and on d3e8367 a launch with
-no process ID and a unit bundle that
-stopped; on #7, a hung terminate, then
-black posters plus launches with no
-process ID, then a launch that never
-came. Each launch on a 3-core runner
-costs 10–15 s and is a chance to stall.
-
-- Fix (template AGENTS.md, "What slows
-  CI"): show screens within one launch,
-  as Novarena does (`App.show`,
-  `-screenJumps`), resetting what each
-  screen depends on.
-- `LocalizationTests` launches the app
-  once per `ScreenID` and is the biggest
-  win. Propose it as its own PR.
-
-### Logs from the Azure app
-
-`logs.sh` works only in Safari's Cloud
-Shell (`docs/BACKEND.md`, phone notes).
-Agents never sign in to Azure.
-
-Keep request-level rows out of GitHub
-Actions: this repo is public, and anyone
-can download its workflow logs. A
-read-only identity limits what a
-workflow can query, not who reads the
-output. Request-level rows stay behind
-authenticated, private access (Cloud
-Shell, the portal). A public workflow,
-if still useful, may show only a
-sanitized aggregate or pass/fail (say,
-"N requests, M errors, last 24 h"),
-above all before live financial sync.
-The maintainer decides.
+Found by the maintainer on the phone on
+2026-12-28 (0.7.7, dark mode, standard
+text size): tapping From or To under
+Custom dates opens `DateRow`'s sheet at
+half height with a large title, a gap
+below it, and December's last week cut
+off by the sheet's bottom edge. The
+dates still pick and filter correctly.
+Whether dragging the sheet up shows the
+rest wasn't tried. Not fixed yet: the
+maintainer chose on 2026-12-28 to
+bundle the fix into the next pull
+request rather than build it alone. No
+fix is agreed: one to try is a small title in
+the bar and a sheet tall enough for a
+six-week month. The sheet has no
+snapshot (`.github/unpictured.txt`), so
+only the phone shows whether it fits.
 
 ## Lessons from the first deploy
 
