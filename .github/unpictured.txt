@@ -24,10 +24,12 @@ ScreenHost.swift
 Now.swift
   set { self[NowKey.self] = newValue }
 
-# Pulling down (OverviewTests does).
+# Pulling down, and a tap on a kind's row
+# (OverviewTests does both).
 OverviewView.swift
   await refresher.pulled(
   in: context, now: now
+  open.formSymmetricDifference([kind])
 
 # The Bank screen's buttons (BankTests
 # taps them).
@@ -63,7 +65,8 @@ DateRow.swift
   .datePickerStyle(.graphical)
   .padding()
   .navigationTitle(title)
+  .navigationBarTitleDisplayMode(
+  .inline
   .toolbar {
   Button("Done") {
   isPicking = false
-  .presentationDetents([.medium, .large])

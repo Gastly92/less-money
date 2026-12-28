@@ -1,8 +1,8 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%lld accounts have no balance, so the totals leave them out.": {
-      "comment": "A note under the totals: how many accounts have no balance.",
+    "%lld accounts have no balance, so the sums leave them out.": {
+      "comment": "A note under the summary: how many accounts have no balance.",
       "localizations": {
         "en": {
           "variations": {
@@ -10,13 +10,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld account has no balance, so the totals leave it out."
+                  "value": "%lld account has no balance, so the sums leave it out."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld accounts have no balance, so the totals leave them out."
+                  "value": "%lld accounts have no balance, so the sums leave them out."
                 }
               }
             }
@@ -34,7 +34,6 @@
     "App token": {},
     "As of %@": {},
     "Asking your banks for new transactions…": {},
-    "Assets": {},
     "At least": {},
     "At most": {},
     "Backend": {},
@@ -49,6 +48,7 @@
     "Cinema": {},
     "City Transit": {},
     "Coffee Bar": {},
+    "Collapsed": {},
     "Corner Market": {},
     "Couldn't ask every bank for new transactions, and Plaid is still getting a new bank's. Refresh again in a minute.": {},
     "Couldn't ask every bank for new transactions. Showing what Plaid already has.": {},
@@ -59,6 +59,7 @@
     "Deli": {},
     "Details hidden": {},
     "Done": {},
+    "Expanded": {},
     "Florist": {},
     "From": {},
     "Getting transactions": {},
@@ -76,7 +77,8 @@
     "Link banks in Safari": {},
     "Loans": {},
     "Name": {},
-    "Net": {},
+    "Net cash": {},
+    "Net cash is checking minus what's owed on credit cards.": {},
     "Newsstand": {},
     "No accounts yet": {},
     "No balance": {},
@@ -88,7 +90,6 @@
     "Other accounts": {},
     "Out of date": {},
     "Overview": {},
-    "Owed": {},
     "Parking": {},
     "Pending": {},
     "Period": {},
@@ -108,13 +109,12 @@
     "Savings": {},
     "Show transactions": {},
     "Sign in to your bank again on the setup page to keep these accounts up to date.": {},
+    "Sums are kept per currency, never converted.": {},
     "The backend didn't accept the token. Save it again.": {},
     "The token stays in this iPhone's Keychain and goes only to the address it was saved for. To change the address, remove the token. Banks are linked and removed on the setup page.": {},
     "The widget couldn't be updated, so it may still show what you hid.": {},
     "To": {},
     "Token saved for %@": {},
-    "Totals are kept per currency, never converted.": {},
-    "Totals in %@": {},
     "Transactions": {},
     "Try again": {},
     "Turn on the widget in Less Money to see transactions here.": {},

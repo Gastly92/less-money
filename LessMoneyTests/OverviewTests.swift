@@ -22,89 +22,191 @@ final class OverviewTests: XCTestCase {
     )
   }
 
-  func testOwedIsNeverCountedAsHeld() {
-    let overview = Overview(accounts: [
-      account(.checking, 100),
+  private func summed(
+    _ accounts: [Account]
+  ) -> Overview {
+    Overview(accounts: accounts, now: now)
+  }
+
+  /// What a block shows: each kind with
+  /// its sums as "USD 10", and Net cash.
+  private func lines(
+    _ block: Overview.Block
+  ) -> [String] {
+    let kinds = block.groups.map {
+      "\($0.kind.rawValue): "
+        + text($0.sums)
+    }
+    guard let net = block.netCash else {
+      return kinds
+    }
+    return kinds + ["net: " + text(net)]
+  }
+
+  private func text(
+    _ sums: [Overview.Sum]
+  ) -> String {
+    sums.map {
+      "\($0.currency) \($0.amount)"
+    }
+    .joined(separator: ", ")
+  }
+
+  private func lines(
+    _ overview: Overview
+  ) -> [[String]] {
+    overview.blocks.map { lines($0) }
+  }
+
+  func testEachKindIsSummed() {
+    let overview = summed([
+      account(.other, 7),
+      account(.loan, 900),
+      account(.investment, 50),
       account(
         .savings, Decimal(string: "0.10")
       ),
-      account(.investment, 50),
+      account(.savings, 2),
       account(.credit, 30),
+      account(.checking, 100),
+      account(.checking, 5),
     ])
-    let total = overview.totals.first
-    XCTAssertEqual(overview.totals.count, 1)
+    XCTAssertEqual(lines(overview), [
+      [
+        "checking: USD 105",
+        "credit: USD 30",
+        "net: USD 75",
+      ],
+      [
+        "savings: USD 2.1",
+        "investment: USD 50",
+      ],
+      ["loan: USD 900"],
+      ["other: USD 7"],
+    ])
     XCTAssertEqual(
-      total?.assets,
-      Decimal(string: "150.10")
-    )
-    XCTAssertEqual(total?.owed, 30)
-    XCTAssertEqual(
-      total?.net,
-      Decimal(string: "120.10")
+      overview.blocks.map(\.id),
+      [0, 1, 2, 3]
     )
     XCTAssertTrue(overview.notes.isEmpty)
   }
 
+  /// Net cash shows with either kind, and
+  /// only in their block: owing more than
+  /// is held makes it negative.
+  func testNetCashNeedsEitherKind() {
+    let cards = summed([
+      account(.credit, 30),
+      account(.savings, 10),
+    ])
+    XCTAssertEqual(lines(cards), [
+      ["credit: USD 30", "net: USD -30"],
+      ["savings: USD 10"],
+    ])
+    let cash = summed([
+      account(.checking, 30),
+    ])
+    XCTAssertEqual(lines(cash), [
+      ["checking: USD 30", "net: USD 30"],
+    ])
+    let neither = summed([
+      account(.savings, 10),
+      account(.loan, 5),
+    ])
+    XCTAssertEqual(lines(neither), [
+      ["savings: USD 10"],
+      ["loan: USD 5"],
+    ])
+    XCTAssertEqual(
+      neither.blocks.map(\.id), [1, 2]
+    )
+  }
+
   func testCurrenciesStayApart() {
-    let overview = Overview(accounts: [
+    let overview = summed([
       account(.checking, 10, cur: "USD"),
       account(.checking, 20, cur: "EUR"),
       account(.credit, 5, cur: "EUR"),
     ])
-    let codes = overview.totals.map(\.id)
-    XCTAssertEqual(codes, ["EUR", "USD"])
-    XCTAssertEqual(
-      overview.totals.map(\.net), [15, 10]
-    )
+    XCTAssertEqual(lines(overview), [
+      [
+        "checking: EUR 20, USD 10",
+        "credit: EUR 5",
+        "net: EUR 15, USD 10",
+      ],
+    ])
     XCTAssertEqual(overview.notes, [
-      "Totals are kept per currency, "
-        + "never converted.",
+      "Sums are kept per currency, never "
+        + "converted.",
     ])
   }
 
   func testMissingBalancesAreLeftOut() {
-    let one = Overview(accounts: [
+    let one = summed([
       account(.checking, 10),
-      account(.investment, nil),
+      account(.checking, nil),
+      account(.investment, nil, cur: "EUR"),
     ])
-    XCTAssertEqual(one.missing, 1)
-    XCTAssertEqual(one.totals.first?.net, 10)
+    XCTAssertEqual(one.missing, 2)
+    XCTAssertEqual(lines(one), [
+      ["checking: USD 10", "net: USD 10"],
+      ["investment: "],
+    ])
+    // The account in euros has no balance,
+    // so there is one currency.
     XCTAssertEqual(one.notes, [
-      "1 account has no balance, so the "
-        + "totals leave it out.",
+      "2 accounts have no balance, so the "
+        + "sums leave them out.",
     ])
-    let two = Overview(accounts: [
-      account(.investment, nil),
+    let two = summed([
       account(.credit, nil),
     ])
-    XCTAssertTrue(two.totals.isEmpty)
+    XCTAssertEqual(lines(two), [
+      ["credit: ", "net: "],
+    ])
     XCTAssertEqual(two.notes, [
-      "2 accounts have no balance, so the "
-        + "totals leave them out.",
+      "1 account has no balance, so the "
+        + "sums leave it out.",
     ])
   }
 
-  func testGroupsGoInKindOrder() {
-    let overview = Overview(accounts: [
+  func testGroupsKeepTheirAccounts() {
+    let overview = summed([
       account(.investment, 1, name: "I"),
       account(.checking, 1, name: "C"),
       account(.investment, 1, name: "J"),
     ])
+    let groups = overview.blocks
+      .flatMap(\.groups)
     XCTAssertEqual(
-      overview.groups.map(\.id),
+      groups.map(\.id),
       [.checking, .investment]
     )
     XCTAssertEqual(
-      overview.groups.last?.accounts
-        .map(\.name),
+      groups.last?.accounts.map(\.name),
       ["I", "J"]
     )
   }
 
+  /// Closed accounts are in no group, sum
+  /// or count of missing balances.
+  func testClosedAccountsShowNowhere() {
+    let gone = account(.checking, 40)
+    gone.isClosed = true
+    let blank = account(.loan, nil)
+    blank.isClosed = true
+    let overview = summed([
+      gone, blank, account(.checking, 2),
+    ])
+    XCTAssertEqual(lines(overview), [
+      ["checking: USD 2", "net: USD 2"],
+    ])
+    XCTAssertTrue(overview.notes.isEmpty)
+  }
+
   func testEmptyOverview() {
-    let overview = Overview(accounts: [])
-    XCTAssertTrue(overview.groups.isEmpty)
-    XCTAssertTrue(overview.totals.isEmpty)
+    let overview = summed([])
+    XCTAssertTrue(overview.blocks.isEmpty)
     XCTAssertTrue(overview.recent.isEmpty)
     XCTAssertTrue(overview.notes.isEmpty)
   }
@@ -129,25 +231,12 @@ final class OverviewTests: XCTestCase {
       entry.account = card
     }
     try context.save()
-    let overview = Overview(accounts: [card])
+    let overview = summed([card])
     // Newest first; the tie at hour 5 goes
     // by ID; only the first three.
     XCTAssertEqual(
       overview.recent.map(\.sourceID),
       ["b", "d", "c"]
-    )
-  }
-
-  func testStaleAfterThreeDays() {
-    let limit = now - Overview.staleAfter
-    XCTAssertFalse(
-      Overview.isStale(limit, now: now)
-    )
-    XCTAssertTrue(
-      Overview.isStale(limit - 1, now: now)
-    )
-    XCTAssertFalse(
-      Overview.isStale(nil, now: now)
     )
   }
 
@@ -168,19 +257,6 @@ final class OverviewTests: XCTestCase {
       AccountSource.plaid.label,
       "Plaid"
     )
-  }
-
-  /// A loan is owed, like a card; other
-  /// accounts are held.
-  func testLoansAreOwed() {
-    let overview = Overview(accounts: [
-      account(.other, 40),
-      account(.loan, 100),
-    ])
-    let total = overview.totals.first
-    XCTAssertEqual(total?.assets, 40)
-    XCTAssertEqual(total?.owed, 100)
-    XCTAssertEqual(total?.net, -60)
   }
 
   /// Raw values a later version might

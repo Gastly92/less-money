@@ -18,10 +18,12 @@ the maintainer's own transactions: say
 what works (the maintainer asked on
 2026-12-26).
 
-## What works (0.7.7)
+## What works (0.8.0)
 
-- The overview (balances by kind, totals
-  per currency, recent activity), the
+- The overview (one row per kind of
+  account with its sum, opening to its
+  accounts; Net cash; recent activity),
+  the
   Transactions screen (search by name,
   account, period or custom dates,
   amount), the Bank screen, and the Home
@@ -44,7 +46,9 @@ what works (the maintainer asked on
   fetches for itself at most every two
   hours, with the app swiped away too.
 - Roadmap 1–7 and 9 are done; 8, 10 and
-  11 are scrapped ("Decided" below).
+  11 are scrapped ("Decided" below). 12
+  is built, not yet checked on the phone
+  ("Next").
 
 ## Checked on the phone
 
@@ -84,7 +88,7 @@ By the maintainer:
   for secrets").
 
 Unverified, and not waived. Neither
-blocks roadmap 12; look when one comes
+blocks the roadmap; look when one comes
 up on a real card:
 
 - That no pending row goes stale.
@@ -117,9 +121,16 @@ quirks seen with real bank data:
   in and out by period), and recurring
   and upcoming transactions. Take the
   ideas, not Rocket Money's look.
-- Start with roadmap 12, the overview
-  summary: app only, with the calendar
-  sheet's fix in it ("Open follow-ups").
+- Roadmap 12, the overview summary, is
+  built (0.8.0). To check on the phone,
+  by the maintainer: each kind's sum and
+  Net cash against the banks' own
+  figures; a tap opens a kind to its
+  accounts and another closes it; and
+  the calendar sheet ("Open
+  follow-ups").
+- Then roadmap 13, categories and longer
+  history.
 - Before roadmap 14 is built, the rule
   for what counts as income and spending
   needs the maintainer's agreement
@@ -159,22 +170,20 @@ All four on 2026-12-28, for roadmap
 
 ## Open follow-ups
 
-### The calendar sheet is cut off
+### The calendar sheet was cut off
 
 Found by the maintainer on 2026-12-28
-(dark mode, standard text size): tapping
-From or To under Custom dates opens
-`DateRow`'s sheet at half height with a
-large title and a gap below it, and the
-month's last week is cut off at the
-bottom. The dates still pick and filter
-correctly. The fix goes in roadmap 12's
-pull request, as the maintainer chose.
-No fix is agreed: one to try is a small
-title in the bar and a sheet tall enough
-for a six-week month. The sheet has no
-snapshot (`.github/unpictured.txt`), so
-only the phone shows whether it fits.
+(dark mode, standard text size): the
+calendar under Custom dates opened at
+half height with a large title, and the
+month's last week was cut off. 0.8.0
+opens it at full height with a small
+title in the bar (`DateRow`). The sheet
+has no snapshot
+(`.github/unpictured.txt`), so only the
+phone shows whether a six-week month
+now fits: the maintainer's to check,
+then delete this.
 
 ## Decided, so it needn't be asked again
 

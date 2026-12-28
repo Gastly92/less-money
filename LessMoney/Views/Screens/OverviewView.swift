@@ -1,13 +1,14 @@
 import SwiftData
 import SwiftUI
 
-/// Every account, grouped by kind, under
-/// totals per currency, then the latest
+/// A summary of the accounts: a row for
+/// each kind with its sum, which a tap
+/// opens to its accounts, and Net cash
+/// (`Overview`). Then the latest
 /// transactions and a way to all of them
 /// (`TransactionsView`). With no accounts,
-/// it
-/// points to the Bank screen. A linked bank
-/// that wants its sign-in, or a refresh
+/// it points to the Bank screen. A linked
+/// bank that wants its sign-in, or a refresh
 /// that failed or couldn't ask every
 /// bank, shows first, under what
 /// a refresh still under way is doing.
@@ -28,6 +29,8 @@ struct OverviewView: View {
   /// A bank couldn't be asked for its
   /// newest transactions.
   @AppStorage private var unasked: Bool
+  /// The kinds whose accounts show.
+  @State private var open: Set<AccountKind>
   /// Where settings are kept, for the
   /// widget's.
   private let defaults: UserDefaults
@@ -37,11 +40,13 @@ struct OverviewView: View {
   init(
     defaults: UserDefaults,
     writer: FeedWriter,
-    refresher: Refresher
+    refresher: Refresher,
+    open: Set<AccountKind>
   ) {
     self.defaults = defaults
     self.writer = writer
     self.refresher = refresher
+    _open = State(initialValue: open)
     _result = AppStorage(
       wrappedValue: "",
       SyncResult.key,
@@ -61,7 +66,7 @@ struct OverviewView: View {
 
   var body: some View {
     let overview = Overview(
-      accounts: accounts
+      accounts: accounts, now: now
     )
     let status = BankStatus(
       banks: banks,
@@ -72,18 +77,11 @@ struct OverviewView: View {
     )
     List {
       notices(status)
-      ForEach(overview.totals) { total in
-        totals(total)
+      ForEach(overview.blocks) { block in
+        summary(block)
       }
       if !overview.notes.isEmpty {
         notes(overview.notes)
-      }
-      ForEach(overview.groups) { group in
-        Section(group.kind.title) {
-          ForEach(group.accounts) {
-            AccountRow(account: $0, now: now)
-          }
-        }
       }
       if !overview.recent.isEmpty {
         Section("Recent activity") {
@@ -180,7 +178,7 @@ struct OverviewView: View {
     }
   }
 
-  /// What the totals leave out.
+  /// What the sums leave out.
   private func notes(
     _ notes: [String]
   ) -> some View {
@@ -200,32 +198,62 @@ struct OverviewView: View {
     BankView(refresher: refresher)
   }
 
-  /// One currency's totals.
-  private func totals(
-    _ total: Overview.Total
+  /// A block's kinds, and Net cash under
+  /// checking and credit cards with how
+  /// it's worked out.
+  private func summary(
+    _ block: Overview.Block
   ) -> some View {
     Section {
-      amount("Assets", total.assets, total)
-      amount("Owed", total.owed, total)
-      amount("Net", total.net, total)
-    } header: {
-      Text("Totals in \(total.currency)")
+      ForEach(block.groups) { group in
+        rows(group)
+      }
+      if let net = block.netCash {
+        SumRow(
+          Text("Net cash"),
+          sums: net,
+          isStale: block.isStale,
+          chevron: .hidden
+        )
+      }
+    } footer: {
+      if block.netCash != nil {
+        Text("""
+          Net cash is checking minus \
+          what's owed on credit cards.
+          """)
+      }
     }
   }
 
-  private func amount(
-    _ title: LocalizedStringKey,
-    _ value: Decimal,
-    _ total: Overview.Total
+  /// A kind's sum, which a tap opens to
+  /// its accounts and closes again.
+  @ViewBuilder
+  private func rows(
+    _ group: Overview.Group
   ) -> some View {
-    LabeledContent(title) {
-      Text(
-        value,
-        format: .currency(
-          code: total.currency
-        )
+    let kind = group.kind
+    let isOpen = open.contains(kind)
+    Button {
+      open.formSymmetricDifference([kind])
+    } label: {
+      SumRow(
+        Text(kind.title),
+        sums: group.sums,
+        isStale: group.isStale,
+        chevron: isOpen ? .open : .closed
       )
-      .testID("amount")
+    }
+    .tint(Color.primary)
+    .accessibilityValue(
+      isOpen ? Text("Expanded")
+        : Text("Collapsed")
+    )
+    .testID(kind.rawValue)
+    if isOpen {
+      ForEach(group.accounts) {
+        AccountRow(account: $0, now: now)
+      }
     }
   }
 
