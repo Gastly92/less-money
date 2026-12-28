@@ -331,9 +331,9 @@ parts:
    maintainer saw the large widget
    fill its space on 2026-12-23.
    Still open: on the phone, picking a
-   custom date from its row, the
-   pending-to-posted check and the
-   Amex link (roadmap 9).
+   custom date from its row and the
+   pending-to-posted check (roadmap 9;
+   Amex was linked on 2026-12-28).
    Then this, approved on 2026-12-24
    and built as 0.7.3 (#43):
    - The app asked iOS to wake it in
@@ -620,12 +620,11 @@ what works (the maintainer asked on
 
 ## Next
 
-- The maintainer links the next banks
-  on the setup page (Amex first; each
-  link is for good), then the phone
-  checks roadmap 9 still owes: pending
-  to posted, and picking a custom date
-  from its row.
+- The banks are linked (Amex and Wells
+  Fargo, 2026-12-28; roadmap 6 above).
+  The phone checks roadmap 9 still
+  owes: pending to posted, and picking
+  a custom date from its row.
 - How the pull down looks (roadmap 7).
 
 ## Open follow-ups
