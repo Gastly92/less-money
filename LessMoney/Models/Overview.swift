@@ -1,33 +1,44 @@
 import Foundation
 
 /// What the overview shows, worked out from
-/// the accounts: them by kind, totals per
-/// currency, and the latest transactions.
+/// the accounts: a summary by kind with
+/// Net cash, and the latest transactions.
 struct Overview {
-  /// One kind's accounts.
-  struct Group: Identifiable {
-    let kind: AccountKind
-    let accounts: [Account]
-
-    var id: AccountKind { kind }
-  }
-
-  /// One currency's totals. Amounts in
+  /// One currency's sum. Amounts in
   /// different currencies are never added
   /// together: that needs exchange rates
   /// (a conversion policy) the app doesn't
   /// have.
-  struct Total: Identifiable {
+  struct Sum: Identifiable {
     let currency: String
-    /// Held: checking, savings,
-    /// investments and other accounts.
-    var assets: Decimal = 0
-    /// Owed on credit cards and loans,
-    /// never counted as held.
-    var owed: Decimal = 0
+    let amount: Decimal
 
-    var net: Decimal { assets - owed }
     var id: String { currency }
+  }
+
+  /// One kind's accounts and the sum of
+  /// their balances, by currency code, A
+  /// to Z. Empty when none has a balance.
+  struct Group: Identifiable {
+    let kind: AccountKind
+    let accounts: [Account]
+    let sums: [Sum]
+
+    var id: AccountKind { kind }
+  }
+
+  /// Kinds shown together.
+  struct Block: Identifiable {
+    /// Its place in `layout`.
+    let id: Int
+    /// Its kinds with accounts.
+    let groups: [Group]
+    /// Checking minus what's owed on
+    /// credit cards, by currency code, A
+    /// to Z: in the block with those
+    /// kinds, nil in the others. Empty
+    /// when no such account has a balance.
+    let netCash: [Sum]?
   }
 
   /// A balance older than this is out of
@@ -37,37 +48,43 @@ struct Overview {
   /// How many transactions Recent activity
   /// shows.
   static let recentCount = 3
+  /// The kinds of each block, in order.
+  /// The first one's make up Net cash.
+  private static let layout:
+    [[AccountKind]] = [
+      [.checking, .credit],
+      [.savings, .investment],
+      [.loan],
+      [.other],
+    ]
 
-  /// Kinds with accounts, in `AccountKind`
-  /// order.
-  let groups: [Group]
-  /// By currency code, A to Z.
-  let totals: [Total]
+  /// The blocks with accounts, in order.
+  let blocks: [Block]
   /// Accounts with no balance, left out of
-  /// the totals.
+  /// the sums.
   let missing: Int
   /// The newest transactions, across all
   /// accounts.
   let recent: [Entry]
+  /// How many currencies the balances are
+  /// in.
+  private let currencies: Int
 
   /// Closed accounts show in no group or
-  /// total, but their transactions do.
+  /// sum, but their transactions do.
   init(accounts all: [Account]) {
     let accounts = all.filter {
       !$0.isClosed
     }
-    groups = AccountKind.allCases
-      .compactMap { kind in
-        let some = accounts.filter {
-          $0.kind == kind
-        }
-        return some.isEmpty ? nil
-          : Group(kind: kind, accounts: some)
-      }
-    totals = Self.totals(of: accounts)
+    blocks = Self.blocks(of: accounts)
     missing = accounts.count {
       $0.balance == nil
     }
+    let held = accounts.filter {
+      $0.balance != nil
+    }
+    currencies = Set(held.map(\.currency))
+      .count
     let entries = all.flatMap {
       $0.entries ?? []
     }
@@ -77,7 +94,7 @@ struct Overview {
     )
   }
 
-  /// What to know about the totals: which
+  /// What to know about the sums: which
   /// accounts they leave out, and that
   /// currencies stay apart.
   var notes: [String] {
@@ -85,10 +102,10 @@ struct Overview {
     if missing > 0 {
       found.append(Self.missingNote(missing))
     }
-    if totals.count > 1 {
+    if currencies > 1 {
       found.append(String(localized: """
-        Totals are kept per currency, \
-        never converted.
+        Sums are kept per currency, never \
+        converted.
         """))
     }
     return found
@@ -108,37 +125,103 @@ struct Overview {
     return age > staleAfter
   }
 
-  /// Says how many accounts the totals
+  /// Says how many accounts the sums
   /// leave out.
   private static func missingNote(
     _ count: Int
   ) -> String {
     String(localized: """
       \(count) accounts have no balance, \
-      so the totals leave them out.
+      so the sums leave them out.
       """)
   }
 
-  /// Each currency's held and owed sums.
-  private static func totals(
+  /// The blocks that have accounts.
+  private static func blocks(
     of accounts: [Account]
-  ) -> [Total] {
-    var sums: [String: Total] = [:]
+  ) -> [Block] {
+    var found: [Block] = []
+    let rows = layout.enumerated()
+    for (place, kinds) in rows {
+      let groups = kinds.compactMap {
+        group($0, of: accounts)
+      }
+      if groups.isEmpty {
+        continue
+      }
+      let block = Block(
+        id: place,
+        groups: groups,
+        netCash: place == 0
+          ? netCash(of: accounts) : nil
+      )
+      found.append(block)
+    }
+    return found
+  }
+
+  /// `kind`'s accounts with their sums,
+  /// or nil without any.
+  private static func group(
+    _ kind: AccountKind,
+    of accounts: [Account]
+  ) -> Group? {
+    let some = accounts.filter {
+      $0.kind == kind
+    }
+    if some.isEmpty {
+      return nil
+    }
+    var sums: [String: Decimal] = [:]
+    add(some, to: &sums, times: 1)
+    return Group(
+      kind: kind,
+      accounts: some,
+      sums: sorted(sums)
+    )
+  }
+
+  /// Checking minus credit cards: plain
+  /// subtraction, per currency.
+  private static func netCash(
+    of accounts: [Account]
+  ) -> [Sum] {
+    var sums: [String: Decimal] = [:]
+    let cash = accounts.filter {
+      $0.kind == .checking
+    }
+    let cards = accounts.filter {
+      $0.kind == .credit
+    }
+    add(cash, to: &sums, times: 1)
+    add(cards, to: &sums, times: -1)
+    return sorted(sums)
+  }
+
+  /// Adds each balance, times `sign`, to
+  /// its currency's sum.
+  private static func add(
+    _ accounts: [Account],
+    to sums: inout [String: Decimal],
+    times sign: Decimal
+  ) {
     for account in accounts {
       guard let balance = account.balance
       else { continue }
-      let code = account.currency
-      var sum = sums[code]
-        ?? Total(currency: code)
-      if account.kind.isOwed {
-        sum.owed += balance
-      } else {
-        sum.assets += balance
-      }
-      sums[code] = sum
+      sums[account.currency, default: 0]
+        += balance * sign
     }
-    return sums.values.sorted {
-      $0.currency < $1.currency
+  }
+
+  /// By currency code, A to Z.
+  private static func sorted(
+    _ sums: [String: Decimal]
+  ) -> [Sum] {
+    sums.keys.sorted().map {
+      Sum(
+        currency: $0,
+        amount: sums[$0] ?? 0
+      )
     }
   }
 }

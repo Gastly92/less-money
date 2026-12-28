@@ -17,7 +17,13 @@
 /// `ScreenState.swift`).
 enum ScreenID: String, CaseIterable,
   Sendable {
-  case overview, overviewEmpty, overviewGaps
+  /// The overview: each kind of account
+  /// as one row, with none, with every
+  /// kind opened to its accounts, and
+  /// opened on an account out of date and
+  /// one with no balance.
+  case overview, overviewEmpty, overviewOpen
+  case overviewGaps
   case overviewActivity
   /// A linked bank that wants its sign-in
   /// again, and a refresh that failed.

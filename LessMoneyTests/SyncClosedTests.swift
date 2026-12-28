@@ -4,7 +4,7 @@ import XCTest
 
 /// Accounts a bank no longer lists are
 /// closed: out of the overview's groups
-/// and totals and the sign-in list, their
+/// and sums and the sign-in list, their
 /// transactions kept. Other banks'
 /// accounts stay open, and an account
 /// listed again opens.
@@ -73,14 +73,16 @@ final class SyncClosedTests: XCTestCase,
     try refresh(["a0"], in: context)
     let all = try accounts(context)
     let overview = Overview(accounts: all)
+    let groups = overview.blocks
+      .flatMap(\.groups)
     XCTAssertEqual(
-      overview.groups.flatMap(\.accounts)
+      groups.flatMap(\.accounts)
         .map(\.sourceID),
       ["a0", "b0"]
     )
     XCTAssertEqual(
-      overview.totals.first?.assets,
-      Decimal(string: "201.00")
+      groups.flatMap(\.sums).map(\.amount),
+      [Decimal(string: "201.00")]
     )
     XCTAssertEqual(
       overview.recent.map(\.sourceID),

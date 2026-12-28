@@ -15,8 +15,8 @@ extension ScreenID {
   /// a list draws only the rows in view.
   var sample: SeedData.Sample? {
     switch self {
-    case .overview, .transactions,
-      .transactionsRange:
+    case .overview, .overviewOpen,
+      .transactions, .transactionsRange:
       .everyKind
     case .overviewGaps:
       .gaps
@@ -35,6 +35,18 @@ extension ScreenID {
       .transactionsEmpty:
       nil
     }
+  }
+
+  /// The kinds the overview starts with
+  /// opened to their accounts: all of
+  /// them where the accounts are what the
+  /// screen is for, none anywhere else.
+  var opened: Set<AccountKind> {
+    let open: [Self] = [
+      .overviewOpen, .overviewGaps,
+    ]
+    return open.contains(self)
+      ? Set(AccountKind.allCases) : []
   }
 
   /// What the Transactions screen lists

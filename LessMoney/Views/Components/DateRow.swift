@@ -1,7 +1,10 @@
 import SwiftUI
 
 /// A day as a row; a tap opens a calendar
-/// to pick another. Not the system's
+/// to pick another, on a full-height
+/// sheet with a small title: at half
+/// height under a large title, a month of
+/// six weeks was cut off. Not the system's
 /// compact date picker in the row itself:
 /// iOS drew its button a pixel apart from
 /// one day to the next, so the screen's
@@ -45,13 +48,15 @@ struct DateRow: View {
         .datePickerStyle(.graphical)
         .padding()
         .navigationTitle(title)
+        .navigationBarTitleDisplayMode(
+          .inline
+        )
         .toolbar {
           Button("Done") {
             isPicking = false
           }
         }
       }
-      .presentationDetents([.medium, .large])
     }
   }
 }

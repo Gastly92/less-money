@@ -88,14 +88,15 @@ struct ScreenHost: View {
   private var page: some View {
     switch screen {
     case .overview, .overviewEmpty,
-      .overviewGaps, .overviewActivity,
-      .overviewLinked, .overviewAsking,
-      .overviewUnasked:
+      .overviewOpen, .overviewGaps,
+      .overviewActivity, .overviewLinked,
+      .overviewAsking, .overviewUnasked:
       NavigationStack {
         OverviewView(
           defaults: defaults,
           writer: writer,
-          refresher: refresher
+          refresher: refresher,
+          open: screen.opened
         )
       }
     case .bank, .bankLinked, .bankProblems,

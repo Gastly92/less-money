@@ -1,7 +1,7 @@
 import Foundation
 
 /// What sort of account it is. The overview
-/// groups accounts in this order.
+/// sums accounts by kind (`Overview`).
 enum AccountKind: String, CaseIterable {
   case checking, savings, credit, investment
   case loan, other
@@ -22,13 +22,6 @@ enum AccountKind: String, CaseIterable {
     case .other:
       String(localized: "Other accounts")
     }
-  }
-
-  /// Whether its balance is money owed (a
-  /// credit card's or a loan's) rather
-  /// than held.
-  var isOwed: Bool {
-    self == .credit || self == .loan
   }
 }
 

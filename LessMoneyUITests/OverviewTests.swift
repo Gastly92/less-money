@@ -2,9 +2,30 @@ import XCTest
 
 /// Where the overview leads: with no
 /// accounts, the Bank screen, where banks
-/// are linked; from Recent activity, every
+/// are linked; from a kind's row, its
+/// accounts; from Recent activity, every
 /// transaction.
 final class OverviewTests: XCTestCase {
+  /// A tap on a kind opens it to its
+  /// accounts, and another closes it.
+  @MainActor
+  func testKindOpensToItsAccounts() {
+    let app = App.show(.overview)
+    let kind = app.button("checking")
+    let account = app.text("Plaid Checking")
+    XCTAssertTrue(kind.appears())
+    XCTAssertFalse(account.exists)
+    kind.tap()
+    XCTAssertTrue(account.appears())
+    XCTAssertFalse(
+      app.text("Plaid Credit Card").exists
+    )
+    kind.tap()
+    XCTAssertTrue(
+      account.waitForNonExistence(timeout: 5)
+    )
+  }
+
   @MainActor
   func testEmptyOpensBank() {
     let app = App.show(.overviewEmpty)
