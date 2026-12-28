@@ -711,11 +711,14 @@ institutions beyond what step 6 approved.
 period filters (`TransactionsView`,
 `Ledger`). 0.7.1 adds a search by name,
 custom dates and a range of amounts
-(`Ledger.Filter`). The phone checks
-below were done by 2026-12-28; the
-custom dates' calendar sheet came up cut
-off ([STATUS.md](STATUS.md), "Open
-follow-ups").
+(`Ledger.Filter`). Of the phone checks
+below, by 2026-12-28: the custom dates
+filter correctly, though their calendar
+sheet came up cut off; no charge showed
+twice on posting; a stale pending row
+and a changed posted amount stay
+unverified ([STATUS.md](STATUS.md),
+"Next" and "Open follow-ups").
 
 Make the existing model browsable, sorted
 newest first by default. Add account and date
@@ -744,8 +747,9 @@ the next bank links, to this step: Amex
 and Wells Fargo, linked on 2026-12-28.
 The maintainer reported that day that
 over a few days no charge had shown
-twice; a posted amount that differs
-wasn't looked for.
+twice; a stale pending row and a posted
+amount that differs weren't looked for
+and stay unverified.
 
 Ideas from the maintainer's first try of
 the filters (2026-12-22), written
@@ -949,17 +953,38 @@ budget part: no budgets are planned
   out, and for the chosen period three
   rows: Income, Total spend and the
   difference.
-- Definitions, worked out in `Models/`
-  and unit tested, from 13's categories:
-  transfers between the user's own
-  accounts and card payments count as
-  neither; refunds lower spending;
-  income is money in that isn't a
-  transfer or refund. Write the exact
-  rule down in the code and
-  `docs/BACKEND.md` once chosen, and
-  check it against a real month with the
-  maintainer.
+- What counts is not settled, and the
+  maintainer's four decisions don't
+  settle it: D2 gives the categories,
+  not correct totals. Before building,
+  write the exact rule (which
+  categories are income, spending, or
+  neither) in `docs/BACKEND.md` and get
+  the maintainer's agreement. The
+  intent: transfers between the user's
+  own accounts and card payments count
+  as neither, and refunds lower
+  spending.
+- A category is Plaid's guess, not
+  proof. A transfer category doesn't
+  show the other side is the user's own
+  account; money in isn't income just
+  because it isn't a transfer or refund
+  (loan proceeds, reversals); and a
+  transaction can have no category (not
+  fetched again yet, or Plaid gave
+  none). So the rule names what is
+  income rather than calling the rest
+  income, and transactions it can't
+  place go in a visible Unclassified
+  amount with a way to see them, never
+  silently into a total or out of one.
+- Worked out in `Models/` and unit
+  tested: each of those cases, refunds,
+  transfers and card payments, a
+  transaction with no category, and
+  totals per currency. Then check a real
+  month with the maintainer.
 - Periods follow the phone's calendar.
   Mark a period the history only partly
   covers (the first one, and the current

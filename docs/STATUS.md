@@ -204,7 +204,8 @@ until a plan to launch it for others.
   Citi's app; a stale pending row or a
   changed posted amount
   (`docs/ROADMAP.md`, 9) wasn't looked
-  for one by one.
+  for one by one: both stay unverified
+  ("Next").
 - Deferred by the maintainer:
   - Remove revoking access: only with a
     plan to launch for other users
@@ -665,8 +666,17 @@ what works (the maintainer asked on
   Fargo, 2026-12-28; roadmap 6 above).
   Pending to posted showed no charge
   twice (roadmap 6 above). Custom
-  dates work. Roadmap 9 owes no other
-  phone check.
+  dates work.
+- Unverified from roadmap 9's phone
+  check, and not waived: that no
+  pending row goes stale, and that a
+  charge whose posted amount differs
+  from the pending one (a fuel hold)
+  shows once at the posted amount.
+  Neither blocks roadmap 12. Look for
+  them when one comes up on a real
+  card; the maintainer reports quirks
+  seen with real bank data.
 - Roadmap 8, 10 and 11 are scrapped
   (above). On 2026-12-28 the maintainer
   described what comes next, from the
