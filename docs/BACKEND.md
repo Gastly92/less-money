@@ -23,7 +23,7 @@ All in the resource group
   none kept running. That instance takes
   up to 16 requests at once (Python's
   default of one left requests waiting a
-  minute: `docs/STATUS.md`).
+  minute on this one-instance app; #10).
 - **Storage account** for the Functions
   host and deploy packages. No account
   keys: only Entra identities get in.
@@ -730,3 +730,32 @@ Management for `rg-lessmoney-staging`
 showed under $0.01 for December 2026,
 and the `lessmoney-monthly` budget at
 0% of its 5 USD.
+
+## Lessons from the first deploy
+
+- Check every role ID against Microsoft's
+  built-in roles docs: a wrong Website
+  Contributor ID failed setup with
+  `RoleDefinitionDoesNotExist`.
+- GitHub's OIDC subject names the repo
+  by ID, not `owner/name`
+  (`AADSTS700213` until the federated
+  credential matched):
+
+  ```
+  repo:Gastly92@262681076/less-money@1491552998:environment:staging
+  ```
+- `Azure/functions-action` with
+  `respect-funcignore` deletes what
+  `.funcignore` lists from the folder it
+  uploads, in place. Package into a
+  separate folder.
+- Agents can't create GitHub
+  environments or read their settings
+  (the API proxy answers 403): the
+  maintainer creates them.
+- Walking the maintainer through Azure
+  from the phone: Cloud Shell drops when
+  they switch apps, so give each step
+  whole, and make scripts safe to run
+  again.

@@ -160,7 +160,8 @@ No real accounts or tokens.
 Status: done. Deployed in #6 and #7;
 the maintainer checked status, logs and
 charges from the phone on 2026-12-14
-(see [STATUS.md](STATUS.md)).
+([BACKEND.md](BACKEND.md), "What it
+costs").
 
 ## 5. Plaid Sandbox end to end
 
@@ -530,9 +531,10 @@ measured behavior warrants it.
 Status: scrapped by the maintainer on
 2026-12-28, after putting it off on
 2026-12-27; linking stays on the Safari
-setup page ([STATUS.md](STATUS.md) has
-why, and where the unmerged Static Web
-App for the Universal Link is). Revisit
+setup page ([STATUS.md](STATUS.md),
+"Decided", has why; the Static Web App
+for the Universal Link was built and
+taken out again within #55). Revisit
 only if a way to launch the app comes
 up, which the maintainer expects only
 without Plaid. What follows is the plan
@@ -718,7 +720,8 @@ sheet came up cut off; no charge showed
 twice on posting; a stale pending row
 and a changed posted amount stay
 unverified ([STATUS.md](STATUS.md),
-"Next" and "Open follow-ups").
+"Checked on the phone" and "Open
+follow-ups").
 
 Make the existing model browsable, sorted
 newest first by default. Add account and date
@@ -799,7 +802,7 @@ savings coverage separately as well.
 Status: scrapped by the maintainer on
 2026-12-28, as the app can't be launched
 for others for now
-([STATUS.md](STATUS.md), roadmap 8).
+([STATUS.md](STATUS.md), "Decided").
 Nothing was written, and the Remove
 test below goes with it. What follows
 is the plan as it stood.
