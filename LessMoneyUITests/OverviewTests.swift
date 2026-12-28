@@ -8,17 +8,19 @@ import XCTest
 final class OverviewTests: XCTestCase {
   /// A tap on a kind opens it to its
   /// accounts, and another closes it.
+  /// Savings, as Recent activity names
+  /// the checking account and the card.
   @MainActor
   func testKindOpensToItsAccounts() {
     let app = App.show(.overview)
-    let kind = app.button("checking")
-    let account = app.text("Plaid Checking")
+    let kind = app.button("savings")
+    let account = app.text("Plaid Saving")
     XCTAssertTrue(kind.appears())
     XCTAssertFalse(account.exists)
     kind.tap()
     XCTAssertTrue(account.appears())
     XCTAssertFalse(
-      app.text("Plaid Credit Card").exists
+      app.text("Plaid IRA").exists
     )
     kind.tap()
     XCTAssertTrue(
