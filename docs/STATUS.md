@@ -204,8 +204,9 @@ until a plan to launch it for others.
 - Deferred by the maintainer:
   - Remove revoking access: only with a
     plan to launch for other users
-    (`docs/ROADMAP.md`, 11). A test needs
-    a fresh link, as Remove frees none.
+    (`docs/ROADMAP.md`, 11, scrapped on
+    2026-12-28). A test needs a fresh
+    link, as Remove frees none.
 - On 2026-12-28 the maintainer linked
   American Express and Wells Fargo on
   the setup page, each on the first try
@@ -448,8 +449,10 @@ parts:
    what proves the pull ran is the
    coverage gate.
 
-What's left of roadmap 7 is how the
-pull down looks.
+Roadmap 7 is done. The maintainer
+called the pull down fine on 2026-12-28
+and will do a UX pass over the app
+later, at a time of their choosing.
 
 Don't record TestFlight build numbers
 or tags here, clock times of checks on
@@ -458,7 +461,24 @@ maintainer's own transactions: say
 what works (the maintainer asked on
 2026-12-26).
 
-## Put off: roadmap 8, linking in the app
+## Scrapped: roadmap 8, 10 and 11
+
+- [x] Decided by the maintainer on
+  2026-12-28:
+  - Roadmap 8, linking in the app:
+    scrapped, a step past the put-off
+    below. Revisit only if a way to
+    launch the app comes up. The
+    maintainer expects that only without
+    Plaid, "Apple transactions at best"
+    (not looked into).
+  - Roadmap 10, manual balances and CSV
+    import: scrapped; it wasn't the
+    maintainer's idea.
+  - Roadmap 11, self-hosting and release
+    docs: scrapped, as the app can't be
+    launched for now. Its test of Remove
+    on a real bank goes with it.
 
 - [x] Decided by the maintainer on
   2026-12-27: bank linking stays on the
@@ -568,8 +588,8 @@ what works (the maintainer asked on
     Tools connector (an Item's health,
     usage) could let an agent check
     Plaid's side; not connected.
-- For others (roadmap 11), not decided
-  and not pressing: fork and build
+- For others (roadmap 11, scrapped on
+  2026-12-28), not decided: fork and build
   your own, as written; one App Store
   app that takes each user's own
   backend; never one hosted service,
@@ -633,10 +653,17 @@ what works (the maintainer asked on
   Fargo, 2026-12-28; roadmap 6 above).
   Pending to posted showed no charge
   twice (roadmap 6 above). Custom
-  dates work; their calendar sheet
-  needs a fix ("Open follow-ups").
-  Roadmap 9 owes no other phone check.
-- How the pull down looks (roadmap 7).
+  dates work. Roadmap 9 owes no other
+  phone check.
+- The roadmap has nothing left planned
+  (8, 10 and 11 scrapped, above). The
+  maintainer describes the next pull
+  request, an idea of their own not yet
+  told to an agent. The calendar
+  sheet's fix goes in it ("Open
+  follow-ups").
+- A UX pass over the app, the pull
+  down included: the maintainer's, later.
 
 ## Open follow-ups
 
@@ -651,9 +678,11 @@ below it, and December's last week cut
 off by the sheet's bottom edge. The
 dates still pick and filter correctly.
 Whether dragging the sheet up shows the
-rest wasn't tried. Not fixed yet, and
-no fix is
-agreed: one to try is a small title in
+rest wasn't tried. Not fixed yet: the
+maintainer chose on 2026-12-28 to
+bundle the fix into the next pull
+request rather than build it alone. No
+fix is agreed: one to try is a small title in
 the bar and a sheet tall enough for a
 six-week month. The sheet has no
 snapshot (`.github/unpictured.txt`), so

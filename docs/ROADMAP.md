@@ -27,10 +27,14 @@ widget into use. PR 7 keeps the widget
 fresh with the app closed and refreshes it
 from the widget. PR 8 moves bank linking
 from Safari into the app. PR 9 builds the
-full history UI. PRs 10–11 can be trimmed
-or reordered based on the private pilot. Do
-not put off the maintainer's iPhone checks
-until release.
+full history UI. Do not put off the
+maintainer's iPhone checks until release.
+
+On 2026-12-28 the maintainer scrapped PRs
+8, 10 and 11 (each section below says
+why), which leaves nothing planned here:
+the maintainer describes the next PR
+([STATUS.md](STATUS.md), "Next").
 
 ## 1. Bootstrap from ios-template
 
@@ -515,12 +519,16 @@ measured behavior warrants it.
 
 ## 8. Bank connections in the app
 
-Status: put off by the maintainer on
+Status: scrapped by the maintainer on
+2026-12-28, after putting it off on
 2026-12-27; linking stays on the Safari
 setup page ([STATUS.md](STATUS.md) has
 why, and where the unmerged Static Web
-App for the Universal Link is). What
-follows is the plan as it stood.
+App for the Universal Link is). Revisit
+only if a way to launch the app comes
+up, which the maintainer expects only
+without Plaid. What follows is the plan
+as it stood.
 
 Move linking, reconnecting and removing a
 bank from the Safari setup page
@@ -753,6 +761,12 @@ down, not planned:
 
 ## 10. Offline and coverage gaps
 
+Status: scrapped by the maintainer on
+2026-12-28: manual balances and CSV
+import weren't the maintainer's idea.
+Nothing was built. What follows is the
+plan as it stood.
+
 Let users enter balances with as-of dates and
 import a statement CSV via Files. Show a
 preview and report skipped or duplicate rows
@@ -769,6 +783,14 @@ investment data. Reassess checking and
 savings coverage separately as well.
 
 ## 11. Self-hosting and distribution
+
+Status: scrapped by the maintainer on
+2026-12-28, as the app can't be launched
+for others for now
+([STATUS.md](STATUS.md), roadmap 8).
+Nothing was written, and the Remove
+test below goes with it. What follows
+is the plan as it stood.
 
 Write an iPhone-first setup guide: fork,
 fake-data TestFlight build, own Plaid team,

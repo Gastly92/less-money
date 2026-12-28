@@ -79,8 +79,9 @@ All in the resource group
   use: nothing found (below, "Checking
   the logs for secrets").
   Check again after the first live link
-  (roadmap 6) and once linking moves
-  into the app (roadmap 8).
+  (roadmap 6). Linking in the app
+  (roadmap 8), the other time to check,
+  was scrapped on 2026-12-28.
 - HTTPS only (TLS 1.2+), and every
   response says `Cache-Control: no-store`.
 
@@ -344,7 +345,8 @@ and to refresh again in a minute; a
 bank that wants its sign-in again is
 flagged on the overview. Linking and
 removing banks stays on the setup page
-until roadmap 8 moves it into the app.
+(roadmap 8, moving it into the app, was
+scrapped on 2026-12-28).
 With no bank linked, the overview is
 empty and opens the Bank screen.
 
