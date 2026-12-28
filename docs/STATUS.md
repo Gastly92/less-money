@@ -602,6 +602,10 @@ what works (the maintainer asked on
   app that takes each user's own
   backend; never one hosted service,
   which paid Plaid plans make costly.
+- The maintainer on 2026-12-28: no new
+  data provider for now, and the App
+  Store idea below is moot without a
+  way to launch.
 - Idea, not planned: another provider
   beside or in place of Plaid if a
   better one turns up. SimpleFIN Bridge
@@ -663,15 +667,78 @@ what works (the maintainer asked on
   twice (roadmap 6 above). Custom
   dates work. Roadmap 9 owes no other
   phone check.
-- The roadmap has nothing left planned
-  (8, 10 and 11 scrapped, above). The
-  maintainer describes the next pull
-  request, an idea of their own not yet
-  told to an agent. The calendar
+- Roadmap 8, 10 and 11 are scrapped
+  (above). On 2026-12-28 the maintainer
+  described what comes next, from the
+  parts of Rocket Money they use most:
+  its dashboard card of accounts by
+  kind with Net cash, its Spending tab
+  (money in and out by period) and its
+  recurring transactions, with an
+  upcoming view. The plan is
+  `docs/ROADMAP.md`, 12–15, one pull
+  request each. Take the ideas, not
+  Rocket Money's look.
+- Start with roadmap 12, the overview
+  summary: app only, and the calendar
   sheet's fix goes in it ("Open
-  follow-ups").
+  follow-ups"). It needs D1 below;
+  13–15 need D2–D4.
 - A UX pass over the app, the pull
   down included: the maintainer's, later.
+
+### Decisions for the maintainer
+
+Asked on 2026-12-28; tick each with the
+answer when given.
+
+- [ ] **D1, the overview's totals**
+  (blocks 12). Today the overview opens
+  with Held, Owed and Net per currency,
+  then every account under its kind.
+  Options: the summary replaces both;
+  or it replaces the account sections
+  and the three totals stay above it.
+  Recommended: replace both. The kind
+  rows already give what's held and
+  owed, and Net cash is the figure asked
+  for; a net worth line can come back
+  if missed.
+- [ ] **D2, Plaid's categories on the
+  phone** (blocks 13, so 14). The
+  backend drops them today on purpose,
+  to send only what is shown. Options:
+  send each transaction's category and
+  store it; or guess transfers and card
+  payments from amounts and names.
+  Recommended: send them. Guessing would
+  count card payments and transfers as
+  spending or income now and then, and
+  the category is no more sensitive than
+  the payee already sent.
+- [ ] **D3, a tab bar** (blocks 14).
+  Today everything hangs off the
+  overview's toolbar. Options: tabs for
+  Overview, Spending and Transactions
+  (Recurring joins in 15), with Bank and
+  Widget staying in the toolbar; or keep
+  one screen with links. Recommended:
+  tabs from 14 on.
+- [ ] **D4, older history** (blocks
+  nothing). Each bank was linked asking
+  for 90 days, and Plaid can't extend
+  that on a linked bank: only removing
+  and linking it again asks for more,
+  which uses a new Trial link each (3
+  of 10 used). Options: leave it, and
+  history grows from late September
+  2026; or, once 13 asks for 730 days,
+  link the three again (6 of 10 used)
+  for two years back. Recommended: wait
+  until Spending is in use. Linking
+  again later reaches just as far back,
+  so waiting loses nothing.
+  ([Plaid on days requested](https://plaid.com/docs/transactions/troubleshooting/))
 
 ## Open follow-ups
 

@@ -17,10 +17,14 @@ Store launch.
 | 5 | Plaid Sandbox end to end | 3, 4 | Safari links a fake card and the widget updates from its synced data. |
 | 6 | Private Amex/Citi pilot | 5 and maintainer approval | One real connection works first; both cards and freshness are then evaluated. |
 | 7 | Widget refresh | 6 | The widget refreshes through the day with the app closed, and from a button on the widget. |
-| 8 | Bank connections in the app | 5; after 7 | Linking, reconnecting and removing a bank all happen in the app, and the Safari setup page is retired. |
+| 8 | Bank connections in the app (scrapped) | 5; after 7 | Linking, reconnecting and removing a bank all happen in the app, and the Safari setup page is retired. |
 | 9 | Transactions screen and filters | 2; 6 informs fixes | Newest-first transactions can be searched or filtered without changing the widget. |
-| 10 | Manual balances and CSV import | 2, 9 | An offline user can use both overview and transactions. |
-| 11 | Self-hosting and release documentation | 6–10 as applicable | Another person can reproduce a fake-data build and understand what live setup requires. |
+| 10 | Manual balances and CSV import (scrapped) | 2, 9 | An offline user can use both overview and transactions. |
+| 11 | Self-hosting and release documentation (scrapped) | 6–10 as applicable | Another person can reproduce a fake-data build and understand what live setup requires. |
+| 12 | Overview summary by kind, with Net cash | 9 | Each kind is one row with its sum, opening to its accounts, and Net cash shows. |
+| 13 | Categories and longer history | 12; decision D2 | Each stored transaction has Plaid's category, and new links ask for two years. |
+| 14 | Spending screen | 13 | Money in, money out and the difference show by week, month, quarter and year. |
+| 15 | Recurring and upcoming | 14 | Repeating charges and pay found in the history show with their next expected date. |
 
 PRs 1–6 get the phone-only flow, overview and
 widget into use. PR 7 keeps the widget
@@ -32,9 +36,12 @@ maintainer's iPhone checks until release.
 
 On 2026-12-28 the maintainer scrapped PRs
 8, 10 and 11 (each section below says
-why), which leaves nothing planned here:
-the maintainer describes the next PR
-([STATUS.md](STATUS.md), "Next").
+why). The same day the maintainer
+described what comes next, PRs 12–15
+below: the views of Rocket Money the
+maintainer uses most, built here. Their
+open decisions are in
+[STATUS.md](STATUS.md), "Next".
 
 ## 1. Bootstrap from ios-template
 
@@ -821,6 +828,190 @@ connected apps drops it (on the Trial,
 listed as "Plaid Trial"). It needs a
 fresh link, since Remove frees no Trial
 slot; the pilot deferred it to here.
+
+## 12. Overview summary
+
+Asked for by the maintainer on
+2026-12-28, as the view to put front and
+center: Rocket Money's dashboard card,
+which shows one row per kind of account
+with its sum and opens to the accounts.
+Take the idea, not the look: build it
+from system lists, disclosure rows,
+SF Symbols and text styles.
+
+- At the top of the overview, one row per
+  `AccountKind` that has open accounts:
+  the kind, the sum of its balances, and
+  a control that opens to its accounts
+  (today's `AccountRow`, with as-of and
+  out-of-date marks as now). Closed by
+  default.
+- Blocks, in this order: Checking, Credit
+  cards and **Net cash**; Savings and
+  Investments; Loans; Other accounts.
+  Loans already are a kind
+  (`AccountKind.loan`) and get their own
+  block.
+- Net cash is checking minus what's owed
+  on credit cards: plain subtraction,
+  with a short note saying so. It shows
+  when the user has either kind.
+- Keep today's rules: sums are per
+  currency and never added across
+  currencies (a row shows one amount per
+  currency), an account with no balance
+  is left out and counted in the note,
+  closed accounts show nowhere.
+- The sums and Net cash are worked out in
+  `Overview` (`Models/`) and unit tested;
+  the view only draws them.
+- Whether the Held, Owed and Net totals
+  of today stay is decision D1.
+- A `ScreenID` for the closed and the
+  opened state, so both get snapshots;
+  record the images again
+  (`record-snapshots`), and update the
+  App Store shots and captions that show
+  the overview.
+- No backend or stored-model change.
+- Bundled, as the maintainer chose: the
+  calendar sheet's fix
+  ([STATUS.md](STATUS.md), "Open
+  follow-ups"). Check both on the phone.
+- Version 0.8.0.
+
+Possible later, not planned: a Net cash
+widget (the maintainer's idea).
+
+## 13. Categories and longer history
+
+Groundwork for 14 and 15, in the backend
+and the store. It waits on decision D2.
+
+Why: money in and money out can't be
+told from signs alone. A card payment is
+money out of checking and money in on
+the card, and a transfer to savings
+leaves one account and enters another;
+counted as they are, both inflate
+spending and income. Plaid labels each
+transaction with a category
+(`personal_finance_category`: a primary
+such as `INCOME`, `TRANSFER_IN` or
+`LOAN_PAYMENTS`, and a detailed one such
+as `LOAN_PAYMENTS_CREDIT_CARD_PAYMENT`),
+which the backend drops today on purpose
+(`lessmoney/feed.py`).
+
+- Backend: `sync` adds the primary and
+  detailed category to each transaction.
+  `recent` (the widget's rows) stays as
+  it is. Read Plaid's reference first for
+  which taxonomy version the app gets and
+  pin it in the request.
+- Backend: ask for 730 days of history on
+  a new link (`DAYS`, 90 today). Plaid
+  applies it only when Transactions is
+  first added to an Item, so the three
+  banks linked keep their 90 days
+  (decision D4).
+- App: `Entry` stores the two categories.
+  That is a new schema version with a
+  migration stage and a test that a
+  0.7 store opens (`Models/Schema.swift`
+  has the steps), not an edit in place.
+- App: transactions stored before this
+  have no category. Fetch them once more
+  (a sync from an empty cursor) and check
+  that it updates the stored rows without
+  doubling them.
+- Say what is sent and stored where:
+  `docs/BACKEND.md`, the privacy page and
+  manifest if they change.
+- Version 0.8.1. Nothing new on screen.
+
+## 14. Spending screen
+
+The maintainer's second view
+(2026-12-28): money in and money out for
+a week, month, quarter or year, after
+Rocket Money's Spending tab. Without its
+budget part: no budgets are planned
+([PLAN.md](PLAN.md), scope).
+
+- A period control (Week, Month, Quarter,
+  Year), a strip of the latest periods
+  with a bar each for money in and money
+  out, and for the chosen period three
+  rows: Income, Total spend and the
+  difference.
+- Definitions, worked out in `Models/`
+  and unit tested, from 13's categories:
+  transfers between the user's own
+  accounts and card payments count as
+  neither; refunds lower spending;
+  income is money in that isn't a
+  transfer or refund. Write the exact
+  rule down in the code and
+  `docs/BACKEND.md` once chosen, and
+  check it against a real month with the
+  maintainer.
+- Periods follow the phone's calendar.
+  Mark a period the history only partly
+  covers (the first one, and the current
+  one) so a short month doesn't read as
+  a cheap one. Per currency, as
+  everywhere.
+- Income and Total spend open the
+  Transactions screen filtered to that
+  period (`Ledger.Filter`).
+- With a second main view, navigation
+  moves to a tab bar: decision D3.
+- History is short at first: about 90
+  days before each link (late September
+  2026), growing from then on. Year and
+  Quarter fill in with time (D4).
+- Version 0.9.0.
+
+Possible later, not planned: a breakdown
+by category.
+
+## 15. Recurring and upcoming
+
+The maintainer's third idea
+(2026-12-28): find repeating
+transactions by going through the
+history for the same source at the same
+cost, and from them show what is coming.
+Done on the phone from stored
+transactions. Plaid's own Recurring
+Transactions product isn't used: it is a
+separate product, and whether the Trial
+has it or what it costs wasn't checked.
+
+- In `Models/`, unit tested with made-up
+  histories: group by payee and amount,
+  and call a group recurring when it has
+  at least three charges a steady time
+  apart (weekly, every two weeks,
+  monthly, quarterly, yearly, with a few
+  days' slack). Pay counts too. A group
+  whose next charge is well overdue has
+  stopped.
+- A Recurring screen: each one's payee,
+  amount, how often, last date and next
+  expected date; then Upcoming, the ones
+  expected in the next 30 days.
+- Known limits to state on the screen or
+  in docs: a bill whose amount changes
+  (utilities) isn't found by an exact
+  match, so try a tolerance once the
+  exact version is seen on real data;
+  with 90 days of history a monthly
+  charge has just three occurrences and
+  a yearly one can't be found yet.
+- Version 0.10.0.
 
 ## Review and handoff
 
