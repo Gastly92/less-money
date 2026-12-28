@@ -195,13 +195,26 @@ until a plan to launch it for others.
     shows only the 3 newest, so it waits
     for the transactions screen
     (`docs/ROADMAP.md`, 9).
-  - Amex and any further links: after
-    the transactions screen too, to keep
-    the checks uncluttered.
   - Remove revoking access: only with a
     plan to launch for other users
     (`docs/ROADMAP.md`, 11). A test needs
     a fresh link, as Remove frees none.
+- On 2026-12-28 the maintainer linked
+  American Express and Wells Fargo on
+  the setup page, each on the first try
+  (3 of the 10 links used; these are the
+  two more banks roadmap 8's decision
+  expected). Wells Fargo is on the
+  Trial too, which nothing read had
+  confirmed. The token saved on
+  2026-12-17 still worked: only a new
+  `setup.sh` token replaces it. The
+  maintainer looked over the app after
+  a refresh and reported that all the
+  accounts appeared correctly, without
+  a line-by-line check against the
+  banks' apps. Wells Fargo is the first
+  bank that isn't a card on real data.
 
 ## Next: roadmap 7, widget refresh
 
