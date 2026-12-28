@@ -682,63 +682,40 @@ what works (the maintainer asked on
 - Start with roadmap 12, the overview
   summary: app only, and the calendar
   sheet's fix goes in it ("Open
-  follow-ups"). It needs D1 below;
-  13–15 need D2–D4.
+  follow-ups"). The decisions it and
+  13–15 needed are below.
 - A UX pass over the app, the pull
   down included: the maintainer's, later.
 
-### Decisions for the maintainer
+### Decided by the maintainer
 
-Asked on 2026-12-28; tick each with the
-answer when given.
+All four on 2026-12-28, so nothing
+holds roadmap 12–15.
 
-- [ ] **D1, the overview's totals**
-  (blocks 12). Today the overview opens
-  with Held, Owed and Net per currency,
-  then every account under its kind.
-  Options: the summary replaces both;
-  or it replaces the account sections
-  and the three totals stay above it.
-  Recommended: replace both. The kind
-  rows already give what's held and
-  owed, and Net cash is the figure asked
-  for; a net worth line can come back
-  if missed.
-- [ ] **D2, Plaid's categories on the
-  phone** (blocks 13, so 14). The
-  backend drops them today on purpose,
-  to send only what is shown. Options:
-  send each transaction's category and
-  store it; or guess transfers and card
-  payments from amounts and names.
-  Recommended: send them. Guessing would
-  count card payments and transfers as
-  spending or income now and then, and
-  the category is no more sensitive than
-  the payee already sent.
-- [ ] **D3, a tab bar** (blocks 14).
-  Today everything hangs off the
-  overview's toolbar. Options: tabs for
-  Overview, Spending and Transactions
-  (Recurring joins in 15), with Bank and
-  Widget staying in the toolbar; or keep
-  one screen with links. Recommended:
-  tabs from 14 on.
-- [ ] **D4, older history** (blocks
-  nothing). Each bank was linked asking
-  for 90 days, and Plaid can't extend
-  that on a linked bank: only removing
-  and linking it again asks for more,
-  which uses a new Trial link each (3
-  of 10 used). Options: leave it, and
+- [x] **D1, the overview's totals**:
+  the summary replaces both the Held,
+  Owed and Net totals and the account
+  sections under each kind.
+- [x] **D2, Plaid's categories on the
+  phone**: yes. The backend sends each
+  transaction's category and the app
+  stores it, so card payments and
+  transfers aren't counted as spending
+  or income.
+- [x] **D3, a tab bar**: yes, from
+  roadmap 14 on: Overview, Spending and
+  Transactions, with Recurring joining
+  in 15; Bank and Widget stay in the
+  toolbar.
+- [x] **D4, older history**: not
+  needed. The three banks keep the 90
+  days each was linked with, and
   history grows from late September
-  2026; or, once 13 asks for 730 days,
-  link the three again (6 of 10 used)
-  for two years back. Recommended: wait
-  until Spending is in use. Linking
-  again later reaches just as far back,
-  so waiting loses nothing.
-  ([Plaid on days requested](https://plaid.com/docs/transactions/troubleshooting/))
+  2026. Plaid can't extend it on a
+  linked bank; only linking again asks
+  for more, at a Trial link each
+  ([Plaid on days requested](https://plaid.com/docs/transactions/troubleshooting/)).
+  Don't suggest linking again for it.
 
 ## Open follow-ups
 

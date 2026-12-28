@@ -22,7 +22,7 @@ Store launch.
 | 10 | Manual balances and CSV import (scrapped) | 2, 9 | An offline user can use both overview and transactions. |
 | 11 | Self-hosting and release documentation (scrapped) | 6–10 as applicable | Another person can reproduce a fake-data build and understand what live setup requires. |
 | 12 | Overview summary by kind, with Net cash | 9 | Each kind is one row with its sum, opening to its accounts, and Net cash shows. |
-| 13 | Categories and longer history | 12; decision D2 | Each stored transaction has Plaid's category, and new links ask for two years. |
+| 13 | Categories and longer history | 12 | Each stored transaction has Plaid's category, and new links ask for two years. |
 | 14 | Spending screen | 13 | Money in, money out and the difference show by week, month, quarter and year. |
 | 15 | Recurring and upcoming | 14 | Repeating charges and pay found in the history show with their next expected date. |
 
@@ -39,8 +39,8 @@ On 2026-12-28 the maintainer scrapped PRs
 why). The same day the maintainer
 described what comes next, PRs 12–15
 below: the views of Rocket Money the
-maintainer uses most, built here. Their
-open decisions are in
+maintainer uses most, built here. What
+the maintainer decided for them is in
 [STATUS.md](STATUS.md), "Next".
 
 ## 1. Bootstrap from ios-template
@@ -866,8 +866,10 @@ SF Symbols and text styles.
 - The sums and Net cash are worked out in
   `Overview` (`Models/`) and unit tested;
   the view only draws them.
-- Whether the Held, Owed and Net totals
-  of today stay is decision D1.
+- The summary replaces today's Held,
+  Owed and Net totals and the account
+  sections under each kind (decided,
+  D1).
 - A `ScreenID` for the closed and the
   opened state, so both get snapshots;
   record the images again
@@ -887,7 +889,8 @@ widget (the maintainer's idea).
 ## 13. Categories and longer history
 
 Groundwork for 14 and 15, in the backend
-and the store. It waits on decision D2.
+and the store. The maintainer agreed to
+sending categories to the phone (D2).
 
 Why: money in and money out can't be
 told from signs alone. A card payment is
@@ -914,8 +917,8 @@ which the backend drops today on purpose
   a new link (`DAYS`, 90 today). Plaid
   applies it only when Transactions is
   first added to an Item, so the three
-  banks linked keep their 90 days
-  (decision D4).
+  banks linked keep their 90 days, which
+  the maintainer accepted (D4).
 - App: `Entry` stores the two categories.
   That is a new schema version with a
   migration stage and a test that a
@@ -967,11 +970,15 @@ budget part: no budgets are planned
   Transactions screen filtered to that
   period (`Ledger.Filter`).
 - With a second main view, navigation
-  moves to a tab bar: decision D3.
+  moves to a tab bar (decided, D3):
+  Overview, Spending and Transactions,
+  with Bank and Widget staying in the
+  overview's toolbar.
 - History is short at first: about 90
   days before each link (late September
   2026), growing from then on. Year and
-  Quarter fill in with time (D4).
+  Quarter fill in with time; older
+  history isn't needed (D4).
 - Version 0.9.0.
 
 Possible later, not planned: a breakdown
