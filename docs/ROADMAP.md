@@ -696,7 +696,10 @@ period filters (`TransactionsView`,
 `Ledger`). 0.7.1 adds a search by name,
 custom dates and a range of amounts
 (`Ledger.Filter`). The phone checks
-below are still to do.
+below were done by 2026-12-28; the
+custom dates' calendar sheet came up cut
+off ([STATUS.md](STATUS.md), "Open
+follow-ups").
 
 Make the existing model browsable, sorted
 newest first by default. Add account and date

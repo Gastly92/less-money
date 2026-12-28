@@ -337,10 +337,12 @@ parts:
    `transactionsRange-large`. The
    maintainer saw the large widget
    fill its space on 2026-12-23.
-   Still open: on the phone, picking a
-   custom date from its row (roadmap 9;
-   Amex was linked and pending to
-   posted reported fine on 2026-12-28).
+   On the phone, 2026-12-28: Amex
+   linked, pending to posted reported
+   fine, and the custom dates filter
+   the list as they should, but the
+   calendar sheet is cut off ("Open
+   follow-ups", the calendar sheet).
    Then this, approved on 2026-12-24
    and built as 0.7.3 (#43):
    - The app asked iOS to wake it in
@@ -630,12 +632,32 @@ what works (the maintainer asked on
 - The banks are linked (Amex and Wells
   Fargo, 2026-12-28; roadmap 6 above).
   Pending to posted showed no charge
-  twice (roadmap 6 above). The phone
-  check roadmap 9 still owes: picking
-  a custom date from its row.
+  twice (roadmap 6 above). Custom
+  dates work; their calendar sheet
+  needs a fix ("Open follow-ups").
+  Roadmap 9 owes no other phone check.
 - How the pull down looks (roadmap 7).
 
 ## Open follow-ups
+
+### The calendar sheet is cut off
+
+Found by the maintainer on the phone on
+2026-12-28 (0.7.7, dark mode, standard
+text size): tapping From or To under
+Custom dates opens `DateRow`'s sheet at
+half height with a large title, a gap
+below it, and December's last week cut
+off by the sheet's bottom edge. The
+dates still pick and filter correctly.
+Whether dragging the sheet up shows the
+rest wasn't tried. Not fixed yet, and
+no fix is
+agreed: one to try is a small title in
+the bar and a sheet tall enough for a
+six-week month. The sheet has no
+snapshot (`.github/unpictured.txt`), so
+only the phone shows whether it fits.
 
 ### Template: order-aware launch retry
 
