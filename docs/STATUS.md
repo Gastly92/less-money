@@ -86,7 +86,10 @@ opens; delete what's done.
     reconnecting clears the flag.
   - Removing the bank gives the empty
     overview. The widget's empty state
-    wasn't looked at.
+    wasn't looked at, which the
+    maintainer accepted on 2026-12-28:
+    the banks stay linked, so it matters
+    only if a way to the App Store opens.
   - With the staging app stopped, a
     refresh shows "Couldn't refresh.
     Showing what's saved." on the
@@ -105,9 +108,10 @@ opens; delete what's done.
   Likely Plaid's test data: real signs
   in roadmap 6 were right for a purchase
   and a refund, but that doesn't explain
-  those two entries. Not confirmed until
-  their original Plaid amounts are
-  checked against the signs shown.
+  those two entries. Never confirmed;
+  the maintainer set it aside on
+  2026-12-28 and will report any quirk
+  seen with real bank data instead.
 
 ## Roadmap 6, the live pilot
 
@@ -497,11 +501,15 @@ what works (the maintainer asked on
     plan (no charge; past 100 GB a month
     Azure stops serving, never bills).
     It was built and then taken out
-    unmerged: commit `82098f5` on
-    `claude/dazzling-euler-b1atyi` has
+    unmerged, never tried on Azure:
+    commit `82098f5` on
+    `claude/dazzling-euler-b1atyi` had
     the resource, `links/`, its deploy
-    workflow and check, never tried on
-    Azure. The association file makes
+    workflow and check. With roadmap 8
+    scrapped, the maintainer deletes
+    that branch (said on 2026-12-28),
+    so the work would be written again.
+    The association file makes
     the Apple team ID public; the
     maintainer is at ease with that,
     since a published app's signature
@@ -687,51 +695,6 @@ the bar and a sheet tall enough for a
 six-week month. The sheet has no
 snapshot (`.github/unpictured.txt`), so
 only the phone shows whether it fits.
-
-### Template: order-aware launch retry
-
-`run-tests.sh` reruns a shard when the
-app never launched
-(`launch-stall.py`, ios-template #47).
-The template's AGENTS.md says "before any
-UI test passed", but the script refuses
-once any UI test passed anywhere in the
-log, even after the stalled one.
-
-- Evidence: run 49007099460 attempt 3
-  (PR #7). The shard's first UI test,
-  `OverviewTests.testSampleAccounts`,
-  failed with "does not have a process
-  ID" after 417 s. The three UI tests
-  after it passed, so no retry.
-- Fix: count only UI tests that passed
-  before the first stalled test. Add that
-  log as a case in `test_stall.py`.
-- The maintainer is open to it riding
-  along in ios-template v2.3.0 (with #49
-  and #50); ask before opening it. Apps
-  get it from the release's pin bump.
-
-### Fewer app launches in UI tests
-
-CI's macOS runners stalled on four runs
-in two days: on #6, a hung terminate
-(a7f61b0), and on d3e8367 a launch with
-no process ID and a unit bundle that
-stopped; on #7, a hung terminate, then
-black posters plus launches with no
-process ID, then a launch that never
-came. Each launch on a 3-core runner
-costs 10–15 s and is a chance to stall.
-
-- Fix (template AGENTS.md, "What slows
-  CI"): show screens within one launch,
-  as Novarena does (`App.show`,
-  `-screenJumps`), resetting what each
-  screen depends on.
-- `LocalizationTests` launches the app
-  once per `ScreenID` and is the biggest
-  win. Propose it as its own PR.
 
 ### Logs from the Azure app
 

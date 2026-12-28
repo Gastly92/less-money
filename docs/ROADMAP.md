@@ -249,7 +249,8 @@ the telemetry check found no confirmed
 secret match (shape classes only). The
 Sandbox CD deposit and payroll credit
 signs stay likely Plaid's test data, not
-confirmed. Plaid's
+confirmed, and set aside by the
+maintainer on 2026-12-28. Plaid's
 schedule, not the app, made a purchase
 take 7½ to 12 hours to show
 ([STATUS.md](STATUS.md)). Deferred by the
