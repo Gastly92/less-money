@@ -189,12 +189,19 @@ until a plan to launch it for others.
     nothing sensitive was logged
     (`docs/BACKEND.md`, "Checking the
     logs for secrets").
+- Pending to posted, deferred to the
+  transactions screen and reported by
+  the maintainer on 2026-12-28: over
+  the past few days no charge showed
+  twice when it posted, as far as they
+  saw. That was the Citi card in day to
+  day use (Amex and Wells Fargo were
+  linked that day), not a count against
+  Citi's app; a stale pending row or a
+  changed posted amount
+  (`docs/ROADMAP.md`, 9) wasn't looked
+  for one by one.
 - Deferred by the maintainer:
-  - Pending to posted (each charge shows
-    once when it posts): the overview
-    shows only the 3 newest, so it waits
-    for the transactions screen
-    (`docs/ROADMAP.md`, 9).
   - Remove revoking access: only with a
     plan to launch for other users
     (`docs/ROADMAP.md`, 11). A test needs
@@ -331,9 +338,9 @@ parts:
    maintainer saw the large widget
    fill its space on 2026-12-23.
    Still open: on the phone, picking a
-   custom date from its row and the
-   pending-to-posted check (roadmap 9;
-   Amex was linked on 2026-12-28).
+   custom date from its row (roadmap 9;
+   Amex was linked and pending to
+   posted reported fine on 2026-12-28).
    Then this, approved on 2026-12-24
    and built as 0.7.3 (#43):
    - The app asked iOS to wake it in
@@ -622,8 +629,9 @@ what works (the maintainer asked on
 
 - The banks are linked (Amex and Wells
   Fargo, 2026-12-28; roadmap 6 above).
-  The phone checks roadmap 9 still
-  owes: pending to posted, and picking
+  Pending to posted showed no charge
+  twice (roadmap 6 above). The phone
+  check roadmap 9 still owes: picking
   a custom date from its row.
 - How the pull down looks (roadmap 7).
 

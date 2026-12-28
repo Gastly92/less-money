@@ -254,7 +254,9 @@ further links (Amex) until step 9, and
 Remove until a plan to launch for other
 users (step 11). Less Money stays a
 personal app until then. Amex and Wells
-Fargo were linked on 2026-12-28.
+Fargo were linked on 2026-12-28, when the
+maintainer also reported that no charge
+had shown twice on posting.
 
 ## 7. Widget refresh
 
@@ -721,6 +723,10 @@ Plaid's Item Debugger before blaming the
 app. The pilot deferred this check, and
 the next bank links, to this step: Amex
 and Wells Fargo, linked on 2026-12-28.
+The maintainer reported that day that
+over a few days no charge had shown
+twice; a posted amount that differs
+wasn't looked for.
 
 Ideas from the maintainer's first try of
 the filters (2026-12-22), written
