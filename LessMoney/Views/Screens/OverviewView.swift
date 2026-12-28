@@ -66,7 +66,7 @@ struct OverviewView: View {
 
   var body: some View {
     let overview = Overview(
-      accounts: accounts
+      accounts: accounts, now: now
     )
     let status = BankStatus(
       banks: banks,
@@ -212,6 +212,7 @@ struct OverviewView: View {
         SumRow(
           Text("Net cash"),
           sums: net,
+          isStale: block.isStale,
           chevron: .hidden
         )
       }
@@ -239,6 +240,7 @@ struct OverviewView: View {
       SumRow(
         Text(kind.title),
         sums: group.sums,
+        isStale: group.isStale,
         chevron: isOpen ? .open : .closed
       )
     }

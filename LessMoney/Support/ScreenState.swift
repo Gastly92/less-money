@@ -18,7 +18,7 @@ extension ScreenID {
     case .overview, .overviewOpen,
       .transactions, .transactionsRange:
       .everyKind
-    case .overviewGaps:
+    case .overviewGaps, .overviewStale:
       .gaps
     case .overviewActivity, .widget,
       .widgetOn, .widgetHidden,

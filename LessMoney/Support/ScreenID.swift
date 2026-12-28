@@ -19,11 +19,12 @@ enum ScreenID: String, CaseIterable,
   Sendable {
   /// The overview: each kind of account
   /// as one row, with none, with every
-  /// kind opened to its accounts, and
-  /// opened on an account out of date and
-  /// one with no balance.
+  /// kind opened to its accounts, opened
+  /// on an account out of date and one
+  /// with no balance, and those two with
+  /// their kinds closed.
   case overview, overviewEmpty, overviewOpen
-  case overviewGaps
+  case overviewGaps, overviewStale
   case overviewActivity
   /// A linked bank that wants its sign-in
   /// again, and a refresh that failed.

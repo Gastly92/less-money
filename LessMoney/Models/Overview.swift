@@ -23,6 +23,9 @@ struct Overview {
     let kind: AccountKind
     let accounts: [Account]
     let sums: [Sum]
+    /// Whether a balance in the sums is
+    /// out of date (`isStale`).
+    let isStale: Bool
 
     var id: AccountKind { kind }
   }
@@ -39,6 +42,13 @@ struct Overview {
     /// kinds, nil in the others. Empty
     /// when no such account has a balance.
     let netCash: [Sum]?
+
+    /// Whether a balance in any of its
+    /// sums, so in Net cash, is out of
+    /// date.
+    var isStale: Bool {
+      groups.contains(where: \.isStale)
+    }
   }
 
   /// A balance older than this is out of
@@ -72,11 +82,15 @@ struct Overview {
 
   /// Closed accounts show in no group or
   /// sum, but their transactions do.
-  init(accounts all: [Account]) {
+  /// `now` tells which balances are out
+  /// of date.
+  init(accounts all: [Account], now: Date) {
     let accounts = all.filter {
       !$0.isClosed
     }
-    blocks = Self.blocks(of: accounts)
+    blocks = Self.blocks(
+      of: accounts, now: now
+    )
     missing = accounts.count {
       $0.balance == nil
     }
@@ -138,13 +152,14 @@ struct Overview {
 
   /// The blocks that have accounts.
   private static func blocks(
-    of accounts: [Account]
+    of accounts: [Account],
+    now: Date
   ) -> [Block] {
     var found: [Block] = []
     let rows = layout.enumerated()
     for (place, kinds) in rows {
       let groups = kinds.compactMap {
-        group($0, of: accounts)
+        group($0, of: accounts, now: now)
       }
       if groups.isEmpty {
         continue
@@ -164,7 +179,8 @@ struct Overview {
   /// or nil without any.
   private static func group(
     _ kind: AccountKind,
-    of accounts: [Account]
+    of accounts: [Account],
+    now: Date
   ) -> Group? {
     let some = accounts.filter {
       $0.kind == kind
@@ -174,10 +190,17 @@ struct Overview {
     }
     var sums: [String: Decimal] = [:]
     add(some, to: &sums, times: 1)
+    // An account with no balance is in
+    // no sum, however old.
+    let isStale = some.contains {
+      $0.balance != nil
+        && Self.isStale($0.asOf, now: now)
+    }
     return Group(
       kind: kind,
       accounts: some,
-      sums: sorted(sums)
+      sums: sorted(sums),
+      isStale: isStale
     )
   }
 

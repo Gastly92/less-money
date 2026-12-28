@@ -72,7 +72,9 @@ final class SyncClosedTests: XCTestCase,
     try refresh(["a0", "a1"], in: context)
     try refresh(["a0"], in: context)
     let all = try accounts(context)
-    let overview = Overview(accounts: all)
+    let overview = Overview(
+      accounts: all, now: .now
+    )
     let groups = overview.blocks
       .flatMap(\.groups)
     XCTAssertEqual(

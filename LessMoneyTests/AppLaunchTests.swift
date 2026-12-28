@@ -99,6 +99,7 @@ final class AppLaunchTests: XCTestCase {
       .overview: 4,
       .overviewOpen: 4,
       .overviewGaps: 2,
+      .overviewStale: 2,
       .overviewActivity: 1,
       .widget: 1,
       .widgetEmpty: 0,
