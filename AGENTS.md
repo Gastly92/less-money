@@ -423,8 +423,8 @@ uploading) runs in CI.
   screen whose jump fails; only the store
   error, which needs a store that failed
   at launch, gets its own. A test of the
-  jump itself uses `App.jump`, which
-  fails if the app was launched instead
+  jump itself uses `app.jump(to:)`, which
+  fails instead of launching the app
   (`JumpTests`). Tests that need launch
   arguments use `App.start`. When a
   screen depends on something new (a
