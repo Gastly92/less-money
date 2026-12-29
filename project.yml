@@ -35,7 +35,8 @@ packages:
   # template's .github at the release CI
   # is pinned to (.ci), so a release bump
   # brings its fixes. Screen jumps for UI
-  # tests and the localization check.
+  # tests, the localization check and the
+  # App Store posters.
   Screens:
     path: .ci/.github/packages/Screens
 targets:
@@ -110,6 +111,9 @@ targets:
     dependencies:
       - target: LessMoney
       - package: TestSupport
+      # App Store screenshots.
+      - package: Screens
+        product: Posters
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER:
