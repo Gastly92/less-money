@@ -164,19 +164,6 @@ savings as spending. The rule is agreed
   (recommended: the app never sees what
   cash buys), or neither.
 
-- [ ] **D8, correcting Plaid by hand**.
-  The maintainer's idea (2026-12-29):
-  let the user mark a transaction Plaid
-  got wrong as ignored. Either only
-  Ignored, or a "Count as" choice of
-  Automatic, Income, Spending or Ignored
-  (recommended: it also places the
-  unclassified ones, D6's included).
-  Either way it's kept on the phone,
-  outlasts syncs, carries over from a
-  pending transaction to the posted one,
-  and needs a new schema version.
-
 ### Decided by the maintainer
 
 On 2026-12-29, for roadmap 14:
@@ -199,6 +186,18 @@ On 2026-12-29, for roadmap 14:
     category, `OTHER`, other transfers
     and deposits (wires, checks, cash),
     and money out under `INCOME`.
+- [x] **D8, correcting Plaid by hand**:
+  yes, a "Count as" choice on each
+  transaction: Automatic, Income,
+  Spending or Ignored. Plaid's category
+  must stay stored beside it, never
+  overwritten, so Automatic always undoes
+  the choice. It's kept on the phone,
+  outlasts syncs, carries over from a
+  pending transaction to the posted one,
+  and needs a new schema version. An
+  ignored one still shows in
+  Transactions.
 
 All four on 2026-12-28, for roadmap
 12–15:
