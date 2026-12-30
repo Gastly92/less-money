@@ -35,7 +35,7 @@ final class AppLaunchTests: XCTestCase {
       "-showScreen", "overviewGaps",
     ])
     XCTAssertFalse(normal.isUITesting)
-    XCTAssertEqual(normal.screen, .overview)
+    XCTAssertEqual(normal.screen, .main)
     XCTAssertEqual(try count(normal), 0)
     XCTAssertEqual(
       normal.defaults, .standard
@@ -88,7 +88,7 @@ final class AppLaunchTests: XCTestCase {
     let unknown = launch([
       "-uiTesting", "-showScreen", "nope",
     ])
-    XCTAssertEqual(unknown.screen, .overview)
+    XCTAssertEqual(unknown.screen, .main)
     // UI tests leave notifications alone.
     XCTAssertTrue(alerts.pending.isEmpty)
   }
@@ -96,7 +96,11 @@ final class AppLaunchTests: XCTestCase {
   func testSeededScreensGetAccounts()
     throws {
     let counts: [ScreenID: Int] = [
+      .main: 4,
       .overview: 4,
+      .spending: 2,
+      .spendingCurrencies: 3,
+      .spendingEmpty: 0,
       .overviewOpen: 4,
       .overviewGaps: 2,
       .overviewStale: 2,

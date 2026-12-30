@@ -12,6 +12,9 @@ final class Linked {
   private var accounts: [String: Account]
   private(set) var entries:
     [String: Entry]
+  /// How the user chose to count the ones
+  /// deleted, by their IDs.
+  private var choices: [String: String] = [:]
 
   init(
     _ context: ModelContext,
@@ -139,7 +142,18 @@ final class Linked {
         forKey: id
       )
       if let gone {
+        choices[id] = gone.countAsRaw
         context.delete(gone)
+      }
+    }
+    // And how the user chose to count it.
+    // An earlier page may have removed
+    // the pending one.
+    for remote in page.changed {
+      let entry = entries[remote.id]
+      if entry?.countAsRaw == nil,
+        let id = remote.replaces {
+        entry?.countAsRaw = choices[id]
       }
     }
   }

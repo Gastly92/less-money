@@ -4,8 +4,9 @@ import SwiftUI
 /// Every transaction, newest first, with
 /// a search by name and filters for one
 /// account, a recent period or a range of
-/// days, and a range of amounts
-/// (`Ledger.Filter`). A linked bank that
+/// days, how it counts, and a range of
+/// amounts (`Ledger.Filter`). A tap opens
+/// one (`EntryView`). A linked bank that
 /// wants its sign-in, or a refresh that
 /// failed, shows first, as on the
 /// overview.
@@ -65,12 +66,23 @@ struct TransactionsView: View {
           Text(ledger.note)
             .foregroundStyle(.secondary)
         }
-        ForEach(ledger.entries) {
-          EntryRow(entry: $0)
+        ForEach(ledger.entries) { entry in
+          // By value: still open once a
+          // choice takes it off the list.
+          NavigationLink(
+            value: entry.sourceID
+          ) {
+            EntryRow(entry: entry)
+          }
         }
       }
     }
     .navigationTitle("Transactions")
+    .navigationDestination(
+      for: String.self
+    ) {
+      EntryView(id: $0)
+    }
     .searchable(
       text: $filter.text,
       placement: .navigationBarDrawer(
@@ -106,6 +118,17 @@ struct TransactionsView: View {
       DateRow("From", date: $filter.first)
         .testID("fromDate")
       DateRow("To", date: $filter.last)
+    }
+    Picker(
+      "Counted as",
+      selection: $filter.counted
+    ) {
+      Text("Anything")
+        .tag(nil as Counted?)
+      ForEach(Counted.allCases) {
+        Text($0.title)
+          .tag($0 as Counted?)
+      }
     }
   }
 

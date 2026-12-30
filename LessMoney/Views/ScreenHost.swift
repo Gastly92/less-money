@@ -87,6 +87,24 @@ struct ScreenHost: View {
   @ViewBuilder
   private var page: some View {
     switch screen {
+    case .main:
+      MainView(
+        defaults: defaults,
+        writer: writer,
+        refresher: refresher
+      )
+    case .spending, .spendingEmpty,
+      .spendingCurrencies:
+      NavigationStack {
+        SpendingView(
+          defaults: refresher.defaults
+        )
+      }
+    case .entry, .entryChanged,
+      .entryUnplaced, .entryGone:
+      NavigationStack {
+        EntryView(id: screen.pickedEntry)
+      }
     case .overview, .overviewEmpty,
       .overviewOpen, .overviewGaps,
       .overviewStale, .overviewActivity,
@@ -116,7 +134,8 @@ struct ScreenHost: View {
       }
     case .transactions, .transactionsEmpty,
       .transactionsProblem,
-      .transactionsRange:
+      .transactionsRange,
+      .transactionsCounted:
       NavigationStack {
         TransactionsView(
           defaults: refresher.defaults,

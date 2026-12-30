@@ -18,7 +18,7 @@ the maintainer's own transactions: say
 what works (the maintainer asked on
 2026-12-26).
 
-## What works (0.8.1)
+## What works (0.9.0)
 
 - The overview (one row per kind of
   account with its sum, opening to its
@@ -26,7 +26,11 @@ what works (the maintainer asked on
   the
   Transactions screen (search by name,
   account, period or custom dates,
-  amount), the Bank screen, and the Home
+  amount, how it counts; a tap opens one
+  to choose how it counts), the Spending
+  screen (money in and out by week,
+  month, quarter and year), the Bank
+  screen, and the Home
   Screen widget, medium and large.
 - The backend on Azure (resource group
   `rg-lessmoney-staging` in `westus2`,
@@ -47,7 +51,7 @@ what works (the maintainer asked on
   hours, with the app swiped away too.
 - Roadmap 1–7 and 9 are done; 8, 10 and
   11 are scrapped ("Decided" below). 12
-  and 13 are built, not yet checked on
+  to 14 are built, not all checked on
   the phone ("Next").
 
 ## Checked on the phone
@@ -129,18 +133,19 @@ quirks seen with real bank data:
   closes it; and the calendar sheet
   ("Open follow-ups").
 - Roadmap 13, categories and longer
-  history, is built (0.8.1; nothing new
-  on screen). Merging deploys the
-  backend, so check that deploy passed
-  before a TestFlight build. Then, by
-  the maintainer after the first
+  history, is on TestFlight (0.8.1;
+  nothing new on screen). Still to check
+  there, by the maintainer, after a
   refresh: the Transactions screen has
   the same rows as before, none doubled
   or missing.
-- Before roadmap 14 is built, the rule
-  for what counts as income and spending
-  needs the maintainer's agreement
-  (`docs/ROADMAP.md`, 14).
+- Roadmap 14, the Spending screen, is
+  built (0.9.0). Then, by the
+  maintainer: go through a real month
+  (is each total right, what is
+  Unclassified, does a Count as choice
+  stay after a refresh and after a
+  pending charge posts).
 - A UX pass over the app, the pull down
   included: the maintainer's, later.
 
@@ -150,7 +155,7 @@ On 2026-12-29, for roadmap 14:
 
 - [x] **D5, the rule**: yes, by
   Plaid's category (`docs/BACKEND.md`,
-  "Categories"):
+  "What counts"):
   - Income: money in under `INCOME`.
   - Spending: money out in every
     category not named here, loan

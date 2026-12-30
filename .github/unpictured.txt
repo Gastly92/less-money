@@ -70,3 +70,26 @@ DateRow.swift
   .toolbar {
   Button("Done") {
   isPicking = false
+
+# Choosing how long a period is, a tap on
+# a total, and the list it opens
+# (SpendingTests does each).
+SpendingView.swift
+  chosen = 0
+  TransactionsView(
+  defaults: defaults, filter: $0
+  shown = list
+
+# A tap on a period's bars (SpendingTests).
+PeriodStrip.swift
+  chosen = bar.id
+
+# A tap on a transaction (SpendingTests),
+# whose screens are pictured on their own.
+TransactionsView.swift
+  EntryView(id: $0)
+
+# Choosing how a transaction counts
+# (SpendingTests does).
+EntryDetails.swift
+  try? context.save()

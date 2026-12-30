@@ -26,7 +26,10 @@ final class AppStoreTests: XCTestCase {
       return
     }
     let overview = try TestScreens.page(
-      .overview
+      .main
+    )
+    let spending = try TestScreens.page(
+      .spending
     )
     let gaps = try TestScreens.page(
       .overviewGaps
@@ -53,6 +56,11 @@ final class AppStoreTests: XCTestCase {
           caption:
             "Recent spending at a glance",
           view: widget
+        ),
+        Shot(
+          name: "4-spending",
+          caption: "Money in, money out",
+          view: spending
         ),
       ],
       colors: Self.colors

@@ -14,8 +14,8 @@ struct AppLaunch {
   static let testSuite = "uiTesting"
 
   let isUITesting: Bool
-  /// The screen to start on: the overview,
-  /// or in UI tests the one given with
+  /// The screen to start on: the main
+  /// ones, or in UI tests the one given with
   /// `-showScreen <id>`.
   let screen: ScreenID
   /// In UI tests, with `-screenJumps`:
@@ -56,7 +56,7 @@ struct AppLaunch {
     let shown = testing
       ? id.flatMap(ScreenID.init(rawValue:))
       : nil
-    screen = shown ?? .overview
+    screen = shown ?? .main
     jumpable = testing
       && args.contains("-screenJumps")
     defaults = testing

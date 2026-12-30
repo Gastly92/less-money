@@ -17,6 +17,9 @@
 /// `ScreenState.swift`).
 enum ScreenID: String, CaseIterable,
   Sendable {
+  /// Where the app starts: the main
+  /// screens as tabs.
+  case main
   /// The overview: each kind of account
   /// as one row, with none, with every
   /// kind opened to its accounts, opened
@@ -59,5 +62,17 @@ enum ScreenID: String, CaseIterable,
   case transactions, transactionsEmpty
   case transactionsProblem
   case transactionsRange
+  /// Only what counts as spending.
+  case transactionsCounted
+  /// One transaction, counted by Plaid's
+  /// category and by the user's choice, one
+  /// with no category, and one deleted
+  /// meanwhile.
+  case entry, entryChanged
+  case entryUnplaced, entryGone
+  /// Income and spending by month: in one
+  /// currency, in two, and with none.
+  case spending, spendingCurrencies
+  case spendingEmpty
   case storeError
 }

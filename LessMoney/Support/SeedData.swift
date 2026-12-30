@@ -20,6 +20,11 @@ enum SeedData {
     /// A credit card and its transactions,
     /// one still pending.
     case card
+    /// Checking and a card, with five
+    /// months of money in and out.
+    case months
+    /// The same, and a bank in euros.
+    case currencies
     /// Checking, a card and a loan.
     case linked
     /// The same bank, wanting its sign-in
@@ -39,6 +44,7 @@ enum SeedData {
     ) {
       _ = try? store(pages, when, context)
     }
+    try? ignoreChanged(in: context)
   }
 
   /// Reads `pages` as a reply that came
@@ -83,6 +89,10 @@ enum SeedData {
       [([card(now)], now)]
     case .linked:
       [([linked(now)], now)]
+    case .months:
+      [([months(now)], now)]
+    case .currencies:
+      [([months(now), travel(now)], now)]
     case .gaps:
       [
         ([euro], now - 120 * hour),
@@ -167,7 +177,7 @@ enum SeedData {
     )
   }
 
-  private static var checking: JSON {
+  static var checking: JSON {
     account(
       "chk",
       "Plaid Checking",
@@ -185,7 +195,7 @@ enum SeedData {
     )
   }
 
-  private static var creditCard: JSON {
+  static var creditCard: JSON {
     account(
       "card",
       "Plaid Credit Card",

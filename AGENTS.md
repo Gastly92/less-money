@@ -42,9 +42,15 @@ uploading) runs in CI.
   overview (a row per kind with its sum,
   opening to its accounts, Net cash,
   recent activity; `Overview`), the
+  Spending screen (income and spending
+  by period, by Plaid's category or the
+  user's Count as choice; `Spending`,
+  `Counted`; `docs/BACKEND.md`, "What
+  counts"), the
   Transactions screen (every one, by
-  name, account, period or dates, and
-  amount; `Ledger`), the Home
+  name, account, period or dates,
+  amount, and how it counts; `Ledger`),
+  each a tab (`MainView`), the Home
   Screen widget, and Plaid Sandbox banks
   synced from the backend (the
   Bank screen; `Refresher`, `Syncing`,
@@ -538,10 +544,11 @@ uploading) runs in CI.
   restructure the code or ask the user.
 - Saved data (SwiftData) must never be
   lost. The models are in
-  `Models/Schema.swift` (`SchemaV4`, used
+  `Models/Schema.swift` (`SchemaV5`, used
   through the aliases `Account`, `Entry`
   and `Bank`; earlier versions are in
-  `OlderSchemas.swift`, never edited:
+  `OlderSchemas.swift` and
+  `SchemaV4.swift`, never edited:
   `SchemaV1` is the sample
   item TestFlight 0.0.1 stored), frozen
   from the first App Store release on:

@@ -15,7 +15,13 @@ extension ScreenID {
   /// a list draws only the rows in view.
   var sample: SeedData.Sample? {
     switch self {
-    case .overview, .overviewOpen,
+    case .spending, .entry, .entryChanged,
+      .entryUnplaced,
+      .transactionsCounted:
+      .months
+    case .spendingCurrencies:
+      .currencies
+    case .main, .overview, .overviewOpen,
       .transactions, .transactionsRange:
       .everyKind
     case .overviewGaps, .overviewStale:
@@ -31,6 +37,7 @@ extension ScreenID {
       .overviewAsking, .overviewUnasked:
       .linked
     case .overviewEmpty, .widgetEmpty,
+      .spendingEmpty, .entryGone,
       .storeError, .bank,
       .transactionsEmpty:
       nil
@@ -52,7 +59,8 @@ extension ScreenID {
   /// What the Transactions screen lists
   /// at first: everything, or for
   /// `transactionsRange` yesterday and
-  /// today's of 10 or more.
+  /// today's of 10 or more, or for
+  /// `transactionsCounted` spending.
   func filter(now: Date) -> Ledger.Filter {
     var made = Ledger.Filter(now: now)
     if self == .transactionsRange {
@@ -60,7 +68,23 @@ extension ScreenID {
       made.first = now - 86_400
       made.least = "10"
     }
+    if self == .transactionsCounted {
+      made.counted = .spending
+    }
     return made
+  }
+
+  /// The transaction a screen about one
+  /// shows, by its source's ID.
+  var pickedEntry: String {
+    switch self {
+    case .entryChanged:
+      SeedData.changed
+    case .entryUnplaced:
+      "check"
+    default:
+      "market"
+    }
   }
 
   /// Whether the backend's address and the

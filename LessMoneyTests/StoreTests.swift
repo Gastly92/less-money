@@ -259,14 +259,14 @@ final class StoreTests: XCTestCase {
   /// two.
   func testPlanHasEachVersion() {
     XCTAssertEqual(
-      SchemaV4.versionIdentifier,
-      Schema.Version(4, 0, 0)
+      SchemaV5.versionIdentifier,
+      Schema.Version(5, 0, 0)
     )
     XCTAssertEqual(
-      Migrations.schemas.count, 4
+      Migrations.schemas.count, 5
     )
     XCTAssertEqual(
-      Migrations.stages.count, 3
+      Migrations.stages.count, 4
     )
   }
 

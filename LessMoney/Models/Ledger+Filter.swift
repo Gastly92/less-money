@@ -45,8 +45,8 @@ extension Ledger {
   /// Which transactions to list: an
   /// account's, a period's, those whose
   /// name holds some text, and those of a
-  /// size.
-  struct Filter {
+  /// size, or that count one way.
+  struct Filter: Hashable {
     /// The account listed; nil for all.
     var account: Account?
     var period = Period.all
@@ -64,6 +64,9 @@ extension Ledger {
     /// converted); empty for no limit.
     var least = ""
     var most = ""
+    /// How the ones listed count toward
+    /// the Spending screen; nil for any.
+    var counted: Counted?
 
     /// Everything, with the custom dates
     /// set to the 30 days up to `now`,
@@ -79,6 +82,18 @@ extension Ledger {
         byAdding: .day, value: -30, to: now
       ) ?? now
       last = now
+    }
+
+    /// What the Spending screen counted as
+    /// `counted` in `period`.
+    init(
+      _ period: Spending.Period,
+      _ counted: Counted
+    ) {
+      self.init(now: period.last)
+      self.period = .custom
+      first = period.start
+      self.counted = counted
     }
 
     /// The first moment listed and the
