@@ -4,7 +4,9 @@ import SwiftUI
 /// Money in and out by week, month, quarter
 /// or year (`Spending`): bars for the
 /// latest periods, and the chosen one's
-/// income, total spend and difference. What
+/// income, total spend and difference, with
+/// a warning first when a bank's
+/// transactions may be missing. What
 /// Plaid's categories don't place shows
 /// apart. A tap on a total lists its
 /// transactions.
@@ -17,8 +19,7 @@ struct SpendingView: View {
   @State private var chosen: Int
   /// The transactions a tap asked for.
   @State private var shown: Ledger.Filter?
-  /// How the last refresh went, for the
-  /// list of transactions.
+  /// How the last refresh went.
   private let defaults: UserDefaults
 
   init(defaults: UserDefaults) {
@@ -33,6 +34,7 @@ struct SpendingView: View {
       entries: entries, span: span, now: now
     )
     List {
+      BankNotice(defaults: defaults)
       if !entries.isEmpty {
         Section {
           spans
@@ -133,9 +135,6 @@ struct SpendingView: View {
   private func unplaced(
     _ period: Spending.Period
   ) -> some View {
-    let list = Ledger.Filter(
-      period, .unclassified
-    )
     let tally = period.tally
     let money = tally.unplacedIn
       + tally.unplacedOut
@@ -145,14 +144,22 @@ struct SpendingView: View {
           row(
             "Money in",
             tally.unplacedIn,
-            opens: list
+            opens: Ledger.Filter(
+              period,
+              .unclassified,
+              .moneyIn
+            )
           )
         }
         if !tally.unplacedOut.isEmpty {
           row(
             "Money out",
             tally.unplacedOut,
-            opens: list
+            opens: Ledger.Filter(
+              period,
+              .unclassified,
+              .moneyOut
+            )
           )
         }
       } header: {
@@ -195,8 +202,10 @@ struct SpendingView: View {
       )
     } description: {
       Text("""
-        Link a bank from the overview to \
-        see money in and out here.
+        Money in and out shows here once \
+        a linked bank's transactions \
+        arrive. Link banks from the \
+        overview.
         """)
     }
   }

@@ -268,6 +268,13 @@ replaces a pending one in that refresh
 one in an earlier refresh than it sends
 the posted one, the choice is lost.
 
+A choice that can't be saved is put back,
+and the screen says so and offers Try
+again. When a bank's transactions may be
+missing (a failed refresh, a sign-in, or
+Plaid still getting them), the Spending
+screen says so above the totals.
+
 ### Real banks (roadmap 6)
 
 The personal pilot uses Plaid's Trial

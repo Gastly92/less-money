@@ -107,6 +107,12 @@ enum Counted: String, CaseIterable,
   }
 }
 
+/// A choice that couldn't be saved, to try
+/// again; nil in it is Automatic.
+struct UnsavedChoice {
+  let choice: Counted?
+}
+
 extension Entry {
   /// The user's choice; nil for automatic.
   var choice: Counted? {
@@ -116,6 +122,25 @@ extension Entry {
       )
     }
     set { countAsRaw = newValue?.rawValue }
+  }
+
+  /// Counts it as `choice` and saves. If
+  /// that fails, puts the old choice back,
+  /// and nothing else: a sync's changes
+  /// may be waiting in the same context.
+  func count(
+    as new: Counted?,
+    save: () throws -> Void
+  ) -> UnsavedChoice? {
+    let old = countAsRaw
+    choice = new
+    do {
+      try save()
+      return nil
+    } catch {
+      countAsRaw = old
+      return UnsavedChoice(choice: new)
+    }
   }
 
   /// How Plaid's category counts it.

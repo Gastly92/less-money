@@ -46,6 +46,8 @@ struct Ledger {
         filter.counted.map {
           entry.counted == $0
         },
+        filter.flow?
+          .includes(entry.amount),
       ]
       return !checks.contains(false)
     }

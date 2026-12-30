@@ -89,7 +89,13 @@ PeriodStrip.swift
 TransactionsView.swift
   EntryView(id: $0)
 
-# Choosing how a transaction counts
-# (SpendingTests does).
+# Choosing how a transaction counts, and
+# trying again (SpendingTests does both).
 EntryDetails.swift
-  try? context.save()
+  if picked != entry.choice {
+  save(picked)
+  save(unsaved.choice)
+  private func save(_ choice: Counted?) {
+  unsaved = entry.count(as: choice) {
+  try context.save()
+  picked = entry.choice

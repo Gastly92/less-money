@@ -19,8 +19,10 @@ extension ScreenID {
   var sample: SeedData.Sample? {
     switch self {
     case .spending, .entry, .entryChanged,
-      .entryUnplaced,
-      .transactionsCounted:
+      .entryUnplaced, .entryUnsaved,
+      .spendingPreparing,
+      .transactionsCounted,
+      .transactionsIn:
       .months
     case .spendingCurrencies:
       .currencies
@@ -34,13 +36,15 @@ extension ScreenID {
       .widgetUnsaved:
       .card
     case .overviewLinked, .bankProblems,
-      .transactionsProblem:
+      .transactionsProblem,
+      .spendingSignIn:
       .signIn
     case .bankLinked, .bankAsking,
       .overviewAsking, .overviewUnasked:
       .linked
     case .overviewEmpty, .widgetEmpty,
-      .spendingEmpty, .entryGone,
+      .spendingEmpty, .spendingFailed,
+      .entryGone,
       .storeError, .bank,
       .transactionsEmpty:
       nil
@@ -63,7 +67,9 @@ extension ScreenID {
   /// at first: everything, or for
   /// `transactionsRange` yesterday and
   /// today's of 10 or more, or for
-  /// `transactionsCounted` spending.
+  /// `transactionsCounted` spending and
+  /// `transactionsIn` unclassified money
+  /// in.
   func filter(now: Date) -> Ledger.Filter {
     var made = Ledger.Filter(now: now)
     if self == .transactionsRange {
@@ -73,6 +79,10 @@ extension ScreenID {
     }
     if self == .transactionsCounted {
       made.counted = .spending
+    }
+    if self == .transactionsIn {
+      made.counted = .unclassified
+      made.flow = .moneyIn
     }
     return made
   }
@@ -90,6 +100,14 @@ extension ScreenID {
     }
   }
 
+  /// The choice `entryUnsaved` couldn't
+  /// save.
+  var unsaved: UnsavedChoice? {
+    self == .entryUnsaved
+      ? UnsavedChoice(choice: .ignored)
+      : nil
+  }
+
   /// Whether the backend's address and the
   /// app token are set.
   var isLinked: Bool {
@@ -98,6 +116,8 @@ extension ScreenID {
       .overviewUnasked,
       .bankLinked, .bankProblems,
       .bankAsking, .transactionsProblem,
+      .spendingPreparing, .spendingSignIn,
+      .spendingFailed,
     ]
     return linked.contains(self)
   }
@@ -117,6 +137,20 @@ extension ScreenID {
   var feedFile: FeedFile? {
     self == .widgetUnsaved
       ? FeedFile(url: nil) : nil
+  }
+
+  /// How a linked screen's last refresh
+  /// went.
+  private var result: SyncResult {
+    switch self {
+    case .bankAsking, .overviewAsking,
+      .bankLinked, .overviewUnasked:
+      .done
+    case .spendingPreparing:
+      .preparing
+    default:
+      .failed
+    }
   }
 
   /// Sets `defaults` up for this screen:
@@ -156,15 +190,10 @@ extension ScreenID {
     let asking: [Self] = [
       .bankAsking, .overviewAsking,
     ]
-    let done = asking + [
-      .bankLinked, .overviewUnasked,
-    ]
     defaults.set(
       self == .overviewUnasked,
       forKey: SyncResult.unaskedKey
     )
-    let result: SyncResult =
-      done.contains(self) ? .done : .failed
     if asking.contains(self) {
       defaults.set(
         AskPhase.asking.rawValue,

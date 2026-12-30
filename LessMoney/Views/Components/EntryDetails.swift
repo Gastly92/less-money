@@ -5,14 +5,28 @@ import SwiftUI
 /// for it, and how it counts toward the
 /// Spending screen's totals, which the user
 /// can choose. Plaid's category stays, so
-/// Automatic undoes the choice.
+/// Automatic undoes the choice. One that
+/// couldn't be saved is put back, with a
+/// warning and Try again.
 struct EntryDetails: View {
   @Environment(\.modelContext)
   private var context
-  @Bindable private var entry: Entry
+  /// What the list of choices shows.
+  @State private var picked: Counted?
+  @State private var unsaved: UnsavedChoice?
+  private let entry: Entry
 
-  init(entry: Entry) {
+  /// `unsaved` is a choice that couldn't be
+  /// saved, for pictures.
+  init(
+    entry: Entry,
+    unsaved: UnsavedChoice?
+  ) {
     self.entry = entry
+    _picked = State(
+      initialValue: entry.choice
+    )
+    _unsaved = State(initialValue: unsaved)
   }
 
   var body: some View {
@@ -26,18 +40,51 @@ struct EntryDetails: View {
           Text(entry.automatic.title)
         }
       }
+      if let unsaved {
+        warning(unsaved)
+      }
       choices
     }
-    .onChange(of: entry.countAsRaw) {
-      try? context.save()
+    .onChange(of: picked) {
+      if picked != entry.choice {
+        save(picked)
+      }
     }
+  }
+
+  private func warning(
+    _ unsaved: UnsavedChoice
+  ) -> some View {
+    Section {
+      Label(
+        """
+        Your choice couldn't be saved, so \
+        this counts as it did before.
+        """,
+        systemImage:
+          "exclamationmark.triangle"
+      )
+      .foregroundStyle(.orange)
+      Button("Try again") {
+        save(unsaved.choice)
+      }
+    }
+  }
+
+  /// Saves the choice, or shows the old
+  /// one again with a warning.
+  private func save(_ choice: Counted?) {
+    unsaved = entry.count(as: choice) {
+      try context.save()
+    }
+    picked = entry.choice
   }
 
   private var choices: some View {
     Section {
       Picker(
         "Count as",
-        selection: $entry.choice
+        selection: $picked
       ) {
         Text("Automatic")
           .tag(nil as Counted?)

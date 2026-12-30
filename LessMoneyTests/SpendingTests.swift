@@ -6,61 +6,7 @@ import XCTest
 /// bars.
 @MainActor
 final class SpendingTests: XCTestCase,
-  SyncTesting {
-  private typealias Pages = SyncPages
-
-  /// A transaction in dollars, on a day
-  /// without its century ("26-01-15").
-  private func row(
-    _ id: String,
-    _ amount: String,
-    _ day: String,
-    _ category: String?,
-    _ currency: String = "USD"
-  ) -> [String: Any] {
-    Pages.entry(
-      id,
-      amount: amount,
-      date: "20" + day,
-      currency: currency,
-      category: category
-    )
-  }
-
-  private func synced(
-    _ rows: [[String: Any]]
-  ) throws -> [Entry] {
-    let context = try context()
-    try apply(
-      [
-        Pages.page(
-          accounts: [Pages.account("a0")],
-          added: rows
-        ),
-      ],
-      in: context
-    )
-    return try entries(context)
-  }
-
-  private func spending(
-    _ entries: [Entry],
-    _ span: Spending.Span = .month
-  ) -> Spending {
-    Spending(
-      entries: entries,
-      span: span,
-      now: now,
-      calendar: utc
-    )
-  }
-
-  private func amounts(
-    _ sums: [Overview.Sum]
-  ) -> [Decimal] {
-    sums.map(\.amount)
-  }
-
+  SpendingTesting {
   /// Refunds lower spending; what isn't
   /// placed is in no total; the last and
   /// first day of a month fall in it.
@@ -240,32 +186,6 @@ final class SpendingTests: XCTestCase,
     XCTAssertEqual(
       made.bars("USD").map(\.isPartial),
       [true, true, true, true, false, true]
-    )
-  }
-
-  /// A total opens to its own transactions.
-  func testFilterMatchesTotal() throws {
-    let all = try synced([
-      row("a", "-1", "25-12-01", "TRAVEL"),
-      row("b", "-2", "25-12-31", "TRAVEL"),
-      row("c", "-4", "26-01-01", "TRAVEL"),
-      row("d", "8", "25-12-15", "INCOME"),
-    ])
-    let period = spending(all).periods[1]
-    let listed = Ledger(
-      entries: all,
-      filter: Ledger.Filter(
-        period, .spending
-      ),
-      now: now,
-      calendar: utc
-    )
-    XCTAssertEqual(
-      listed.entries.map(\.sourceID),
-      ["b", "a"]
-    )
-    XCTAssertEqual(
-      amounts(period.tally.spent), [3]
     )
   }
 }

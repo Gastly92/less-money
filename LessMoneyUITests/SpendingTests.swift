@@ -99,4 +99,36 @@ final class SpendingTests: XCTestCase {
       row.waitForNonExistence(timeout: 5)
     )
   }
+
+  /// Try again saves the choice that
+  /// couldn't be, and the warning goes.
+  @MainActor
+  func testTryAgainSavesChoice() {
+    let app = App.show(.entryUnsaved)
+    let again = app.button("Try again")
+    XCTAssertTrue(again.appears())
+    again.tap()
+    XCTAssertTrue(
+      again.waitForNonExistence(timeout: 5)
+    )
+  }
+
+  /// Unclassified money in opens to that
+  /// alone.
+  @MainActor
+  func testMoneyInOpensItsOwn() {
+    let app = App.show(.spending)
+    let total = app.row("Money in")
+    XCTAssertTrue(total.appears())
+    total.tap()
+    XCTAssertTrue(
+      app.bar("Transactions").appears()
+    )
+    // Past the filters.
+    app.swipeUp()
+    XCTAssertTrue(
+      app.row("Check Deposit").appears()
+    )
+    XCTAssertFalse(app.row("Wire").exists)
+  }
 }

@@ -16,11 +16,10 @@ struct TransactionsView: View {
   @Query private var entries: [Entry]
   @Query(sort: \Account.name)
   private var accounts: [Account]
-  @Query private var banks: [Bank]
-  /// How the last refresh went.
-  @AppStorage private var result: String
   /// Which ones are listed.
   @State private var filter: Ledger.Filter
+  /// How the last refresh went.
+  private let defaults: UserDefaults
 
   /// `defaults` hold how the last refresh
   /// went; `filter` is what's listed at
@@ -30,11 +29,7 @@ struct TransactionsView: View {
     filter: Ledger.Filter
   ) {
     _filter = State(initialValue: filter)
-    _result = AppStorage(
-      wrappedValue: "",
-      SyncResult.key,
-      store: defaults
-    )
+    self.defaults = defaults
   }
 
   var body: some View {
@@ -43,20 +38,8 @@ struct TransactionsView: View {
       filter: filter,
       now: now
     )
-    let status = BankStatus(
-      banks: banks,
-      accounts: accounts,
-      result: result
-    )
     List {
-      if let alert = status.alert {
-        Label(
-          alert,
-          systemImage:
-            "exclamationmark.triangle"
-        )
-        .foregroundStyle(.orange)
-      }
+      BankNotice(defaults: defaults)
       Section {
         filters
       }
@@ -129,6 +112,26 @@ struct TransactionsView: View {
       ForEach(Counted.allCases) {
         Text($0.title)
           .tag($0 as Counted?)
+      }
+    }
+    if filter.flow != nil {
+      flow
+    }
+  }
+
+  /// Money in or out alone, as a total on
+  /// the Spending screen opens; gone once
+  /// it's cleared.
+  private var flow: some View {
+    Picker(
+      "Direction",
+      selection: $filter.flow
+    ) {
+      Text("In and out")
+        .tag(nil as Ledger.Flow?)
+      ForEach(Ledger.Flow.allCases) {
+        Text($0.title)
+          .tag($0 as Ledger.Flow?)
       }
     }
   }

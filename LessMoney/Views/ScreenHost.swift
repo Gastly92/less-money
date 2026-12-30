@@ -94,16 +94,22 @@ struct ScreenHost: View {
         refresher: refresher
       )
     case .spending, .spendingEmpty,
-      .spendingCurrencies:
+      .spendingCurrencies,
+      .spendingPreparing,
+      .spendingSignIn, .spendingFailed:
       NavigationStack {
         SpendingView(
           defaults: refresher.defaults
         )
       }
     case .entry, .entryChanged,
-      .entryUnplaced, .entryGone:
+      .entryUnplaced, .entryUnsaved,
+      .entryGone:
       NavigationStack {
-        EntryView(id: screen.pickedEntry)
+        EntryView(
+          id: screen.pickedEntry,
+          unsaved: screen.unsaved
+        )
       }
     case .overview, .overviewEmpty,
       .overviewOpen, .overviewGaps,
@@ -135,7 +141,8 @@ struct ScreenHost: View {
     case .transactions, .transactionsEmpty,
       .transactionsProblem,
       .transactionsRange,
-      .transactionsCounted:
+      .transactionsCounted,
+      .transactionsIn:
       NavigationStack {
         TransactionsView(
           defaults: refresher.defaults,

@@ -42,6 +42,30 @@ extension Ledger {
     }
   }
 
+  /// Which way money went.
+  enum Flow: CaseIterable, Identifiable {
+    case moneyIn, moneyOut
+
+    var id: Self { self }
+
+    /// Its name in the filter.
+    var title: String {
+      switch self {
+      case .moneyIn:
+        String(localized: "Money in")
+      case .moneyOut:
+        String(localized: "Money out")
+      }
+    }
+
+    func includes(
+      _ amount: Decimal
+    ) -> Bool {
+      self == .moneyIn
+        ? amount > 0 : amount < 0
+    }
+  }
+
   /// Which transactions to list: an
   /// account's, a period's, those whose
   /// name holds some text, and those of a
@@ -67,6 +91,8 @@ extension Ledger {
     /// How the ones listed count toward
     /// the Spending screen; nil for any.
     var counted: Counted?
+    /// Money in or out alone; nil for both.
+    var flow: Flow?
 
     /// Everything, with the custom dates
     /// set to the 30 days up to `now`,
@@ -85,15 +111,18 @@ extension Ledger {
     }
 
     /// What the Spending screen counted as
-    /// `counted` in `period`.
+    /// `counted` in `period`, which way the
+    /// money went if a total has only one.
     init(
       _ period: Spending.Period,
-      _ counted: Counted
+      _ counted: Counted,
+      _ flow: Flow? = nil
     ) {
       self.init(now: period.last)
       self.period = .custom
       first = period.start
       self.counted = counted
+      self.flow = flow
     }
 
     /// The first moment listed and the
