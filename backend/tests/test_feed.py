@@ -96,7 +96,13 @@ class Transactions(unittest.TestCase):
             merchant_name="Cafe",
             name="CAFE 123",
             authorized_date="2026-12-09",
-            pending_transaction_id="p"))
+            pending_transaction_id="p",
+            personal_finance_category={
+                "primary": "FOOD_AND_DRINK",
+                "detailed":
+                    "FOOD_AND_DRINK_COFFEE",
+                "confidence_level": "LOW",
+                "version": "v2"}))
         self.assertEqual(out, {
             "id": "t",
             "account": "a",
@@ -106,7 +112,32 @@ class Transactions(unittest.TestCase):
             "date": "2026-12-09",
             "pending": False,
             "replaces": "p",
+            "category": "FOOD_AND_DRINK",
+            "detail":
+                "FOOD_AND_DRINK_COFFEE",
         })
+
+    def test_no_category(self):
+        for more in (
+            {},
+            {"personal_finance_category":
+                None},
+            {"personal_finance_category": {
+                "primary": None,
+                "detailed": None}},
+        ):
+            out = feed.transaction(
+                txn(**more))
+            self.assertIsNone(
+                out["category"])
+            self.assertIsNone(out["detail"])
+
+    def test_widget_gets_no_category(self):
+        self.assertEqual(
+            set(feed.row(txn())), {
+                "id", "payee", "amount",
+                "currency", "date",
+                "pending"})
 
     def test_money_in_and_zero(self):
         refund = feed.transaction(
@@ -162,6 +193,8 @@ class Pages(unittest.TestCase):
             "modified": [], "removed": [],
             "cursor": "", "more": False,
             "preparing": False,
+            "taxonomy": "v2",
+            "complete": False,
         })
 
     def test_preparing(self):
@@ -173,6 +206,23 @@ class Pages(unittest.TestCase):
             "transactions_update_status":
                 "INITIAL_UPDATE_COMPLETE"})
         self.assertFalse(done["preparing"])
+
+    def test_complete(self):
+        for status, whole in (
+            ("HISTORICAL_UPDATE_COMPLETE",
+                True),
+            ("INITIAL_UPDATE_COMPLETE",
+                False),
+            ("TRANSACTIONS_UPDATE_STATUS"
+                "_UNKNOWN", False),
+            ("NOT_READY", False),
+        ):
+            out = feed.page({
+                "transactions_update_status":
+                    status})
+            self.assertEqual(
+                out["complete"], whole,
+                status)
 
 
 if __name__ == "__main__":

@@ -1,151 +1,28 @@
 import Foundation
 import SwiftData
 
-/// The stored data as the first build
-/// (TestFlight 0.0.1, the template's sample)
-/// wrote it. Frozen: never edit it, so
-/// stores written then still open.
-enum SchemaV1: VersionedSchema {
-  static var versionIdentifier:
-    Schema.Version {
-    Schema.Version(1, 0, 0)
-  }
-
-  static var models:
-    [any PersistentModel.Type] {
-    [Item.self]
-  }
-}
-
-extension SchemaV1 {
-  /// The template's sample item.
-  @Model
-  final class Item {
-    var title: String = ""
-    var created = Date.now
-
-    init(title: String, created: Date) {
-      self.title = title
-      self.created = created
-    }
-  }
-}
-
-/// Accounts and their transactions, as
-/// TestFlight 0.4 stored them. Frozen:
-/// never edit it.
-enum SchemaV2: VersionedSchema {
-  static var versionIdentifier:
-    Schema.Version {
-    Schema.Version(2, 0, 0)
-  }
-
-  static var models:
-    [any PersistentModel.Type] {
-    [Account.self, Entry.self]
-  }
-}
-
-extension SchemaV2 {
-  /// One account at a bank, card issuer or
-  /// broker, from any source (sample data
-  /// for now; manual or linked later).
-  @Model
-  final class Account {
-    var name: String = ""
-    /// An `AccountKind`.
-    var kindRaw: String = "checking"
-    /// An ISO 4217 code, e.g. USD.
-    var currency: String = "USD"
-    /// What the account holds, or for a
-    /// credit card what's owed. Nil when the
-    /// source gave none.
-    var balance: Decimal?
-    /// When the source last reported the
-    /// balance.
-    var asOf: Date?
-    /// An `AccountSource`.
-    var sourceRaw: String = "sample"
-    @Relationship(
-      deleteRule: .cascade,
-      inverse: \Entry.account
-    )
-    var entries: [Entry]? = []
-
-    init(
-      name: String,
-      kind: AccountKind,
-      balance: Decimal?,
-      asOf: Date?,
-      currency: String = "USD",
-      source: AccountSource = .sample
-    ) {
-      self.name = name
-      kindRaw = kind.rawValue
-      self.currency = currency
-      self.balance = balance
-      self.asOf = asOf
-      sourceRaw = source.rawValue
-    }
-  }
-
-  /// One transaction on an account.
-  @Model
-  final class Entry {
-    /// The source's own ID for it, unique
-    /// only within that source.
-    var sourceID: String = ""
-    /// Who was paid, or who paid.
-    var payee: String = ""
-    /// Negative for money out (a purchase),
-    /// positive for money in (a refund,
-    /// pay).
-    var amount: Decimal = 0
-    /// An ISO 4217 code, e.g. USD.
-    var currency: String = "USD"
-    var date = Date.now
-    /// Authorized but not yet posted.
-    var isPending = false
-    var account: Account?
-
-    init(
-      sourceID: String,
-      payee: String,
-      amount: Decimal,
-      date: Date,
-      currency: String = "USD",
-      isPending: Bool = false
-    ) {
-      self.sourceID = sourceID
-      self.payee = payee
-      self.amount = amount
-      self.currency = currency
-      self.date = date
-      self.isPending = isPending
-    }
-  }
-}
-
 /// Accounts, their transactions, and the
 /// banks linked through Plaid with where
 /// each one's sync stands. Frozen from the
 /// first App Store release on: to change a
-/// stored model, copy these into a
-/// `SchemaV4` (the new shape), point the
-/// aliases below at it, add it and a
-/// V3 → V4 stage to `Migrations`, and keep
-/// the tests that older stores open
-/// (`StoreTests`).
+/// stored model, move these to
+/// `OlderSchemas.swift` as they are, write
+/// a `SchemaV5` (the new shape) here, point
+/// the aliases below and `AppStore` at it,
+/// add it and a V4 → V5 stage to
+/// `Migrations`, and test that a V4 store
+/// opens (`StoreTests`), keeping the older
+/// versions' tests.
 ///
 /// Follows CloudKit's rules so iCloud sync
 /// can be added later without a migration:
 /// every property has a default,
 /// relationships are optional with an
 /// inverse, and nothing is unique.
-enum SchemaV3: VersionedSchema {
+enum SchemaV4: VersionedSchema {
   static var versionIdentifier:
     Schema.Version {
-    Schema.Version(3, 0, 0)
+    Schema.Version(4, 0, 0)
   }
 
   static var models:
@@ -154,7 +31,7 @@ enum SchemaV3: VersionedSchema {
   }
 }
 
-extension SchemaV3 {
+extension SchemaV4 {
   /// One account at a bank, card issuer or
   /// broker, from any source (sample data,
   /// or a bank linked through Plaid).
@@ -225,6 +102,15 @@ extension SchemaV3 {
     var date = Date.now
     /// Authorized but not yet posted.
     var isPending = false
+    /// Plaid's broad category for it, e.g.
+    /// `INCOME` (`Bank.taxonomy` says from
+    /// which list). Plaid's guess. Nil when
+    /// it gave none, or the row was stored
+    /// before 0.8.1 and not filled in yet.
+    var category: String?
+    /// Plaid's narrower one, e.g.
+    /// `INCOME_SALARY`.
+    var detail: String?
     var account: Account?
 
     init(
@@ -257,6 +143,13 @@ extension SchemaV3 {
     var cursor: String = ""
     /// The bank wants its sign-in again.
     var needsSignIn = false
+    /// Which of Plaid's lists of categories
+    /// all its transactions were sent with
+    /// ("v2"). Empty while some may lack
+    /// them, as in a bank last synced
+    /// before 0.8.1: the next refresh fills
+    /// them in.
+    var taxonomy: String = ""
 
     init(itemID: String) {
       self.itemID = itemID
@@ -266,9 +159,9 @@ extension SchemaV3 {
 
 /// The models the app uses: the latest
 /// schema's.
-typealias Account = SchemaV3.Account
-typealias Entry = SchemaV3.Entry
-typealias Bank = SchemaV3.Bank
+typealias Account = SchemaV4.Account
+typealias Entry = SchemaV4.Entry
+typealias Bank = SchemaV4.Bank
 
 /// Every stored-data version, oldest first,
 /// and the steps between them.
@@ -279,6 +172,7 @@ enum Migrations: SchemaMigrationPlan {
       SchemaV1.self,
       SchemaV2.self,
       SchemaV3.self,
+      SchemaV4.self,
     ]
   }
 
@@ -287,7 +181,10 @@ enum Migrations: SchemaMigrationPlan {
   /// accounts and transactions. V2 → V3
   /// adds linked banks and each account's
   /// source ID and bank, empty for the
-  /// accounts already stored.
+  /// accounts already stored. V3 → V4 adds
+  /// each transaction's categories and each
+  /// bank's taxonomy, empty until the
+  /// next refresh fills them in.
   static var stages: [MigrationStage] {
     [
       .lightweight(
@@ -297,6 +194,10 @@ enum Migrations: SchemaMigrationPlan {
       .lightweight(
         fromVersion: SchemaV2.self,
         toVersion: SchemaV3.self
+      ),
+      .lightweight(
+        fromVersion: SchemaV3.self,
+        toVersion: SchemaV4.self
       ),
     ]
   }

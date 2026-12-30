@@ -1,8 +1,9 @@
 """Plaid's accounts and transactions in the
-shape the app reads (the same as the fake
-`/api/accounts`), with only the fields it
-shows: no account numbers or masks, no
-locations, no categories.
+shape the app reads (as the fake
+`/api/accounts`, plus each transaction's
+category), with only the fields it uses:
+no account numbers or masks, no
+locations.
 
 Signs follow the app, not Plaid: a
 transaction's amount is negative for money
@@ -11,6 +12,8 @@ held for a bank account, owed for a card
 or loan. Amounts are strings, so no
 cents are lost to floats."""
 from decimal import Decimal
+
+from . import plaid
 
 SAVINGS = {
     "savings", "money market", "cd",
@@ -62,6 +65,9 @@ def transaction(raw: dict) -> dict:
     # 0 - x, not -x: no "-0".
     out = Decimal(0) - Decimal(
         str(raw["amount"]))
+    # Plaid's guess, null when it has none.
+    guess = raw.get(
+        "personal_finance_category") or {}
     return {
         "id": raw["transaction_id"],
         "account": raw["account_id"],
@@ -77,12 +83,17 @@ def transaction(raw: dict) -> dict:
         # posted one replaces, if any.
         "replaces": raw.get(
             "pending_transaction_id"),
+        # E.g. LOAN_PAYMENTS, and
+        # LOAN_PAYMENTS_CREDIT_CARD_PAYMENT.
+        "category": guess.get("primary"),
+        "detail": guess.get("detailed"),
     }
 
 
 def row(raw: dict) -> dict:
     """A transaction as the widget shows
-    it: no account, nothing it replaces."""
+    it: no account, no category, nothing it
+    replaces."""
     full = transaction(raw)
     return {
         key: full[key] for key in (
@@ -129,4 +140,15 @@ def page(raw: dict) -> dict:
         "preparing": raw.get(
             "transactions_update_status")
             == "NOT_READY",
+        # Which of Plaid's lists of
+        # categories these are from. An app
+        # whose rows came without one reads
+        # the history again for them.
+        "taxonomy": plaid.TAXONOMY,
+        # Plaid has the Item's whole
+        # history. Any other status, or
+        # none, doesn't say so.
+        "complete": raw.get(
+            "transactions_update_status")
+            == "HISTORICAL_UPDATE_COMPLETE",
     }

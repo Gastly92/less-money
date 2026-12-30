@@ -28,7 +28,7 @@ struct BankPage: Decodable {
   private enum Keys: String, CodingKey {
     case item, error, accounts, added
     case modified, removed, cursor, more
-    case preparing
+    case preparing, taxonomy, complete
   }
 
   /// Plaid's ID for the Item.
@@ -50,6 +50,13 @@ struct BankPage: Decodable {
   /// Plaid hasn't got the bank's
   /// transactions yet.
   let preparing: Bool
+  /// Which of Plaid's lists of categories
+  /// its transactions use ("v2"). Empty
+  /// from a backend that sends none.
+  let taxonomy: String
+  /// Plaid says it has the bank's whole
+  /// history, not just its latest part.
+  let complete: Bool
 
   init(from decoder: any Decoder) throws {
     let box = try decoder.container(
@@ -78,6 +85,12 @@ struct BankPage: Decodable {
     ) ?? false
     preparing = try box.decodeIfPresent(
       Bool.self, forKey: .preparing
+    ) ?? false
+    taxonomy = try box.decodeIfPresent(
+      String.self, forKey: .taxonomy
+    ) ?? ""
+    complete = try box.decodeIfPresent(
+      Bool.self, forKey: .complete
     ) ?? false
   }
 
@@ -139,6 +152,7 @@ struct SyncedEntry: Decodable {
   private enum Keys: String, CodingKey {
     case id, account, payee, amount
     case currency, date, pending, replaces
+    case category, detail
   }
 
   /// The source's own ID for it.
@@ -154,6 +168,10 @@ struct SyncedEntry: Decodable {
   /// The pending transaction this posted
   /// one takes the place of, if any.
   let replaces: String?
+  /// Plaid's broad and narrower category,
+  /// if it gave any.
+  let category: String?
+  let detail: String?
 
   init(from decoder: any Decoder) throws {
     let box = try decoder.container(
@@ -187,6 +205,12 @@ struct SyncedEntry: Decodable {
     )
     replaces = try box.decodeIfPresent(
       String.self, forKey: .replaces
+    )
+    category = try box.decodeIfPresent(
+      String.self, forKey: .category
+    )
+    detail = try box.decodeIfPresent(
+      String.self, forKey: .detail
     )
   }
 }

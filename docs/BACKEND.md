@@ -119,7 +119,12 @@ and the app token, never data in a URL:
 - `sync`: one page of changes per bank,
   in the app's shape (`lessmoney/feed.py`:
   money out is negative; no account
-  numbers, locations or categories). The
+  numbers or locations). Since 0.8.1
+  each transaction has Plaid's
+  `category` and narrower `detail`, null
+  when it gave none, and each page the
+  `taxonomy` they're from ("v2",
+  [Categories](#categories)). The
   app keeps each bank's cursor and sends
   it back only after storing that page,
   so the server never skips a change.
@@ -161,6 +166,60 @@ and the app token, never data in a URL:
   getting its transactions; the rows
   then lack that bank's, so the widget
   keeps what it has.
+
+### Categories
+
+Plaid guesses a category for each
+transaction
+(`personal_finance_category`): a broad
+one (`LOAN_PAYMENTS`) and a narrower one
+(`LOAN_PAYMENTS_CREDIT_CARD_PAYMENT`).
+`sync` sends both and the app stores
+them on the phone, for the Spending
+screen (roadmap 14); nothing shows them
+yet. Plaid's confidence in the guess
+isn't sent, and `recent` (the widget)
+has no categories.
+
+- Plaid has two lists. The request asks
+  for `v2` by name
+  (`personal_finance_category_version`),
+  since the default depends on when the
+  Plaid team joined. Among others, v2
+  splits pay (`INCOME_SALARY`, not
+  `INCOME_WAGES`) and has loan proceeds
+  as `LOAN_DISBURSEMENTS`, not a
+  transfer
+  ([migration guide](https://plaid.com/docs/transactions/pfc-migration/),
+  [the full list](https://plaid.com/documents/pfc-taxonomy-all.csv)).
+- Transactions stored before 0.8.1 have
+  none, and a sync from the saved cursor
+  sends only changes. So after such a
+  bank's usual sync, the app reads its
+  history once from the beginning (no
+  cursor), as Plaid's guide says, and
+  sets the categories of the rows it has,
+  by their IDs. That pass adds and
+  deletes nothing and leaves the saved
+  cursor: only the usual sync does, so a
+  row goes only when Plaid says it was
+  removed or replaced.
+- The app notes the `taxonomy` on the
+  bank once every page of that pass named
+  the same one and Plaid said it had the
+  whole history (`complete`, its
+  `HISTORICAL_UPDATE_COMPLETE`). Until
+  then each refresh fills in again.
+- A page without a `taxonomy` (an older
+  backend) leaves stored categories as
+  they are and clears the bank's note, so
+  the rows it sent are filled in once
+  the backend sends categories again.
+
+A new link asks for 730 days of history,
+Plaid's most (`DAYS`; 90 before). Plaid
+applies it only as a bank is linked: the
+three banks linked before keep theirs.
 
 ### Real banks (roadmap 6)
 

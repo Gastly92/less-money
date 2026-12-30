@@ -18,7 +18,7 @@ the maintainer's own transactions: say
 what works (the maintainer asked on
 2026-12-26).
 
-## What works (0.8.0)
+## What works (0.8.1)
 
 - The overview (one row per kind of
   account with its sum, opening to its
@@ -47,8 +47,8 @@ what works (the maintainer asked on
   hours, with the app swiped away too.
 - Roadmap 1–7 and 9 are done; 8, 10 and
   11 are scrapped ("Decided" below). 12
-  is built, not yet checked on the phone
-  ("Next").
+  and 13 are built, not yet checked on
+  the phone ("Next").
 
 ## Checked on the phone
 
@@ -129,8 +129,15 @@ quirks seen with real bank data:
   accounts and another closes it; and
   the calendar sheet ("Open
   follow-ups").
-- Then roadmap 13, categories and longer
-  history.
+- Roadmap 13, categories and longer
+  history, is built (0.8.1; nothing new
+  on screen). Merging deploys the
+  backend, so check that deploy passed
+  before a TestFlight build. Then, by
+  the maintainer after the first
+  refresh: the Transactions screen has
+  the same rows as before, none doubled
+  or missing.
 - Before roadmap 14 is built, the rule
   for what counts as income and spending
   needs the maintainer's agreement

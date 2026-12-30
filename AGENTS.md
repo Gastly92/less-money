@@ -538,9 +538,11 @@ uploading) runs in CI.
   restructure the code or ask the user.
 - Saved data (SwiftData) must never be
   lost. The models are in
-  `Models/Schema.swift` (`SchemaV3`, used
+  `Models/Schema.swift` (`SchemaV4`, used
   through the aliases `Account`, `Entry`
-  and `Bank`; `SchemaV1` is the sample
+  and `Bank`; earlier versions are in
+  `OlderSchemas.swift`, never edited:
+  `SchemaV1` is the sample
   item TestFlight 0.0.1 stored), frozen
   from the first App Store release on:
   never edit a released schema. Until

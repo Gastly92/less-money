@@ -163,18 +163,110 @@ final class StoreTests: XCTestCase {
     }
   }
 
+  /// A store TestFlight 0.8.0 wrote
+  /// (`SchemaV3`) opens in this version
+  /// with its account, transaction and
+  /// bank. They have no category, and the
+  /// bank's cursor stays.
+  func testVersion3StoreOpens() throws {
+    defer { removeStore() }
+    try writeVersion3()
+    let store = try AppStore.open(
+      ModelConfiguration(url: url)
+    )
+    let context = store.mainContext
+    let entry = try XCTUnwrap(
+      context.fetch(
+        FetchDescriptor<Entry>()
+      ).first
+    )
+    XCTAssertEqual(entry.sourceID, "t0")
+    XCTAssertEqual(entry.payee, "Shop")
+    XCTAssertEqual(
+      entry.amount,
+      Decimal(string: "-5.67")
+    )
+    XCTAssertNil(entry.category)
+    XCTAssertNil(entry.detail)
+    XCTAssertEqual(
+      entry.account?.sourceID, "a0"
+    )
+    XCTAssertEqual(
+      entry.account?.bankID, "i0"
+    )
+    XCTAssertEqual(
+      entry.account?.source, .plaid
+    )
+    let bank = try XCTUnwrap(
+      context.fetch(
+        FetchDescriptor<Bank>()
+      ).first
+    )
+    XCTAssertEqual(bank.itemID, "i0")
+    XCTAssertEqual(bank.cursor, "c1")
+    XCTAssertTrue(bank.taxonomy.isEmpty)
+    XCTAssertEqual(
+      try Syncing.cursors(in: context),
+      ["i0": "c1"]
+    )
+  }
+
+  /// A linked bank with one account and
+  /// transaction, stored as TestFlight
+  /// 0.8.0 did.
+  private func writeVersion3() throws {
+    try autoreleasepool {
+      let old = try ModelContainer(
+        for: Schema(
+          versionedSchema: SchemaV3.self
+        ),
+        configurations: ModelConfiguration(
+          url: url
+        )
+      )
+      try fillVersion3(old.mainContext)
+    }
+  }
+
+  private func fillVersion3(
+    _ context: ModelContext
+  ) throws {
+    let account = SchemaV3.Account(
+      name: "Card",
+      kind: .credit,
+      balance: Decimal(string: "12.34"),
+      asOf: nil,
+      source: .plaid
+    )
+    account.sourceID = "a0"
+    account.bankID = "i0"
+    let entry = SchemaV3.Entry(
+      sourceID: "t0",
+      payee: "Shop",
+      amount: Decimal(string: "-5.67") ?? 0,
+      date: .distantPast
+    )
+    let bank = SchemaV3.Bank(itemID: "i0")
+    bank.cursor = "c1"
+    context.insert(account)
+    context.insert(entry)
+    context.insert(bank)
+    entry.account = account
+    try context.save()
+  }
+
   /// Each version, and a step between each
   /// two.
   func testPlanHasEachVersion() {
     XCTAssertEqual(
-      SchemaV3.versionIdentifier,
-      Schema.Version(3, 0, 0)
+      SchemaV4.versionIdentifier,
+      Schema.Version(4, 0, 0)
     )
     XCTAssertEqual(
-      Migrations.schemas.count, 3
+      Migrations.schemas.count, 4
     )
     XCTAssertEqual(
-      Migrations.stages.count, 2
+      Migrations.stages.count, 3
     )
   }
 
