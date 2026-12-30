@@ -463,7 +463,10 @@ uploading) runs in CI.
   queries a screen timed out when a runner
   stalled.
 - Snapshot tests take a picture of every
-  `ScreenID` with `Looks.check` in light,
+  `ScreenID` but `main` (its tab bar's glass
+  is drawn a shade different now and then,
+  which failed runs at random; UI tests tap
+  its tabs) with `Looks.check` in light,
   dark and large text (on a screen three
   phones tall, so long screens show in
   full), on a fixed day (`\.now`; views
