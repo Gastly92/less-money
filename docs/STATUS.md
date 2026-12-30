@@ -144,26 +144,6 @@ quirks seen with real bank data:
 - A UX pass over the app, the pull down
   included: the maintainer's, later.
 
-### Decisions needed
-
-For roadmap 14: what counts as income
-and spending. The sign alone counts a
-card purchase twice (the purchase, then
-the payment from checking) and a move to
-savings as spending. The rule is agreed
-(D5, below); these are still open.
-
-- [ ] **D6, payments through apps**
-  (Venmo, Cash App). Plaid says only that
-  money moved to or from an app, not
-  whether it was dinner or the user's
-  own balance. Unclassified
-  (recommended: no wrong total), or
-  spending and income.
-- [ ] **D7, cash withdrawals**. Spending
-  (recommended: the app never sees what
-  cash buys), or neither.
-
 ### Decided by the maintainer
 
 On 2026-12-29, for roadmap 14:
@@ -186,6 +166,11 @@ On 2026-12-29, for roadmap 14:
     category, `OTHER`, other transfers
     and deposits (wires, checks, cash),
     and money out under `INCOME`.
+- [x] **D6, payments through apps**
+  (Venmo, Cash App): money in is income
+  and money out is spending. The
+  maintainer doesn't use them.
+- [x] **D7, cash withdrawals**: spending.
 - [x] **D8, correcting Plaid by hand**:
   yes, a "Count as" choice on each
   transaction: Automatic, Income,
