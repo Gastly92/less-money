@@ -122,13 +122,12 @@ quirks seen with real bank data:
   and upcoming transactions. Take the
   ideas, not Rocket Money's look.
 - Roadmap 12, the overview summary, is
-  built (0.8.0). To check on the phone,
-  by the maintainer: each kind's sum and
-  Net cash against the banks' own
-  figures; a tap opens a kind to its
-  accounts and another closes it; and
-  the calendar sheet ("Open
-  follow-ups").
+  built (0.8.0). The sums matched on the
+  phone (2026-12-29). Still to check
+  there, by the maintainer: a tap opens
+  a kind to its accounts and another
+  closes it; and the calendar sheet
+  ("Open follow-ups").
 - Roadmap 13, categories and longer
   history, is built (0.8.1; nothing new
   on screen). Merging deploys the
@@ -144,6 +143,44 @@ quirks seen with real bank data:
   (`docs/ROADMAP.md`, 14).
 - A UX pass over the app, the pull down
   included: the maintainer's, later.
+
+### Decisions needed
+
+For roadmap 14: what counts as income
+and spending. The sign alone counts a
+card purchase twice (the purchase, then
+the payment from checking) and a move to
+savings as spending. Nothing in 14 is
+built until these are answered.
+
+- [ ] **D5, the rule**. Recommended, by
+  Plaid's category (`docs/BACKEND.md`,
+  "Categories"):
+  - Income: money in under `INCOME`.
+  - Spending: money out in every
+    category not named here, loan
+    payments (mortgage, car, student)
+    included. A refund, money in under
+    one of those, lowers it.
+  - Neither: credit card payments,
+    transfers between accounts, savings
+    and investments, money a loan pays
+    out, and a payment as it arrives on
+    a loan or card account.
+  - Unclassified, shown on its own: no
+    category, `OTHER`, other transfers
+    and deposits (wires, checks, cash),
+    and money out under `INCOME`.
+- [ ] **D6, payments through apps**
+  (Venmo, Cash App). Plaid says only that
+  money moved to or from an app, not
+  whether it was dinner or the user's
+  own balance. Unclassified
+  (recommended: no wrong total), or
+  spending and income.
+- [ ] **D7, cash withdrawals**. Spending
+  (recommended: the app never sees what
+  cash buys), or neither.
 
 ### Decided by the maintainer
 
