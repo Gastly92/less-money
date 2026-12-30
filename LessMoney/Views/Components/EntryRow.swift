@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// One transaction: who, when, on which
-/// account, whether it's still pending, and
-/// the amount (negative for money out).
+/// account, whether it's still pending, how
+/// the user chose to count it, if they did,
+/// and the amount (negative for money out).
 struct EntryRow: View {
   private static let day:
     Date.FormatStyle = .dateTime
@@ -54,6 +55,16 @@ struct EntryRow: View {
     if entry.isPending {
       Text("Pending")
         .foregroundStyle(.orange)
+    }
+    if let choice = entry.choice {
+      // A Label in a list leaves a wide
+      // gap after its icon.
+      HStack(spacing: 4) {
+        Image(systemName: "pencil")
+          .accessibilityHidden(true)
+        Text(choice.title)
+      }
+      .foregroundStyle(.secondary)
     }
   }
 }

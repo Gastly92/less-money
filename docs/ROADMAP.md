@@ -953,7 +953,8 @@ which the backend drops today on purpose
 
 ## 14. Spending screen
 
-The maintainer's second view
+Built (0.9.0), not yet checked on the
+phone. The maintainer's second view
 (2026-12-28): money in and money out for
 a week, month, quarter or year, after
 Rocket Money's Spending tab. Without its
@@ -966,32 +967,17 @@ budget part: no budgets are planned
   out, and for the chosen period three
   rows: Income, Total spend and the
   difference.
-- What counts is not settled, and the
-  maintainer's four decisions don't
-  settle it: D2 gives the categories,
-  not correct totals. Before building,
-  write the exact rule (which
-  categories are income, spending, or
-  neither) in `docs/BACKEND.md` and get
-  the maintainer's agreement. The
-  intent: transfers between the user's
-  own accounts and card payments count
-  as neither, and refunds lower
-  spending.
+- What counts as income, spending or
+  neither was agreed on 2026-12-29 (D5
+  to D8 in [STATUS.md](STATUS.md)); the
+  exact rule is in
+  [BACKEND.md](BACKEND.md), "What
+  counts". What it can't place shows as
+  Unclassified, never silently in a
+  total or out of one.
 - A category is Plaid's guess, not
-  proof. A transfer category doesn't
-  show the other side is the user's own
-  account; money in isn't income just
-  because it isn't a transfer or refund
-  (loan proceeds, reversals); and a
-  transaction can have no category (not
-  fetched again yet, or Plaid gave
-  none). So the rule names what is
-  income rather than calling the rest
-  income, and transactions it can't
-  place go in a visible Unclassified
-  amount with a way to see them, never
-  silently into a total or out of one.
+  proof, so each transaction has a Count
+  as choice, which Automatic undoes.
 - Worked out in `Models/` and unit
   tested: each of those cases, refunds,
   transfers and card payments, a

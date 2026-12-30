@@ -176,10 +176,9 @@ one (`LOAN_PAYMENTS`) and a narrower one
 (`LOAN_PAYMENTS_CREDIT_CARD_PAYMENT`).
 `sync` sends both and the app stores
 them on the phone, for the Spending
-screen (roadmap 14); nothing shows them
-yet. Plaid's confidence in the guess
-isn't sent, and `recent` (the widget)
-has no categories.
+screen ("What counts"). Plaid's
+confidence in the guess isn't sent, and
+`recent` (the widget) has no categories.
 
 - Plaid has two lists. The request asks
   for `v2` by name
@@ -220,6 +219,61 @@ A new link asks for 730 days of history,
 Plaid's most (`DAYS`; 90 before). Plaid
 applies it only as a bank is linked: the
 three banks linked before keep theirs.
+
+### What counts
+
+How the Spending screen (0.9.0) counts a
+transaction (`Counted`), agreed with the
+maintainer on 2026-12-29. By Plaid's v2
+category; a name starting with `_` is
+both `TRANSFER_IN_...` and
+`TRANSFER_OUT_...`:
+
+- Income: money in under `INCOME`, and
+  through payment apps
+  (`TRANSFER_IN_TRANSFER_IN_FROM_APPS`).
+- Spending: every category not named
+  here, `LOAN_PAYMENTS` (mortgage, car,
+  student) included; cash withdrawals
+  (`TRANSFER_OUT_WITHDRAWAL`); and money
+  out through payment apps. Money in
+  under one of these is a refund and
+  lowers it.
+- Neither ("Ignored" in the app): card
+  payments
+  (`LOAN_PAYMENTS_CREDIT_CARD_PAYMENT`);
+  any loan payment as it arrives on a
+  loan or card account; transfers to and
+  from the user's own accounts, savings
+  and investments (`_ACCOUNT_TRANSFER`,
+  `_SAVINGS`,
+  `_INVESTMENT_AND_RETIREMENT_FUNDS`,
+  `TRANSFER_OUT_CRYPTO`); and
+  `LOAN_DISBURSEMENTS`.
+- Unclassified, shown apart and in no
+  total: no category, `OTHER`, any other
+  transfer (wires, deposits, a new kind
+  Plaid adds), and money out under
+  `INCOME`.
+
+The user can choose for one transaction
+(its Count as: Income, Spending or
+Ignored; `Entry.countAsRaw`). The choice
+is stored beside Plaid's category, which
+only a sync changes, so Automatic undoes
+it. A sync never touches the choice, but
+copies it to the posted transaction that
+replaces a pending one in that refresh
+(`Linked`). If Plaid removes the pending
+one in an earlier refresh than it sends
+the posted one, the choice is lost.
+
+A choice that can't be saved is put back,
+and the screen says so and offers Try
+again. When a bank's transactions may be
+missing (a failed refresh, a sign-in, or
+Plaid still getting them), the Spending
+screen says so above the totals.
 
 ### Real banks (roadmap 6)
 

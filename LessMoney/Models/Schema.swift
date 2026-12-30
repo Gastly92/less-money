@@ -5,12 +5,12 @@ import SwiftData
 /// banks linked through Plaid with where
 /// each one's sync stands. Frozen from the
 /// first App Store release on: to change a
-/// stored model, move these to
-/// `OlderSchemas.swift` as they are, write
-/// a `SchemaV5` (the new shape) here, point
+/// stored model, move these to a file of
+/// their own as they are, write
+/// a `SchemaV6` (the new shape) here, point
 /// the aliases below and `AppStore` at it,
-/// add it and a V4 → V5 stage to
-/// `Migrations`, and test that a V4 store
+/// add it and a V5 → V6 stage to
+/// `Migrations`, and test that a V5 store
 /// opens (`StoreTests`), keeping the older
 /// versions' tests.
 ///
@@ -19,10 +19,10 @@ import SwiftData
 /// every property has a default,
 /// relationships are optional with an
 /// inverse, and nothing is unique.
-enum SchemaV4: VersionedSchema {
+enum SchemaV5: VersionedSchema {
   static var versionIdentifier:
     Schema.Version {
-    Schema.Version(4, 0, 0)
+    Schema.Version(5, 0, 0)
   }
 
   static var models:
@@ -31,7 +31,7 @@ enum SchemaV4: VersionedSchema {
   }
 }
 
-extension SchemaV4 {
+extension SchemaV5 {
   /// One account at a bank, card issuer or
   /// broker, from any source (sample data,
   /// or a bank linked through Plaid).
@@ -111,6 +111,11 @@ extension SchemaV4 {
     /// Plaid's narrower one, e.g.
     /// `INCOME_SALARY`.
     var detail: String?
+    /// How the user chose to count it, a
+    /// `Counted`. Nil to go by Plaid's
+    /// category, which a choice never
+    /// changes. Only the user sets it.
+    var countAsRaw: String?
     var account: Account?
 
     init(
@@ -159,9 +164,9 @@ extension SchemaV4 {
 
 /// The models the app uses: the latest
 /// schema's.
-typealias Account = SchemaV4.Account
-typealias Entry = SchemaV4.Entry
-typealias Bank = SchemaV4.Bank
+typealias Account = SchemaV5.Account
+typealias Entry = SchemaV5.Entry
+typealias Bank = SchemaV5.Bank
 
 /// Every stored-data version, oldest first,
 /// and the steps between them.
@@ -173,6 +178,7 @@ enum Migrations: SchemaMigrationPlan {
       SchemaV2.self,
       SchemaV3.self,
       SchemaV4.self,
+      SchemaV5.self,
     ]
   }
 
@@ -184,7 +190,9 @@ enum Migrations: SchemaMigrationPlan {
   /// accounts already stored. V3 → V4 adds
   /// each transaction's categories and each
   /// bank's taxonomy, empty until the
-  /// next refresh fills them in.
+  /// next refresh fills them in. V4 → V5
+  /// adds the user's choice of how to
+  /// count each transaction: none yet.
   static var stages: [MigrationStage] {
     [
       .lightweight(
@@ -198,6 +206,10 @@ enum Migrations: SchemaMigrationPlan {
       .lightweight(
         fromVersion: SchemaV3.self,
         toVersion: SchemaV4.self
+      ),
+      .lightweight(
+        fromVersion: SchemaV4.self,
+        toVersion: SchemaV5.self
       ),
     ]
   }

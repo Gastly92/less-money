@@ -54,17 +54,26 @@ extension SeedData {
     _ payee: String,
     amount: String,
     day: String,
-    pending: Bool = false
+    pending: Bool = false,
+    currency: String = "USD",
+    _ category: String = "",
+    _ detail: String = ""
   ) -> JSON {
-    [
+    var made: JSON = [
       "id": id,
       "account": account,
       "payee": payee,
       "amount": amount,
-      "currency": "USD",
+      "currency": currency,
       "date": day,
       "pending": pending,
     ]
+    if !category.isEmpty {
+      made["category"] = category
+      made["detail"] = category + "_"
+        + detail
+    }
+    return made
   }
 
   /// The day `days` before `now`, as

@@ -18,7 +18,7 @@ the maintainer's own transactions: say
 what works (the maintainer asked on
 2026-12-26).
 
-## What works (0.8.1)
+## What works (0.9.0)
 
 - The overview (one row per kind of
   account with its sum, opening to its
@@ -26,7 +26,11 @@ what works (the maintainer asked on
   the
   Transactions screen (search by name,
   account, period or custom dates,
-  amount), the Bank screen, and the Home
+  amount, how it counts; a tap opens one
+  to choose how it counts), the Spending
+  screen (money in and out by week,
+  month, quarter and year), the Bank
+  screen, and the Home
   Screen widget, medium and large.
 - The backend on Azure (resource group
   `rg-lessmoney-staging` in `westus2`,
@@ -47,7 +51,7 @@ what works (the maintainer asked on
   hours, with the app swiped away too.
 - Roadmap 1–7 and 9 are done; 8, 10 and
   11 are scrapped ("Decided" below). 12
-  and 13 are built, not yet checked on
+  to 14 are built, not all checked on
   the phone ("Next").
 
 ## Checked on the phone
@@ -122,30 +126,68 @@ quirks seen with real bank data:
   and upcoming transactions. Take the
   ideas, not Rocket Money's look.
 - Roadmap 12, the overview summary, is
-  built (0.8.0). To check on the phone,
-  by the maintainer: each kind's sum and
-  Net cash against the banks' own
-  figures; a tap opens a kind to its
-  accounts and another closes it; and
-  the calendar sheet ("Open
-  follow-ups").
+  built (0.8.0). The sums matched on the
+  phone (2026-12-29). Still to check
+  there, by the maintainer: a tap opens
+  a kind to its accounts and another
+  closes it; and the calendar sheet
+  ("Open follow-ups").
 - Roadmap 13, categories and longer
-  history, is built (0.8.1; nothing new
-  on screen). Merging deploys the
-  backend, so check that deploy passed
-  before a TestFlight build. Then, by
-  the maintainer after the first
+  history, is on TestFlight (0.8.1;
+  nothing new on screen). Still to check
+  there, by the maintainer, after a
   refresh: the Transactions screen has
   the same rows as before, none doubled
   or missing.
-- Before roadmap 14 is built, the rule
-  for what counts as income and spending
-  needs the maintainer's agreement
-  (`docs/ROADMAP.md`, 14).
+- Roadmap 14, the Spending screen, is
+  built (0.9.0). Then, by the
+  maintainer: go through a real month
+  (is each total right, what is
+  Unclassified, does a Count as choice
+  stay after a refresh and after a
+  pending charge posts).
 - A UX pass over the app, the pull down
   included: the maintainer's, later.
 
 ### Decided by the maintainer
+
+On 2026-12-29, for roadmap 14:
+
+- [x] **D5, the rule**: yes, by
+  Plaid's category (`docs/BACKEND.md`,
+  "What counts"):
+  - Income: money in under `INCOME`.
+  - Spending: money out in every
+    category not named here, loan
+    payments (mortgage, car, student)
+    included. A refund, money in under
+    one of those, lowers it.
+  - Neither: credit card payments,
+    transfers between accounts, savings
+    and investments, money a loan pays
+    out, and a payment as it arrives on
+    a loan or card account.
+  - Unclassified, shown on its own: no
+    category, `OTHER`, other transfers
+    and deposits (wires, checks, cash),
+    and money out under `INCOME`.
+- [x] **D6, payments through apps**
+  (Venmo, Cash App): money in is income
+  and money out is spending. The
+  maintainer doesn't use them.
+- [x] **D7, cash withdrawals**: spending.
+- [x] **D8, correcting Plaid by hand**:
+  yes, a "Count as" choice on each
+  transaction: Automatic, Income,
+  Spending or Ignored. Plaid's category
+  must stay stored beside it, never
+  overwritten, so Automatic always undoes
+  the choice. It's kept on the phone,
+  outlasts syncs, carries over from a
+  pending transaction to the posted one,
+  and needs a new schema version. An
+  ignored one still shows in
+  Transactions.
 
 All four on 2026-12-28, for roadmap
 12–15:

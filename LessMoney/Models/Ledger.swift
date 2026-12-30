@@ -43,6 +43,11 @@ struct Ledger {
         days.end.map { entry.date < $0 },
         sizes.least.map { size >= $0 },
         sizes.most.map { size <= $0 },
+        filter.counted.map {
+          entry.counted == $0
+        },
+        filter.flow?
+          .includes(entry.amount),
       ]
       return !checks.contains(false)
     }

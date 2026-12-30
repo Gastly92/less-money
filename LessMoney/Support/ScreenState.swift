@@ -13,24 +13,38 @@ extension ScreenID {
   /// (`SeedData`), or nil for an empty app.
   /// Each state fits on one phone screen:
   /// a list draws only the rows in view.
+  /// `main`'s ends above the tab bar: its
+  /// glass blurs text under it a little
+  /// differently each time.
   var sample: SeedData.Sample? {
     switch self {
+    case .spending, .entry, .entryChanged,
+      .entryUnplaced, .entryUnsaved,
+      .spendingPreparing,
+      .transactionsCounted,
+      .transactionsIn:
+      .months
+    case .spendingCurrencies:
+      .currencies
     case .overview, .overviewOpen,
       .transactions, .transactionsRange:
       .everyKind
     case .overviewGaps, .overviewStale:
       .gaps
-    case .overviewActivity, .widget,
+    case .main, .overviewActivity, .widget,
       .widgetOn, .widgetHidden,
       .widgetUnsaved:
       .card
     case .overviewLinked, .bankProblems,
-      .transactionsProblem:
+      .transactionsProblem,
+      .spendingSignIn:
       .signIn
     case .bankLinked, .bankAsking,
       .overviewAsking, .overviewUnasked:
       .linked
     case .overviewEmpty, .widgetEmpty,
+      .spendingEmpty, .spendingFailed,
+      .entryGone,
       .storeError, .bank,
       .transactionsEmpty:
       nil
@@ -52,7 +66,10 @@ extension ScreenID {
   /// What the Transactions screen lists
   /// at first: everything, or for
   /// `transactionsRange` yesterday and
-  /// today's of 10 or more.
+  /// today's of 10 or more, or for
+  /// `transactionsCounted` spending and
+  /// `transactionsIn` unclassified money
+  /// in.
   func filter(now: Date) -> Ledger.Filter {
     var made = Ledger.Filter(now: now)
     if self == .transactionsRange {
@@ -60,7 +77,35 @@ extension ScreenID {
       made.first = now - 86_400
       made.least = "10"
     }
+    if self == .transactionsCounted {
+      made.counted = .spending
+    }
+    if self == .transactionsIn {
+      made.counted = .unclassified
+      made.flow = .moneyIn
+    }
     return made
+  }
+
+  /// The transaction a screen about one
+  /// shows, by its source's ID.
+  var pickedEntry: String {
+    switch self {
+    case .entryChanged:
+      SeedData.changed
+    case .entryUnplaced:
+      "check"
+    default:
+      "market"
+    }
+  }
+
+  /// The choice `entryUnsaved` couldn't
+  /// save.
+  var unsaved: UnsavedChoice? {
+    self == .entryUnsaved
+      ? UnsavedChoice(choice: .ignored)
+      : nil
   }
 
   /// Whether the backend's address and the
@@ -71,6 +116,8 @@ extension ScreenID {
       .overviewUnasked,
       .bankLinked, .bankProblems,
       .bankAsking, .transactionsProblem,
+      .spendingPreparing, .spendingSignIn,
+      .spendingFailed,
     ]
     return linked.contains(self)
   }
@@ -90,6 +137,20 @@ extension ScreenID {
   var feedFile: FeedFile? {
     self == .widgetUnsaved
       ? FeedFile(url: nil) : nil
+  }
+
+  /// How a linked screen's last refresh
+  /// went.
+  private var result: SyncResult {
+    switch self {
+    case .bankAsking, .overviewAsking,
+      .bankLinked, .overviewUnasked:
+      .done
+    case .spendingPreparing:
+      .preparing
+    default:
+      .failed
+    }
   }
 
   /// Sets `defaults` up for this screen:
@@ -129,15 +190,10 @@ extension ScreenID {
     let asking: [Self] = [
       .bankAsking, .overviewAsking,
     ]
-    let done = asking + [
-      .bankLinked, .overviewUnasked,
-    ]
     defaults.set(
       self == .overviewUnasked,
       forKey: SyncResult.unaskedKey
     )
-    let result: SyncResult =
-      done.contains(self) ? .done : .failed
     if asking.contains(self) {
       defaults.set(
         AskPhase.asking.rawValue,

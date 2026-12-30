@@ -8,7 +8,7 @@ final class TransactionsTests: XCTestCase {
   @MainActor
   func testSearchNarrowsTheList() {
     let app = App.show(.transactions)
-    let other = app.text("Uber")
+    let other = app.row("Uber")
     XCTAssertTrue(other.appears())
     let search = app.searchFields["Name"]
     search.tap()
@@ -17,7 +17,7 @@ final class TransactionsTests: XCTestCase {
       other.waitForNonExistence(timeout: 5)
     )
     XCTAssertTrue(
-      app.text("SparkFun").exists
+      app.row("SparkFun").exists
     )
   }
 
