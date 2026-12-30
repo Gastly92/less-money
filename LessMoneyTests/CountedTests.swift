@@ -1,13 +1,11 @@
 @testable import LessMoney
-import SwiftData
 import XCTest
 
 /// How each of Plaid's categories counts,
 /// and the user's choice over it.
 @MainActor
-final class CountedTests: XCTestCase {
-  private var store: ModelContainer?
-
+final class CountedTests: XCTestCase,
+  SyncTesting {
   /// Money in (or out) under `category`,
   /// `detail` without its prefix.
   private func counted(
@@ -152,17 +150,14 @@ final class CountedTests: XCTestCase {
   /// A choice wins, leaves Plaid's category
   /// as it is, and undone goes back to it.
   func testChoiceAndUndo() throws {
-    let opened = try AppStore.open(
-      inMemory: true
-    )
-    store = opened
+    let context = try context()
     let entry = Entry(
       sourceID: "t0",
       payee: "Cafe",
       amount: -5,
       date: .now
     )
-    opened.mainContext.insert(entry)
+    context.insert(entry)
     XCTAssertEqual(entry.categoryNames, [])
     entry.category = "FOOD_AND_DRINK"
     XCTAssertEqual(
