@@ -4,21 +4,6 @@ import XCTest
 /// Spending screen, and choosing how a
 /// transaction counts.
 final class SpendingTests: XCTestCase {
-  /// The first button whose label starts
-  /// with `text`.
-  @MainActor
-  private func button(
-    _ text: String,
-    in app: App
-  ) -> XCUIElement {
-    app.buttons.matching(
-      NSPredicate(
-        format: "label BEGINSWITH %@", text
-      )
-    )
-    .firstMatch
-  }
-
   @MainActor
   func testTabs() {
     let app = App.show(.main)
@@ -56,7 +41,7 @@ final class SpendingTests: XCTestCase {
       app.text(latest.label).appears()
     )
     XCTAssertTrue(latest.isSelected)
-    button("Total spend", in: app).tap()
+    app.row("Total spend").tap()
     XCTAssertTrue(
       app.bar("Transactions").appears()
     )
@@ -70,7 +55,10 @@ final class SpendingTests: XCTestCase {
     _ name: String,
     in app: App
   ) -> XCUIElement {
-    let named = app.staticTexts.matching(
+    let named = app.descendants(
+      matching: .any
+    )
+    .matching(
       NSPredicate(
         format: "label == %@", name
       )
@@ -89,12 +77,7 @@ final class SpendingTests: XCTestCase {
   @MainActor
   func testCountAsAndUndo() {
     let app = App.show(.transactionsCounted)
-    let row = app.buttons.matching(
-      NSPredicate(
-        format: "label CONTAINS %@", "84.20"
-      )
-    )
-    .firstMatch
+    let row = app.row("84.20")
     let back = app.navigationBars.buttons
       .firstMatch
     XCTAssertTrue(row.appears())

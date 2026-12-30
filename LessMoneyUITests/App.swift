@@ -97,6 +97,19 @@ extension XCUIApplication {
     buttons[id]
   }
 
+  /// The first button whose label holds
+  /// `text`: a tappable row reads as one
+  /// label of all its texts.
+  @MainActor
+  func row(_ text: String) -> XCUIElement {
+    buttons.matching(
+      NSPredicate(
+        format: "label CONTAINS %@", text
+      )
+    )
+    .firstMatch
+  }
+
   /// A navigation bar, by title.
   @MainActor
   func bar(_ id: String) -> XCUIElement {

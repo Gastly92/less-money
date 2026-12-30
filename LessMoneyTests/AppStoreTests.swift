@@ -9,6 +9,9 @@ import XCTest
 /// `__Snapshots__/AppStoreTests/` are the
 /// ones to upload. Search results show the
 /// first three, so put the strongest first.
+/// None shows the tab bar: its glass comes
+/// out a shade different now and then, too
+/// much for a picture this large.
 @MainActor
 final class AppStoreTests: XCTestCase {
   /// The icon's colors (`app-icon.sh`),
@@ -26,7 +29,7 @@ final class AppStoreTests: XCTestCase {
       return
     }
     let overview = try TestScreens.page(
-      .main, sample: .everyKind
+      .overview
     )
     let spending = try TestScreens.page(
       .spending

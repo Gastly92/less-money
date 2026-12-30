@@ -74,6 +74,7 @@ struct TransactionsView: View {
           ) {
             EntryRow(entry: entry)
           }
+          .testID("bankText")
         }
       }
     }
