@@ -23,19 +23,22 @@ enum TestScreens {
     = []
 
   /// `screen`, with the Sandbox banks
-  /// where it needs them.
+  /// where it needs them, or with
+  /// `sample`'s.
   static func page(
-    _ screen: ScreenID
+    _ screen: ScreenID,
+    sample: SeedData.Sample? = nil
   ) throws -> some View {
     let store = try AppStore.open(
       inMemory: true
     )
     stores.append(store)
-    if let sample = screen.sample {
+    if let banks = sample
+      ?? screen.sample {
       SeedData.insert(
         into: store.mainContext,
         now: now,
-        sample
+        banks
       )
     }
     let suite = "snapshot.\(screen.rawValue)"

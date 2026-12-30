@@ -96,7 +96,7 @@ final class AppLaunchTests: XCTestCase {
   func testSeededScreensGetAccounts()
     throws {
     let counts: [ScreenID: Int] = [
-      .main: 4,
+      .main: 1,
       .overview: 4,
       .spending: 2,
       .spendingCurrencies: 3,

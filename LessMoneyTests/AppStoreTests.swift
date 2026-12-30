@@ -26,7 +26,7 @@ final class AppStoreTests: XCTestCase {
       return
     }
     let overview = try TestScreens.page(
-      .main
+      .main, sample: .everyKind
     )
     let spending = try TestScreens.page(
       .spending

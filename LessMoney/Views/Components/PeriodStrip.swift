@@ -115,11 +115,11 @@ struct PeriodStrip: View {
     _ title: LocalizedStringKey,
     _ color: Color
   ) -> some View {
-    Label {
-      Text(title)
-    } icon: {
+    HStack(spacing: 4) {
       Image(systemName: "circle.fill")
         .foregroundStyle(color)
+        .accessibilityHidden(true)
+      Text(title)
     }
   }
 

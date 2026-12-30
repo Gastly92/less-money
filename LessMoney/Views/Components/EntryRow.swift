@@ -57,9 +57,13 @@ struct EntryRow: View {
         .foregroundStyle(.orange)
     }
     if let choice = entry.choice {
-      Label(
-        choice.title, systemImage: "pencil"
-      )
+      // A Label in a list leaves a wide
+      // gap after its icon.
+      HStack(spacing: 4) {
+        Image(systemName: "pencil")
+          .accessibilityHidden(true)
+        Text(choice.title)
+      }
       .foregroundStyle(.secondary)
     }
   }
