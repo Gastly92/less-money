@@ -194,22 +194,27 @@ has no categories.
   [the full list](https://plaid.com/documents/pfc-taxonomy-all.csv)).
 - Transactions stored before 0.8.1 have
   none, and a sync from the saved cursor
-  sends only changes. So the app syncs
-  such a bank once from the beginning
-  (no cursor), as Plaid's guide says, and
-  updates the rows it has by their IDs.
-  It then notes the page's `taxonomy` on
-  the bank; until a backend sends one,
-  each refresh starts over.
-- A sync from the beginning isn't sure
-  to say what was removed since the last
-  one. So
-  the app deletes, on accounts still
-  open, a pending row that didn't come
-  back, and any row later than the
-  account's first one sent that didn't.
-  Older rows, and those on closed
-  accounts, stay.
+  sends only changes. So after such a
+  bank's usual sync, the app reads its
+  history once from the beginning (no
+  cursor), as Plaid's guide says, and
+  sets the categories of the rows it has,
+  by their IDs. That pass adds and
+  deletes nothing and leaves the saved
+  cursor: only the usual sync does, so a
+  row goes only when Plaid says it was
+  removed or replaced.
+- The app notes the `taxonomy` on the
+  bank once every page of that pass named
+  the same one and Plaid said it had the
+  whole history (`complete`, its
+  `HISTORICAL_UPDATE_COMPLETE`). Until
+  then each refresh fills in again.
+- A page without a `taxonomy` (an older
+  backend) leaves stored categories as
+  they are and clears the bank's note, so
+  the rows it sent are filled in once
+  the backend sends categories again.
 
 A new link asks for 730 days of history,
 Plaid's most (`DAYS`; 90 before). Plaid

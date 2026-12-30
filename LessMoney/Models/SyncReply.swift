@@ -28,7 +28,7 @@ struct BankPage: Decodable {
   private enum Keys: String, CodingKey {
     case item, error, accounts, added
     case modified, removed, cursor, more
-    case preparing, taxonomy
+    case preparing, taxonomy, complete
   }
 
   /// Plaid's ID for the Item.
@@ -54,6 +54,9 @@ struct BankPage: Decodable {
   /// its transactions use ("v2"). Empty
   /// from a backend that sends none.
   let taxonomy: String
+  /// Plaid says it has the bank's whole
+  /// history, not just its latest part.
+  let complete: Bool
 
   init(from decoder: any Decoder) throws {
     let box = try decoder.container(
@@ -86,6 +89,9 @@ struct BankPage: Decodable {
     taxonomy = try box.decodeIfPresent(
       String.self, forKey: .taxonomy
     ) ?? ""
+    complete = try box.decodeIfPresent(
+      Bool.self, forKey: .complete
+    ) ?? false
   }
 
   /// The outcome an error code names.

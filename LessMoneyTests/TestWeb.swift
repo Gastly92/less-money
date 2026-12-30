@@ -160,7 +160,8 @@ enum SyncPages {
     cursor: String = "c1",
     more: Bool = false,
     preparing: Bool = false,
-    taxonomy: String = "v2"
+    taxonomy: String = "v2",
+    complete: Bool = true
   ) -> [String: Any] {
     [
       "item": item,
@@ -172,6 +173,7 @@ enum SyncPages {
       "more": more,
       "preparing": preparing,
       "taxonomy": taxonomy,
+      "complete": complete,
     ]
   }
 

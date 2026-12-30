@@ -106,7 +106,7 @@ extension SchemaV4 {
     /// `INCOME` (`Bank.taxonomy` says from
     /// which list). Plaid's guess. Nil when
     /// it gave none, or the row was stored
-    /// before 0.8.1 and not sent again.
+    /// before 0.8.1 and not filled in yet.
     var category: String?
     /// Plaid's narrower one, e.g.
     /// `INCOME_SALARY`.
@@ -144,11 +144,11 @@ extension SchemaV4 {
     /// The bank wants its sign-in again.
     var needsSignIn = false
     /// Which of Plaid's lists of categories
-    /// its transactions were sent with
-    /// since the beginning ("v2"). Empty
-    /// for a bank last synced before 0.8.1:
-    /// its next sync starts over, to get
-    /// them.
+    /// all its transactions were sent with
+    /// ("v2"). Empty while some may lack
+    /// them, as in a bank last synced
+    /// before 0.8.1: the next refresh fills
+    /// them in.
     var taxonomy: String = ""
 
     init(itemID: String) {
@@ -184,7 +184,7 @@ enum Migrations: SchemaMigrationPlan {
   /// accounts already stored. V3 → V4 adds
   /// each transaction's categories and each
   /// bank's taxonomy, empty until the
-  /// bank's next sync.
+  /// next refresh fills them in.
   static var stages: [MigrationStage] {
     [
       .lightweight(

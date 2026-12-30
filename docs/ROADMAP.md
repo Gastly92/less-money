@@ -942,10 +942,10 @@ which the backend drops today on purpose
   0.8.0 store opens (`Models/Schema.swift`
   has the steps), not an edit in place.
 - App: transactions stored before this
-  have no category. Fetch them once more
-  (a sync from an empty cursor) and check
-  that it updates the stored rows without
-  doubling them.
+  have no category. Read the history once
+  more (from an empty cursor) only to
+  fill them in: that pass never adds or
+  deletes a row.
 - Say what is sent and stored where:
   `docs/BACKEND.md`, the privacy page and
   manifest if they change.

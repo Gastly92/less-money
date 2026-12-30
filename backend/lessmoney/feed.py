@@ -142,7 +142,13 @@ def page(raw: dict) -> dict:
             == "NOT_READY",
         # Which of Plaid's lists of
         # categories these are from. An app
-        # whose rows came without one syncs
-        # again from the start.
+        # whose rows came without one reads
+        # the history again for them.
         "taxonomy": plaid.TAXONOMY,
+        # Plaid has the Item's whole
+        # history. Any other status, or
+        # none, doesn't say so.
+        "complete": raw.get(
+            "transactions_update_status")
+            == "HISTORICAL_UPDATE_COMPLETE",
     }

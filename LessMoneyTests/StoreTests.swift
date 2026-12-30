@@ -166,8 +166,8 @@ final class StoreTests: XCTestCase {
   /// A store TestFlight 0.8.0 wrote
   /// (`SchemaV3`) opens in this version
   /// with its account, transaction and
-  /// bank. They have no category, so the
-  /// bank's next sync starts over.
+  /// bank. They have no category, and the
+  /// bank's cursor stays.
   func testVersion3StoreOpens() throws {
     defer { removeStore() }
     try writeVersion3()
@@ -205,9 +205,9 @@ final class StoreTests: XCTestCase {
     XCTAssertEqual(bank.itemID, "i0")
     XCTAssertEqual(bank.cursor, "c1")
     XCTAssertTrue(bank.taxonomy.isEmpty)
-    XCTAssertTrue(
-      try Syncing.cursors(in: context)
-        .isEmpty
+    XCTAssertEqual(
+      try Syncing.cursors(in: context),
+      ["i0": "c1"]
     )
   }
 

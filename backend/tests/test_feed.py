@@ -194,6 +194,7 @@ class Pages(unittest.TestCase):
             "cursor": "", "more": False,
             "preparing": False,
             "taxonomy": "v2",
+            "complete": False,
         })
 
     def test_preparing(self):
@@ -205,6 +206,23 @@ class Pages(unittest.TestCase):
             "transactions_update_status":
                 "INITIAL_UPDATE_COMPLETE"})
         self.assertFalse(done["preparing"])
+
+    def test_complete(self):
+        for status, whole in (
+            ("HISTORICAL_UPDATE_COMPLETE",
+                True),
+            ("INITIAL_UPDATE_COMPLETE",
+                False),
+            ("TRANSACTIONS_UPDATE_STATUS"
+                "_UNKNOWN", False),
+            ("NOT_READY", False),
+        ):
+            out = feed.page({
+                "transactions_update_status":
+                    status})
+            self.assertEqual(
+                out["complete"], whole,
+                status)
 
 
 if __name__ == "__main__":
