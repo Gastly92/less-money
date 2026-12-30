@@ -238,6 +238,19 @@ then delete this.
 
 - Ship a TestFlight build only when
   asked.
+- No light picture of the main screen
+  (2026-12-30, #65). iOS draws the tab
+  bar's glass a shade different there now
+  and then, which failed `main-light` in
+  #63 and #64 with nothing changed. The
+  maintainer agreed to take the tab bar
+  out of that picture; the overview above
+  it is still pictured in light
+  (`overviewActivity`). The dark and
+  large text pictures never varied, so
+  they stay, to check the bar's icons,
+  selected tab and layout. Don't loosen
+  the 0.01% limit for it.
 - Linking banks stays on the Safari
   setup page. Roadmap 8 (linking in the
   app) was put off on 2026-12-27 and

@@ -76,19 +76,22 @@ enum Looks {
 
   /// Compares `view` in every look with its
   /// images, named `<name>-<look>` (e.g.
-  /// `counter-dark`). The source location
+  /// `counter-dark`), but the look named
+  /// `except`, if any. The source location
   /// arguments place the images next to the
   /// calling test.
   static func check(
     _ view: some View,
     named name: String,
+    except left: String? = nil,
     fileID: StaticString = #fileID,
     file: StaticString = #filePath,
     testName: String = #function,
     line: UInt = #line,
     column: UInt = #column
   ) {
-    for (look, traits, layout) in all {
+    let looks = all.filter { $0.0 != left }
+    for (look, traits, layout) in looks {
       // Nearly every pixel must match:
       // 0.01% (~130 on a phone) may differ,
       // as runners now and then draw up to

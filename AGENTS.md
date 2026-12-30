@@ -468,6 +468,9 @@ uploading) runs in CI.
   phones tall, so long screens show in
   full), on a fixed day (`\.now`; views
   read "today" from it, not `Date()`).
+  `main` has no light one: its tab bar's
+  glass failed runs at random there
+  (`docs/STATUS.md`, "Decided").
   Images live in
   `LessMoneyTests/__Snapshots__/`.
   How images are recorded and compared is the

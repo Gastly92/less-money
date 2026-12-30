@@ -2,7 +2,8 @@
 /// app. UI tests open each one directly with
 /// `-uiTesting -showScreen <rawValue>` and
 /// run the localization check on all of
-/// them; snapshot tests show each one.
+/// them; snapshot tests show each one
+/// (`main` not in light: `SnapshotTests`).
 /// `ScreenHost` shows each case.
 ///
 /// Also compiled into the UI test target
