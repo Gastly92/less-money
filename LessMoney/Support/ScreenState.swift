@@ -13,6 +13,9 @@ extension ScreenID {
   /// (`SeedData`), or nil for an empty app.
   /// Each state fits on one phone screen:
   /// a list draws only the rows in view.
+  /// `main`'s ends above the tab bar: its
+  /// glass blurs text under it a little
+  /// differently each time.
   var sample: SeedData.Sample? {
     switch self {
     case .spending, .entry, .entryChanged,
