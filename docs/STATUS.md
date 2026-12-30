@@ -150,10 +150,38 @@ For roadmap 14: what counts as income
 and spending. The sign alone counts a
 card purchase twice (the purchase, then
 the payment from checking) and a move to
-savings as spending. Nothing in 14 is
-built until these are answered.
+savings as spending. The rule is agreed
+(D5, below); these are still open.
 
-- [ ] **D5, the rule**. Recommended, by
+- [ ] **D6, payments through apps**
+  (Venmo, Cash App). Plaid says only that
+  money moved to or from an app, not
+  whether it was dinner or the user's
+  own balance. Unclassified
+  (recommended: no wrong total), or
+  spending and income.
+- [ ] **D7, cash withdrawals**. Spending
+  (recommended: the app never sees what
+  cash buys), or neither.
+
+- [ ] **D8, correcting Plaid by hand**.
+  The maintainer's idea (2026-12-29):
+  let the user mark a transaction Plaid
+  got wrong as ignored. Either only
+  Ignored, or a "Count as" choice of
+  Automatic, Income, Spending or Ignored
+  (recommended: it also places the
+  unclassified ones, D6's included).
+  Either way it's kept on the phone,
+  outlasts syncs, carries over from a
+  pending transaction to the posted one,
+  and needs a new schema version.
+
+### Decided by the maintainer
+
+On 2026-12-29, for roadmap 14:
+
+- [x] **D5, the rule**: yes, by
   Plaid's category (`docs/BACKEND.md`,
   "Categories"):
   - Income: money in under `INCOME`.
@@ -171,18 +199,6 @@ built until these are answered.
     category, `OTHER`, other transfers
     and deposits (wires, checks, cash),
     and money out under `INCOME`.
-- [ ] **D6, payments through apps**
-  (Venmo, Cash App). Plaid says only that
-  money moved to or from an app, not
-  whether it was dinner or the user's
-  own balance. Unclassified
-  (recommended: no wrong total), or
-  spending and income.
-- [ ] **D7, cash withdrawals**. Spending
-  (recommended: the app never sees what
-  cash buys), or neither.
-
-### Decided by the maintainer
 
 All four on 2026-12-28, for roadmap
 12–15:
