@@ -19,7 +19,7 @@ enum AppStore {
   ) throws -> ModelContainer {
     try ModelContainer(
       for: Schema(
-        versionedSchema: SchemaV3.self
+        versionedSchema: SchemaV4.self
       ),
       migrationPlan: Migrations.self,
       configurations: configuration

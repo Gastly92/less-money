@@ -119,7 +119,12 @@ and the app token, never data in a URL:
 - `sync`: one page of changes per bank,
   in the app's shape (`lessmoney/feed.py`:
   money out is negative; no account
-  numbers, locations or categories). The
+  numbers or locations). Since 0.8.1
+  each transaction has Plaid's
+  `category` and narrower `detail`, null
+  when it gave none, and each page the
+  `taxonomy` they're from ("v2",
+  [Categories](#categories)). The
   app keeps each bank's cursor and sends
   it back only after storing that page,
   so the server never skips a change.
@@ -161,6 +166,55 @@ and the app token, never data in a URL:
   getting its transactions; the rows
   then lack that bank's, so the widget
   keeps what it has.
+
+### Categories
+
+Plaid guesses a category for each
+transaction
+(`personal_finance_category`): a broad
+one (`LOAN_PAYMENTS`) and a narrower one
+(`LOAN_PAYMENTS_CREDIT_CARD_PAYMENT`).
+`sync` sends both and the app stores
+them on the phone, for the Spending
+screen (roadmap 14); nothing shows them
+yet. Plaid's confidence in the guess
+isn't sent, and `recent` (the widget)
+has no categories.
+
+- Plaid has two lists. The request asks
+  for `v2` by name
+  (`personal_finance_category_version`),
+  since the default depends on when the
+  Plaid team joined. Among others, v2
+  splits pay (`INCOME_SALARY`, not
+  `INCOME_WAGES`) and has loan proceeds
+  as `LOAN_DISBURSEMENTS`, not a
+  transfer
+  ([migration guide](https://plaid.com/docs/transactions/pfc-migration/),
+  [the full list](https://plaid.com/documents/pfc-taxonomy-all.csv)).
+- Transactions stored before 0.8.1 have
+  none, and a sync from the saved cursor
+  sends only changes. So the app syncs
+  such a bank once from the beginning
+  (no cursor), as Plaid's guide says, and
+  updates the rows it has by their IDs.
+  It then notes the page's `taxonomy` on
+  the bank; until a backend sends one,
+  each refresh starts over.
+- A sync from the beginning isn't sure
+  to say what was removed since the last
+  one. So
+  the app deletes, on accounts still
+  open, a pending row that didn't come
+  back, and any row later than the
+  account's first one sent that didn't.
+  Older rows, and those on closed
+  accounts, stay.
+
+A new link asks for 730 days of history,
+Plaid's most (`DAYS`; 90 before). Plaid
+applies it only as a bank is linked: the
+three banks linked before keep theirs.
 
 ### Real banks (roadmap 6)
 

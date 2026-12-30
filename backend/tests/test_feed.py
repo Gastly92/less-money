@@ -96,7 +96,13 @@ class Transactions(unittest.TestCase):
             merchant_name="Cafe",
             name="CAFE 123",
             authorized_date="2026-12-09",
-            pending_transaction_id="p"))
+            pending_transaction_id="p",
+            personal_finance_category={
+                "primary": "FOOD_AND_DRINK",
+                "detailed":
+                    "FOOD_AND_DRINK_COFFEE",
+                "confidence_level": "LOW",
+                "version": "v2"}))
         self.assertEqual(out, {
             "id": "t",
             "account": "a",
@@ -106,7 +112,32 @@ class Transactions(unittest.TestCase):
             "date": "2026-12-09",
             "pending": False,
             "replaces": "p",
+            "category": "FOOD_AND_DRINK",
+            "detail":
+                "FOOD_AND_DRINK_COFFEE",
         })
+
+    def test_no_category(self):
+        for more in (
+            {},
+            {"personal_finance_category":
+                None},
+            {"personal_finance_category": {
+                "primary": None,
+                "detailed": None}},
+        ):
+            out = feed.transaction(
+                txn(**more))
+            self.assertIsNone(
+                out["category"])
+            self.assertIsNone(out["detail"])
+
+    def test_widget_gets_no_category(self):
+        self.assertEqual(
+            set(feed.row(txn())), {
+                "id", "payee", "amount",
+                "currency", "date",
+                "pending"})
 
     def test_money_in_and_zero(self):
         refund = feed.transaction(
@@ -162,6 +193,7 @@ class Pages(unittest.TestCase):
             "modified": [], "removed": [],
             "cursor": "", "more": False,
             "preparing": False,
+            "taxonomy": "v2",
         })
 
     def test_preparing(self):

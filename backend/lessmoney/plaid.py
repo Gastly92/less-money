@@ -25,7 +25,13 @@ HOSTS = {
 NAME = "Less Money"
 # Fixed, and not personal: one owner.
 USER = "owner"
-DAYS = 90
+# Of history, for a new Item: Plaid's most.
+# It can't be changed on a linked one.
+DAYS = 730
+# Which list of categories Plaid sends.
+# Pinned: a team's default depends on when
+# it joined.
+TAXONOMY = "v2"
 PAGE = 250
 
 log = logging.getLogger(__name__)
@@ -179,6 +185,9 @@ def sync(access: str,
     body = {
         "access_token": access,
         "count": PAGE,
+        "options": {
+            "personal_finance_category"
+            "_version": TAXONOMY},
     }
     if cursor:
         body["cursor"] = cursor

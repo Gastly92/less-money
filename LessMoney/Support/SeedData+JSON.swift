@@ -18,6 +18,7 @@ extension SeedData {
       "accounts": accounts,
       "added": added,
       "cursor": "seed-\(item)",
+      "taxonomy": "v2",
     ]
   }
 

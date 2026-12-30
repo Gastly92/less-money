@@ -900,6 +900,11 @@ widget (the maintainer's idea).
 
 ## 13. Categories and longer history
 
+Status: built in 0.8.1; how it works is
+in [BACKEND.md](BACKEND.md),
+"Categories". Not run against real banks
+yet ([STATUS.md](STATUS.md), "Next").
+
 Groundwork for 14 and 15, in the backend
 and the store. The maintainer agreed to
 sending categories to the phone (D2).
@@ -934,7 +939,7 @@ which the backend drops today on purpose
 - App: `Entry` stores the two categories.
   That is a new schema version with a
   migration stage and a test that a
-  0.7 store opens (`Models/Schema.swift`
+  0.8.0 store opens (`Models/Schema.swift`
   has the steps), not an edit in place.
 - App: transactions stored before this
   have no category. Fetch them once more

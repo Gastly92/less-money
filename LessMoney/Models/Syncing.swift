@@ -36,7 +36,9 @@ enum Syncing {
   /// Each bank's cursor to send back: a
   /// staged run's newest, else the stored
   /// one. A bank with none starts from the
-  /// beginning, so it's left out.
+  /// beginning, so it's left out; so does
+  /// one whose transactions came before
+  /// categories did (`startsOver`).
   static func cursors(
     in context: ModelContext,
     staged: Staged = Staged()
@@ -46,7 +48,7 @@ enum Syncing {
     )
     var found: [String: String] = [:]
     for bank in banks
-    where !bank.cursor.isEmpty {
+    where !bank.startsOver {
       found[bank.itemID] = bank.cursor
     }
     for (item, pages) in staged.pages {
@@ -86,6 +88,14 @@ enum Syncing {
     }
     try context.save()
     return round
+  }
+}
+
+private extension Bank {
+  /// Whether its next sync starts from the
+  /// beginning.
+  var startsOver: Bool {
+    cursor.isEmpty || taxonomy.isEmpty
   }
 }
 
@@ -172,10 +182,18 @@ private final class Linked {
       round.more = true
     case .changes:
       let bank = findBank(page.item)
-      for part in run + [page] {
+      let parts = run + [page]
+      for part in parts {
         store(part)
       }
       close(page)
+      if bank.startsOver {
+        prune(page, sent: parts)
+        // The first page's: a backend
+        // updated midway sent the earlier
+        // ones without categories.
+        bank.taxonomy = parts[0].taxonomy
+      }
       bank.cursor = page.cursor
       bank.needsSignIn = false
       round.preparing = round.preparing
@@ -226,6 +244,45 @@ private final class Linked {
     }
   }
 
+  /// After a run from the beginning, whose
+  /// pages are `sent`, deletes what the
+  /// bank removed since the last sync: such
+  /// a run doesn't say. Only on accounts
+  /// still open (`page` lists them), and
+  /// only a pending transaction or one
+  /// later than the account's first sent:
+  /// Plaid may keep less history than the
+  /// phone.
+  private func prune(
+    _ page: BankPage,
+    sent parts: [BankPage]
+  ) {
+    guard !page.preparing else {
+      return
+    }
+    let sent = Set(
+      parts.flatMap(\.changed).map(\.id)
+    )
+    for id in page.accounts.map(\.id) {
+      let rows = entries.values.filter {
+        $0.account?.sourceID == id
+      }
+      let start = rows
+        .filter {
+          sent.contains($0.sourceID)
+        }
+        .map(\.date)
+        .min() ?? .distantFuture
+      for row in rows
+      where !sent.contains(row.sourceID)
+        && (row.isPending
+          || row.date > start) {
+        entries[row.sourceID] = nil
+        context.delete(row)
+      }
+    }
+  }
+
   private func update(
     _ account: Account,
     from remote: SyncedAccount,
@@ -260,6 +317,8 @@ private final class Linked {
       in: calendar
     )
     entry.isPending = remote.isPending
+    entry.category = remote.category
+    entry.detail = remote.detail
     entry.account = account
   }
 

@@ -133,7 +133,9 @@ enum SyncPages {
     date: String = "2026-01-14",
     pending: Bool = false,
     replaces: String? = nil,
-    currency: String? = "USD"
+    currency: String? = "USD",
+    category: String? = nil,
+    detail: String? = nil
   ) -> [String: Any] {
     [
       "id": id,
@@ -144,6 +146,8 @@ enum SyncPages {
       "date": date,
       "pending": pending,
       "replaces": orNull(replaces),
+      "category": orNull(category),
+      "detail": orNull(detail),
     ]
   }
 
@@ -155,7 +159,8 @@ enum SyncPages {
     removed: [String] = [],
     cursor: String = "c1",
     more: Bool = false,
-    preparing: Bool = false
+    preparing: Bool = false,
+    taxonomy: String = "v2"
   ) -> [String: Any] {
     [
       "item": item,
@@ -166,6 +171,7 @@ enum SyncPages {
       "cursor": cursor,
       "more": more,
       "preparing": preparing,
+      "taxonomy": taxonomy,
     ]
   }
 

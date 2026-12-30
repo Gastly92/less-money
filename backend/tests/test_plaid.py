@@ -251,6 +251,9 @@ class Calls(Base):
             body["products"],
             ["transactions"])
         self.assertEqual(
+            body["transactions"],
+            {"days_requested": 730})
+        self.assertEqual(
             body["redirect_uri"],
             "https://r")
         self.assertEqual(
@@ -286,6 +289,12 @@ class Calls(Base):
         self.assertNotIn("cursor", first)
         self.assertEqual(
             first["count"], 250)
+        for call in web.sent:
+            self.assertEqual(
+                call[2]["options"], {
+                    "personal_finance_"
+                    "category_version":
+                        "v2"})
         self.assertEqual(
             web.sent[1][2]["cursor"], "c1")
 

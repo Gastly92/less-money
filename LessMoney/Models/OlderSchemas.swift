@@ -1,0 +1,253 @@
+import Foundation
+import SwiftData
+
+/// The stored data as the first build
+/// (TestFlight 0.0.1, the template's sample)
+/// wrote it. Frozen: never edit it, so
+/// stores written then still open.
+enum SchemaV1: VersionedSchema {
+  static var versionIdentifier:
+    Schema.Version {
+    Schema.Version(1, 0, 0)
+  }
+
+  static var models:
+    [any PersistentModel.Type] {
+    [Item.self]
+  }
+}
+
+extension SchemaV1 {
+  /// The template's sample item.
+  @Model
+  final class Item {
+    var title: String = ""
+    var created = Date.now
+
+    init(title: String, created: Date) {
+      self.title = title
+      self.created = created
+    }
+  }
+}
+
+/// Accounts and their transactions, as
+/// TestFlight 0.4 stored them. Frozen:
+/// never edit it.
+enum SchemaV2: VersionedSchema {
+  static var versionIdentifier:
+    Schema.Version {
+    Schema.Version(2, 0, 0)
+  }
+
+  static var models:
+    [any PersistentModel.Type] {
+    [Account.self, Entry.self]
+  }
+}
+
+extension SchemaV2 {
+  /// One account at a bank, card issuer or
+  /// broker, from any source (sample data
+  /// for now; manual or linked later).
+  @Model
+  final class Account {
+    var name: String = ""
+    /// An `AccountKind`.
+    var kindRaw: String = "checking"
+    /// An ISO 4217 code, e.g. USD.
+    var currency: String = "USD"
+    /// What the account holds, or for a
+    /// credit card what's owed. Nil when the
+    /// source gave none.
+    var balance: Decimal?
+    /// When the source last reported the
+    /// balance.
+    var asOf: Date?
+    /// An `AccountSource`.
+    var sourceRaw: String = "sample"
+    @Relationship(
+      deleteRule: .cascade,
+      inverse: \Entry.account
+    )
+    var entries: [Entry]? = []
+
+    init(
+      name: String,
+      kind: AccountKind,
+      balance: Decimal?,
+      asOf: Date?,
+      currency: String = "USD",
+      source: AccountSource = .sample
+    ) {
+      self.name = name
+      kindRaw = kind.rawValue
+      self.currency = currency
+      self.balance = balance
+      self.asOf = asOf
+      sourceRaw = source.rawValue
+    }
+  }
+
+  /// One transaction on an account.
+  @Model
+  final class Entry {
+    /// The source's own ID for it, unique
+    /// only within that source.
+    var sourceID: String = ""
+    /// Who was paid, or who paid.
+    var payee: String = ""
+    /// Negative for money out (a purchase),
+    /// positive for money in (a refund,
+    /// pay).
+    var amount: Decimal = 0
+    /// An ISO 4217 code, e.g. USD.
+    var currency: String = "USD"
+    var date = Date.now
+    /// Authorized but not yet posted.
+    var isPending = false
+    var account: Account?
+
+    init(
+      sourceID: String,
+      payee: String,
+      amount: Decimal,
+      date: Date,
+      currency: String = "USD",
+      isPending: Bool = false
+    ) {
+      self.sourceID = sourceID
+      self.payee = payee
+      self.amount = amount
+      self.currency = currency
+      self.date = date
+      self.isPending = isPending
+    }
+  }
+}
+
+/// Accounts, their transactions, and the
+/// banks linked through Plaid, as
+/// TestFlight 0.5.1 to 0.8.0 stored them.
+/// Frozen: never edit it.
+enum SchemaV3: VersionedSchema {
+  static var versionIdentifier:
+    Schema.Version {
+    Schema.Version(3, 0, 0)
+  }
+
+  static var models:
+    [any PersistentModel.Type] {
+    [Account.self, Entry.self, Bank.self]
+  }
+}
+
+extension SchemaV3 {
+  /// One account at a bank, card issuer or
+  /// broker, from any source (sample data,
+  /// or a bank linked through Plaid).
+  @Model
+  final class Account {
+    var name: String = ""
+    /// An `AccountKind`.
+    var kindRaw: String = "checking"
+    /// An ISO 4217 code, e.g. USD.
+    var currency: String = "USD"
+    /// What the account holds, or for a
+    /// credit card or loan what's owed. Nil
+    /// when the source gave none.
+    var balance: Decimal?
+    /// When the source last reported the
+    /// balance.
+    var asOf: Date?
+    /// An `AccountSource`.
+    var sourceRaw: String = "sample"
+    /// The source's own ID for it, unique
+    /// only within that source. Empty for
+    /// sample accounts.
+    var sourceID: String = ""
+    /// The `Bank` it came from (its
+    /// `itemID`). Empty for sample accounts.
+    var bankID: String = ""
+    /// The bank no longer lists it: shown
+    /// in no balance or total, its
+    /// transactions kept.
+    var isClosed = false
+    @Relationship(
+      deleteRule: .cascade,
+      inverse: \Entry.account
+    )
+    var entries: [Entry]? = []
+
+    init(
+      name: String,
+      kind: AccountKind,
+      balance: Decimal?,
+      asOf: Date?,
+      currency: String = "USD",
+      source: AccountSource = .sample
+    ) {
+      self.name = name
+      kindRaw = kind.rawValue
+      self.currency = currency
+      self.balance = balance
+      self.asOf = asOf
+      sourceRaw = source.rawValue
+    }
+  }
+
+  /// One transaction on an account.
+  @Model
+  final class Entry {
+    /// The source's own ID for it, unique
+    /// only within that source.
+    var sourceID: String = ""
+    /// Who was paid, or who paid.
+    var payee: String = ""
+    /// Negative for money out (a purchase),
+    /// positive for money in (a refund,
+    /// pay).
+    var amount: Decimal = 0
+    /// An ISO 4217 code, e.g. USD.
+    var currency: String = "USD"
+    var date = Date.now
+    /// Authorized but not yet posted.
+    var isPending = false
+    var account: Account?
+
+    init(
+      sourceID: String,
+      payee: String,
+      amount: Decimal,
+      date: Date,
+      currency: String = "USD",
+      isPending: Bool = false
+    ) {
+      self.sourceID = sourceID
+      self.payee = payee
+      self.amount = amount
+      self.currency = currency
+      self.date = date
+      self.isPending = isPending
+    }
+  }
+
+  /// A bank linked through Plaid (a Plaid
+  /// Item), and where its sync stands. Its
+  /// access token stays on the backend.
+  @Model
+  final class Bank {
+    /// Plaid's ID for the Item.
+    var itemID: String = ""
+    /// Where the next sync starts: stored
+    /// only with the run of pages that
+    /// ends there.
+    var cursor: String = ""
+    /// The bank wants its sign-in again.
+    var needsSignIn = false
+
+    init(itemID: String) {
+      self.itemID = itemID
+    }
+  }
+}
