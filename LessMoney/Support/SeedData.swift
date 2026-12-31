@@ -25,6 +25,11 @@ enum SeedData {
     case months
     /// The same, and a bank in euros.
     case currencies
+    /// Pay and rent that repeat, and a gym
+    /// that stopped.
+    case repeating
+    /// A phone plan that's a few days late.
+    case late
     /// Checking, a card and a loan.
     case linked
     /// The same bank, wanting its sign-in
@@ -91,6 +96,10 @@ enum SeedData {
       [([linked(now)], now)]
     case .months:
       [([months(now)], now)]
+    case .repeating:
+      [([repeating(now)], now)]
+    case .late:
+      [([late(now)], now)]
     case .currencies:
       [([months(now), travel(now)], now)]
     case .gaps:

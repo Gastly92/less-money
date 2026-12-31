@@ -86,5 +86,10 @@ enum ScreenID: String, CaseIterable,
   /// refresh with nothing here yet.
   case spendingPreparing, spendingSignIn
   case spendingFailed
+  /// What repeats and is coming: with one
+  /// that stopped, with one late after a
+  /// failed refresh, and with none.
+  case recurring, recurringLate
+  case recurringEmpty
   case storeError
 }

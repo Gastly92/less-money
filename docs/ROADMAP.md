@@ -953,10 +953,9 @@ which the backend drops today on purpose
 
 ## 14. Spending screen
 
-Built (0.9.0), not yet checked on the
-phone. The maintainer's second view
-(2026-12-28): money in and money out for
-a week, month, quarter or year, after
+Done (0.9.0). The maintainer's second
+view (2026-12-28): money in and money
+out for a week, month, quarter or year, after
 Rocket Money's Spending tab. Without its
 budget part: no budgets are planned
 ([PLAN.md](PLAN.md), scope).
@@ -1010,38 +1009,53 @@ by category.
 
 ## 15. Recurring and upcoming
 
-The maintainer's third idea
+Built (0.10.0), not yet checked on the
+phone. The maintainer's third idea
 (2026-12-28): find repeating
 transactions by going through the
 history for the same source at the same
 cost, and from them show what is coming.
 Done on the phone from stored
-transactions. Plaid's own Recurring
-Transactions product isn't used: it is a
-separate product, and whether the Trial
-has it or what it costs wasn't checked.
+transactions (`Recurring`). Plaid's own
+Recurring Transactions product isn't
+used: it is a separate product, and
+whether the Trial has it or what it
+costs wasn't checked.
 
-- In `Models/`, unit tested with made-up
-  histories: group by payee and amount,
-  and call a group recurring when it has
-  at least three charges a steady time
-  apart (weekly, every two weeks,
-  monthly, quarterly, yearly, with a few
-  days' slack). Pay counts too. A group
-  whose next charge is well overdue has
-  stopped.
-- A Recurring screen: each one's payee,
-  amount, how often, last date and next
-  expected date; then Upcoming, the ones
-  expected in the next 30 days.
-- Known limits to state on the screen or
-  in docs: a bill whose amount changes
-  (utilities) isn't found by an exact
-  match, so try a tolerance once the
-  exact version is seen on real data;
-  with 90 days of history a monthly
-  charge has just three occurrences and
-  a yearly one can't be found yet.
+- Recurring: the same name (in any
+  case), amount and currency on at least
+  three days, the latest of them a steady
+  time apart, and those most of all there
+  are, so a shop visited at random isn't
+  one. Pay counts too. What counts as
+  Ignored doesn't, such as moves between
+  the user's own accounts.
+- Days apart allowed: 5 to 9 is weekly,
+  11 to 17 every two weeks, 26 to 35
+  monthly, 84 to 98 quarterly, 355 to
+  375 yearly (`Cadence`).
+- The next is expected one step after
+  the last. Past that it shows as "Not
+  here yet", then as Stopped after 4, 7,
+  10, 21 or 30 days, in the same order.
+- The Recurring tab: Next 30 days (every
+  time each is expected, soonest first),
+  Repeating (how often, last and next),
+  then Stopped.
+- Known limits: a bill whose amount
+  changes (utilities) isn't found, so
+  try a tolerance once the exact version
+  is seen on real data; a new price
+  shows the old one as stopped until the
+  new one has come three times; pay on
+  the 1st and 15th reads as every two
+  weeks, so its next date can be a day
+  or two off; two subscriptions with the
+  same name and amount on different days
+  aren't found; and with history from
+  late September 2026, quarterly and
+  yearly ones can't be found yet.
+- No backend or stored-model change.
 - Version 0.10.0.
 
 ## Review and handoff

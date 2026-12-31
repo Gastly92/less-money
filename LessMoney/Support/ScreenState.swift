@@ -26,6 +26,10 @@ extension ScreenID {
       .months
     case .spendingCurrencies:
       .currencies
+    case .recurring:
+      .repeating
+    case .recurringLate:
+      .late
     case .overview, .overviewOpen,
       .transactions, .transactionsRange:
       .everyKind
@@ -44,7 +48,7 @@ extension ScreenID {
       .linked
     case .overviewEmpty, .widgetEmpty,
       .spendingEmpty, .spendingFailed,
-      .entryGone,
+      .entryGone, .recurringEmpty,
       .storeError, .bank,
       .transactionsEmpty:
       nil
@@ -117,7 +121,7 @@ extension ScreenID {
       .bankLinked, .bankProblems,
       .bankAsking, .transactionsProblem,
       .spendingPreparing, .spendingSignIn,
-      .spendingFailed,
+      .spendingFailed, .recurringLate,
     ]
     return linked.contains(self)
   }
