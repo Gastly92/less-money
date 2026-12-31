@@ -57,7 +57,8 @@ struct Recurring {
 
   /// Still repeating, by name.
   let active: [Item]
-  /// Those whose next one is well overdue,
+  /// Those whose next one is well overdue
+  /// in what's saved, so may have stopped,
   /// the latest to stop first.
   let stopped: [Item]
   /// Every one expected in the next days,

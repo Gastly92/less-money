@@ -1036,25 +1036,28 @@ costs wasn't checked.
   375 yearly (`Cadence`).
 - The next is expected one step after
   the last. Past that it shows as "Not
-  here yet", then as Stopped after 4, 7,
-  10, 21 or 30 days, in the same order.
+  here yet", then as "May have stopped"
+  after 4, 7, 10, 21 or 30 days, in the
+  same order: an estimate from what's
+  saved, which can also be out of date.
 - The Recurring tab: Next 30 days (every
   time each is expected, soonest first),
   Repeating (how often, last and next),
-  then Stopped.
+  then May have stopped.
 - Known limits: a bill whose amount
   changes (utilities) isn't found, so
   try a tolerance once the exact version
   is seen on real data; a new price
-  shows the old one as stopped until the
-  new one has come three times; pay on
-  the 1st and 15th reads as every two
-  weeks, so its next date can be a day
-  or two off; two subscriptions with the
-  same name and amount on different days
-  aren't found; and with history from
-  late September 2026, quarterly and
-  yearly ones can't be found yet.
+  shows the old one as maybe stopped
+  until the new one has come three
+  times; pay on the 1st and 15th reads
+  as every two weeks, so its next date
+  can be a day or two off; two
+  subscriptions with the same name and
+  amount on different days aren't found;
+  and with history from late September
+  2026, quarterly and yearly ones can't
+  be found yet.
 - No backend or stored-model change.
 - Version 0.10.0.
 

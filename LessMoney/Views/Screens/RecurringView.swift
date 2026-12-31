@@ -5,8 +5,9 @@ import SwiftUI
 /// (`Recurring`): what's expected in the
 /// next 30 days, everything that repeats
 /// with when it last came and is next
-/// expected, and what seems to have
-/// stopped. A warning shows first when a
+/// expected, and what may have stopped: all
+/// the app knows is that no newer one is
+/// saved. A warning shows first when a
 /// bank's transactions may be missing.
 struct RecurringView: View {
   private static let day:
@@ -127,12 +128,13 @@ struct RecurringView: View {
         }
       }
     } header: {
-      Text("Stopped")
+      Text("May have stopped")
     } footer: {
       Text("""
-        The next one never came. It may \
-        have ended, or its name or amount \
-        changed.
+        No newer one is saved here. It \
+        may have ended, its name or amount \
+        may have changed, or it hasn't \
+        reached this iPhone yet.
         """)
     }
   }
