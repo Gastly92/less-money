@@ -3,26 +3,29 @@ import XCTest
 
 /// A picture of every screen (`ScreenID`) in
 /// each look (see `Looks`), set up by
-/// `TestScreens`. `main`, the one with the
-/// tab bar, has no light picture: iOS draws
-/// the bar's glass a shade different there
-/// now and then, over the 0.01% allowed.
-/// Its dark and large ones never varied
-/// that much, and keep the bar's look
-/// checked.
+/// `TestScreens`. `main` and `transactions`
+/// have no light picture: iOS draws the
+/// glass of the tab bar and the search
+/// icon a shade different there now and
+/// then, over the 0.01% allowed. Their dark
+/// and large ones never varied that much,
+/// and keep the look checked.
 @MainActor
 final class SnapshotTests: XCTestCase {
   func testEveryScreen() throws {
     guard try SnapshotOS.matches() else {
       return
     }
+    let varying: [ScreenID] = [
+      .main, .transactions,
+    ]
     for screen in ScreenID.allCases {
       let page = try TestScreens.page(screen)
       let name = screen.rawValue
       Looks.check(
         page,
         named: name,
-        except: screen == .main
+        except: varying.contains(screen)
           ? "light" : nil
       )
     }

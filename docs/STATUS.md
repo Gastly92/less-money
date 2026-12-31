@@ -106,9 +106,12 @@ None.
 - Older history isn't needed: don't
   suggest linking a bank again for it.
 - No light picture of the main screen
-  (#65): iOS draws the tab bar's glass a
-  shade different now and then. Don't
-  loosen the 0.01% limit for it.
+  (#65) or of plain Transactions: iOS
+  draws the glass of the tab bar and the
+  search icon a shade different now and
+  then. Don't loosen the 0.01% limit for
+  it. If a third does it, look for a fix
+  in the template instead.
 - A recording can also save new copies of
   pictures whose screens didn't change
   (`main-dark` and the App Store's
