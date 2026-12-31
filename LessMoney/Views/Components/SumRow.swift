@@ -23,22 +23,21 @@ struct SumRow: View {
   private let sums: [Overview.Sum]
   private let isStale: Bool
   private let chevron: Chevron
+  /// Larger, to stand out: Net cash.
+  private let isTotal: Bool
 
   init(
     _ title: Text,
     sums: [Overview.Sum],
     isStale: Bool,
-    chevron: Chevron
+    chevron: Chevron,
+    isTotal: Bool = false
   ) {
     self.title = title
     self.sums = sums
     self.isStale = isStale
     self.chevron = chevron
-  }
-
-  /// Net cash stands out.
-  private var isTotal: Bool {
-    chevron == .hidden
+    self.isTotal = isTotal
   }
 
   var body: some View {
@@ -59,7 +58,7 @@ struct SumRow: View {
         .rotationEffect(
           .degrees(chevron == .open ? 90 : 0)
         )
-        .opacity(isTotal ? 0 : 1)
+        .opacity(chevron == .hidden ? 0 : 1)
         .accessibilityHidden(true)
     }
   }

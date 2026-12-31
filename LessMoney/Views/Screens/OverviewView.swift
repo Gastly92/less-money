@@ -153,7 +153,8 @@ struct OverviewView: View {
           Text("Net cash"),
           sums: net,
           isStale: overview.isCashStale,
-          chevron: .hidden
+          chevron: .hidden,
+          isTotal: true
         )
         .listRowBackground(highlight)
       }
