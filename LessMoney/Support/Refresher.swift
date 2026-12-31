@@ -76,9 +76,9 @@ final class Refresher {
     self.transport = transport
     self.waits = waits
     self.pause = pause
-    // No refresh on demand is under way
-    // yet: a phase left by an app that
-    // was closed mid-ask is stale.
+    // No refresh is under way yet: a
+    // phase left by an app that was
+    // closed during one is stale.
     defaults.removeObject(
       forKey: AskPhase.key
     )
@@ -214,6 +214,15 @@ final class Refresher {
   ) async {
     guard let backend else {
       return
+    }
+    // One on demand notes its own.
+    if !asking {
+      note(.refreshing)
+    }
+    defer {
+      if !asking {
+        note(nil)
+      }
     }
     let result: SyncResult
     do {

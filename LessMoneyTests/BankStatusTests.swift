@@ -115,7 +115,6 @@ final class BankStatusTests: XCTestCase {
       XCTAssertEqual(
         status.problem, problem
       )
-      XCTAssertNil(status.note)
     }
     let preparing = BankStatus(
       banks: [],
@@ -130,42 +129,21 @@ final class BankStatusTests: XCTestCase {
     )
   }
 
-  /// While a refresh on demand runs: the
-  /// banks being asked (no second tap),
-  /// then their answer awaited.
-  func testAskedNote() {
-    let asking = BankStatus(
-      banks: [],
-      accounts: [],
-      result: "done",
-      ask: "asking"
-    )
-    XCTAssertEqual(
-      asking.note,
-      "Asking your banks for new "
-        + "transactions…"
-    )
-    XCTAssertFalse(asking.canRefresh)
-    let asked = BankStatus(
-      banks: [],
-      accounts: [],
-      result: "done",
-      ask: "asked"
-    )
-    XCTAssertNil(asked.alert)
-    XCTAssertTrue(asked.canRefresh)
-    XCTAssertNil(asked.note)
-    let refreshing = BankStatus(
-      banks: [],
-      accounts: [],
-      result: "done",
-      ask: "refreshing"
-    )
-    XCTAssertTrue(refreshing.canRefresh)
-    XCTAssertEqual(
-      refreshing.note,
-      "Refreshing transactions…"
-    )
+  /// The screens say a refresh is going
+  /// while the banks are asked and the
+  /// first one runs, not through those
+  /// that follow.
+  func testIsRefreshing() {
+    for phase in ["asking", "refreshing"] {
+      XCTAssertTrue(
+        AskPhase.isRefreshing(phase)
+      )
+    }
+    for phase in ["asked", ""] {
+      XCTAssertFalse(
+        AskPhase.isRefreshing(phase)
+      )
+    }
   }
 
   func testLastRefresh() {

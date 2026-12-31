@@ -50,6 +50,7 @@ struct RecurringView: View {
       }
     }
     .navigationTitle("Recurring")
+    .refreshNote(defaults)
   }
 
   private var empty: some View {

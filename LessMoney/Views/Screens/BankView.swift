@@ -25,9 +25,9 @@ struct BankView: View {
   /// The address and token being typed.
   @State private var draft: String
   @State private var token = ""
-  /// Where the saved token goes, if one
-  /// is saved.
-  @State private var saved: URL?
+  @State private var isSaved: Bool
+  /// Asking whether to remove the token.
+  @State private var isRemoving = false
   private let refresher: Refresher
 
   init(refresher: Refresher) {
@@ -58,8 +58,8 @@ struct BankView: View {
       initialValue: stored?.address
         .absoluteString ?? ""
     )
-    _saved = State(
-      initialValue: stored?.address
+    _isSaved = State(
+      initialValue: stored != nil
     )
   }
 
@@ -69,8 +69,7 @@ struct BankView: View {
       accounts: accounts,
       result: result,
       syncedAt: syncedAt,
-      unasked: unasked,
-      ask: ask
+      unasked: unasked
     )
     Form {
       if status.needsSignIn {
@@ -80,6 +79,10 @@ struct BankView: View {
       refreshing(status)
     }
     .navigationTitle("Bank")
+  }
+
+  private var isRefreshing: Bool {
+    AskPhase.isRefreshing(ask)
   }
 
   private func signIn(
@@ -104,16 +107,9 @@ struct BankView: View {
 
   private var backend: some View {
     Section {
-      if let saved {
-        Text("""
-          Token saved for \
-          \(saved.absoluteString)
-          """)
-        Button(
-          "Remove token",
-          role: .destructive,
-          action: removeToken
-        )
+      if isSaved {
+        Text("App token saved")
+        remove
       } else {
         pairing
       }
@@ -133,6 +129,32 @@ struct BankView: View {
         change the address, remove the \
         token. Banks are linked and removed \
         on the setup page.
+        """)
+    }
+  }
+
+  /// Asks before removing the token.
+  private var remove: some View {
+    Button(
+      "Remove token", role: .destructive
+    ) {
+      isRemoving = true
+    }
+    .confirmationDialog(
+      "Remove the app token?",
+      isPresented: $isRemoving,
+      titleVisibility: .visible
+    ) {
+      Button(
+        "Remove",
+        role: .destructive,
+        action: removeToken
+      )
+    } message: {
+      Text("""
+        Less Money can't refresh until you \
+        enter it again. Accounts and \
+        transactions already here stay.
         """)
     }
   }
@@ -178,16 +200,16 @@ struct BankView: View {
       if let last = status.lastRefresh {
         Text(last)
       }
-      if let note = status.note {
-        Text(note)
-          .foregroundStyle(.secondary)
+      Button(action: refreshNow) {
+        // In place, so nothing moves.
+        if isRefreshing {
+          Text("Refreshing…")
+        } else {
+          Text("Refresh now")
+        }
       }
-      Button(
-        "Refresh now", action: refreshNow
-      )
-      .disabled(
-        saved == nil || !status.canRefresh
-      )
+      .disabled(!isSaved || isRefreshing)
+      .testID("refresh")
     } footer: {
       Text("""
         Less Money asks your banks for new \
@@ -207,12 +229,12 @@ struct BankView: View {
       token = ""
       refresh()
     }
-    saved = refresher.pairing?.address
+    isSaved = refresher.pairing != nil
   }
 
   private func removeToken() {
     refresher.removeToken()
-    saved = nil
+    isSaved = false
   }
 
   private func refresh() {

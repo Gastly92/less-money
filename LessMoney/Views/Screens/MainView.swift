@@ -1,9 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// The app's four main screens as tabs:
-/// Overview, Spending, Recurring and
-/// Transactions.
+/// The app's main screens as tabs:
+/// Overview, Spending, Recurring,
+/// Transactions and Settings.
 struct MainView: View {
   @Environment(\.now)
   private var now
@@ -27,16 +27,14 @@ struct MainView: View {
       spending
       recurring
       transactions
+      settings
     }
   }
 
   private var overview: some View {
     NavigationStack {
       OverviewView(
-        defaults: defaults,
-        writer: writer,
-        refresher: refresher,
-        open: []
+        refresher: refresher, open: []
       )
     }
     .tabItem {
@@ -83,6 +81,21 @@ struct MainView: View {
       Label(
         "Transactions",
         systemImage: "list.bullet"
+      )
+    }
+  }
+
+  private var settings: some View {
+    NavigationStack {
+      SettingsView(
+        defaults: defaults,
+        writer: writer,
+        refresher: refresher
+      )
+    }
+    .tabItem {
+      Label(
+        "Settings", systemImage: "gearshape"
       )
     }
   }

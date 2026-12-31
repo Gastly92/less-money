@@ -391,7 +391,7 @@ storage that outlives it.
 
 ### The app
 
-The overview's Bank screen keeps the
+The Bank screen, in Settings, keeps the
 app token and the backend address it was
 saved for as one Keychain record (this
 iPhone only, `Pairing`): the token goes
@@ -401,22 +401,20 @@ means removing the token and saving it
 again. Each time the app opens or comes
 back, `Refresher` asks `sync` for pages
 until no bank has more (at most 100
-replies): what Plaid already has, with
-nothing said on screen (since 0.7.6;
-from 0.6.4 it asked the banks too, which
-the maintainer found too much once the
-widget fetched for itself). On a pull
+replies): what Plaid already has. On a
+pull
 down on the overview (`pulled`, whose
 spinner goes once the first sync ends),
 on Refresh now and from the widget's
 refresh button it also calls `refresh`,
 at the same time as its first sync, so
-Plaid fetches the banks' newest; the
-Bank screen and the overview say the
-banks are being asked from the start,
-until they answer and the first sync
-ends, and nothing through the syncs
-that follow. If a
+Plaid fetches the banks' newest. While a
+refresh runs, the navigation bar of each
+main screen says so (`RefreshNote`), as
+does the Bank screen's button; for one
+that asks the banks, until they answer
+and the first sync ends, and nothing
+through the syncs that follow. If a
 bank was asked, it syncs again 5, 15, 30
 and 60 seconds after the answer, saying
 nothing meanwhile, and stops if a

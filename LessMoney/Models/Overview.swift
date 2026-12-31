@@ -30,46 +30,27 @@ struct Overview {
     var id: AccountKind { kind }
   }
 
-  /// Kinds shown together.
-  struct Block: Identifiable {
-    /// Its place in `layout`.
-    let id: Int
-    /// Its kinds with accounts.
-    let groups: [Group]
-    /// Checking minus what's owed on
-    /// credit cards, by currency code, A
-    /// to Z: in the block with those
-    /// kinds, nil in the others. Empty
-    /// when no such account has a balance.
-    let netCash: [Sum]?
-
-    /// Whether a balance in any of its
-    /// sums, so in Net cash, is out of
-    /// date.
-    var isStale: Bool {
-      groups.contains(where: \.isStale)
-    }
-  }
-
   /// A balance older than this is out of
   /// date: three days.
   static let staleAfter: TimeInterval =
     3 * 86_400
   /// How many transactions Recent activity
-  /// shows.
-  static let recentCount = 3
-  /// The kinds of each block, in order.
-  /// The first one's make up Net cash.
-  private static let layout:
-    [[AccountKind]] = [
-      [.checking, .credit],
-      [.savings, .investment],
-      [.loan],
-      [.other],
-    ]
+  /// shows: as many as fit on the large
+  /// widget at the standard text size.
+  static let recentCount = 13
 
-  /// The blocks with accounts, in order.
-  let blocks: [Block]
+  /// The kinds Net cash comes from that
+  /// have accounts: checking and credit
+  /// cards.
+  let cash: [Group]
+  /// The other kinds with accounts, in
+  /// order.
+  let others: [Group]
+  /// Checking minus what's owed on credit
+  /// cards, by currency code, A to Z. Nil
+  /// with no such account, empty when none
+  /// has a balance.
+  let netCash: [Sum]?
   /// Accounts with no balance, left out of
   /// the sums.
   let missing: Int
@@ -88,9 +69,19 @@ struct Overview {
     let accounts = all.filter {
       !$0.isClosed
     }
-    blocks = Self.blocks(
-      of: accounts, now: now
-    )
+    let groups = { (kinds: [AccountKind]) in
+      kinds.compactMap {
+        Self.group(
+          $0, of: accounts, now: now
+        )
+      }
+    }
+    cash = groups([.checking, .credit])
+    others = groups([
+      .savings, .investment, .loan, .other,
+    ])
+    netCash = cash.isEmpty
+      ? nil : Self.netCash(of: accounts)
     missing = accounts.count {
       $0.balance == nil
     }
@@ -106,6 +97,17 @@ struct Overview {
       Entry.newestFirst(entries)
         .prefix(Self.recentCount)
     )
+  }
+
+  /// Whether no kind has an open account.
+  var isEmpty: Bool {
+    cash.isEmpty && others.isEmpty
+  }
+
+  /// Whether a balance in Net cash is out
+  /// of date.
+  var isCashStale: Bool {
+    cash.contains(where: \.isStale)
   }
 
   /// What to know about the sums: which
@@ -150,31 +152,6 @@ struct Overview {
       """)
   }
 
-  /// The blocks that have accounts.
-  private static func blocks(
-    of accounts: [Account],
-    now: Date
-  ) -> [Block] {
-    var found: [Block] = []
-    let rows = layout.enumerated()
-    for (place, kinds) in rows {
-      let groups = kinds.compactMap {
-        group($0, of: accounts, now: now)
-      }
-      if groups.isEmpty {
-        continue
-      }
-      let block = Block(
-        id: place,
-        groups: groups,
-        netCash: place == 0
-          ? netCash(of: accounts) : nil
-      )
-      found.append(block)
-    }
-    return found
-  }
-
   /// `kind`'s accounts with their sums,
   /// or nil without any.
   private static func group(
@@ -210,13 +187,13 @@ struct Overview {
     of accounts: [Account]
   ) -> [Sum] {
     var sums: [String: Decimal] = [:]
-    let cash = accounts.filter {
+    let held = accounts.filter {
       $0.kind == .checking
     }
     let cards = accounts.filter {
       $0.kind == .credit
     }
-    add(cash, to: &sums, times: 1)
+    add(held, to: &sums, times: 1)
     add(cards, to: &sums, times: -1)
     return sorted(sums)
   }

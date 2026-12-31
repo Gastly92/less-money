@@ -62,6 +62,7 @@ struct TransactionsView: View {
       }
     }
     .navigationTitle("Transactions")
+    .refreshNote(defaults)
     .navigationDestination(
       for: String.self
     ) {

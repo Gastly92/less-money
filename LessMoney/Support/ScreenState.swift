@@ -49,7 +49,7 @@ extension ScreenID {
     case .overviewEmpty, .widgetEmpty,
       .spendingEmpty, .spendingFailed,
       .entryGone, .recurringEmpty,
-      .storeError, .bank,
+      .storeError, .bank, .settings,
       .transactionsEmpty:
       nil
     }

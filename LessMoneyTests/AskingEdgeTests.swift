@@ -213,8 +213,8 @@ final class AskingEdgeTests: XCTestCase,
 
   /// An app closed while asking leaves the
   /// phase behind: a new launch drops it
-  /// at once, not after its first
-  /// refresh.
+  /// at once. Its own refresh says it's
+  /// going until it ends.
   func testLaunchDropsStalePhase()
     async throws {
     defaults.set(
@@ -234,11 +234,12 @@ final class AskingEdgeTests: XCTestCase,
       )
     }
     await web.wait(for: 1)
-    XCTAssertNil(phase)
+    XCTAssertEqual(phase, "refreshing")
     try await web.answer(
       0, with: AskWeb.synced()
     )
     await opened.value
+    XCTAssertNil(phase)
     XCTAssertEqual(result, "done")
   }
 }

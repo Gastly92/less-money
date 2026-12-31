@@ -219,9 +219,9 @@ extension Refresher {
     }
   }
 
-  /// Records where asking the banks
-  /// stands, or that it's over.
-  private func note(_ phase: AskPhase?) {
+  /// Records where a refresh stands, or
+  /// that it's over.
+  func note(_ phase: AskPhase?) {
     defaults.set(
       phase?.rawValue,
       forKey: AskPhase.key

@@ -7,8 +7,9 @@ import XCTest
 /// tab bar, has no light picture: iOS draws
 /// the bar's glass a shade different there
 /// now and then, over the 0.01% allowed.
-/// Its dark and large ones never varied,
-/// and keep the bar's look checked.
+/// Its dark and large ones never varied
+/// that much, and keep the bar's look
+/// checked.
 @MainActor
 final class SnapshotTests: XCTestCase {
   func testEveryScreen() throws {
