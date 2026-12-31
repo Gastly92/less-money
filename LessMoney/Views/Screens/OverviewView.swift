@@ -106,15 +106,14 @@ struct OverviewView: View {
     _ entries: [Entry]
   ) -> some View {
     Section("Recent activity") {
-      Group {
-        ForEach(entries) {
-          EntryRow(entry: $0)
-        }
-        NavigationLink(
-          "All transactions",
-          value: Ledger.Filter(now: now)
-        )
+      ForEach(entries) {
+        EntryRow(entry: $0)
+          .boxed("recent")
       }
+      NavigationLink(
+        "All transactions",
+        value: Ledger.Filter(now: now)
+      )
       .boxed("recent")
     }
   }
@@ -149,8 +148,8 @@ struct OverviewView: View {
           systemImage: "info.circle"
         )
         .font(.footnote)
+        .boxed("notes")
       }
-      .boxed("notes")
     }
   }
 
@@ -168,7 +167,6 @@ struct OverviewView: View {
       ForEach(overview.cash) { group in
         rows(group)
       }
-      .boxed("sums")
       if let net = overview.netCash {
         SumRow(
           Text("Net cash"),
@@ -184,7 +182,6 @@ struct OverviewView: View {
       ForEach(overview.others) { group in
         rows(group)
       }
-      .boxed("sums")
     }
   }
 
@@ -212,9 +209,11 @@ struct OverviewView: View {
         : Text("Collapsed")
     )
     .testID(kind.rawValue)
+    .boxed("sums")
     if isOpen {
       ForEach(group.accounts) {
         AccountRow(account: $0, now: now)
+          .boxed("sums")
       }
     }
   }

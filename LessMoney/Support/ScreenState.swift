@@ -20,18 +20,19 @@ extension ScreenID {
     switch self {
     case .spending, .entry, .entryChanged,
       .entryUnplaced, .entryUnsaved,
-      .spendingPreparing,
+      .spendingPreparing, .spendingAsking,
       .transactionsCounted,
       .transactionsIn:
       .months
     case .spendingCurrencies:
       .currencies
-    case .recurring:
+    case .recurring, .recurringAsking:
       .repeating
     case .recurringLate:
       .late
     case .overview, .overviewOpen,
-      .transactions, .transactionsRange:
+      .transactions, .transactionsRange,
+      .transactionsAsking:
       .everyKind
     case .overviewGaps, .overviewStale:
       .gaps
@@ -122,6 +123,8 @@ extension ScreenID {
       .bankAsking, .transactionsProblem,
       .spendingPreparing, .spendingSignIn,
       .spendingFailed, .recurringLate,
+      .spendingAsking, .recurringAsking,
+      .transactionsAsking,
     ]
     return linked.contains(self)
   }
@@ -148,7 +151,9 @@ extension ScreenID {
   private var result: SyncResult {
     switch self {
     case .bankAsking, .overviewAsking,
-      .bankLinked, .overviewUnasked:
+      .bankLinked, .overviewUnasked,
+      .spendingAsking, .recurringAsking,
+      .transactionsAsking:
       .done
     case .spendingPreparing:
       .preparing
@@ -193,6 +198,8 @@ extension ScreenID {
     }
     let asking: [Self] = [
       .bankAsking, .overviewAsking,
+      .spendingAsking, .recurringAsking,
+      .transactionsAsking,
     ]
     defaults.set(
       self == .overviewUnasked,

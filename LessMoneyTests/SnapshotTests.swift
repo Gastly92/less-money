@@ -4,6 +4,7 @@ import XCTest
 /// A picture of every screen (`ScreenID`) in
 /// each look (see `Looks`), set up by
 /// `TestScreens`. `main` and `transactions`
+/// (`transactionsAsking` is the same list)
 /// have no light picture: iOS draws the
 /// glass of the tab bar and the search
 /// icon a shade different there now and
@@ -18,6 +19,7 @@ final class SnapshotTests: XCTestCase {
     }
     let varying: [ScreenID] = [
       .main, .transactions,
+      .transactionsAsking,
     ]
     for screen in ScreenID.allCases {
       let page = try TestScreens.page(screen)

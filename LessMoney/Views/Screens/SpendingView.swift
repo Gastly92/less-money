@@ -34,11 +34,8 @@ struct SpendingView: View {
       BankNotice(defaults: defaults)
       if !entries.isEmpty {
         Section {
-          Group {
-            spans
-            strips(spending)
-          }
-          .boxed("bars")
+          spans
+          strips(spending)
         }
         totals(spending.periods[chosen])
       }
@@ -64,6 +61,7 @@ struct SpendingView: View {
     .onChange(of: span) {
       chosen = 0
     }
+    .boxed("bars")
   }
 
   /// The bars, for each currency.
@@ -85,6 +83,7 @@ struct SpendingView: View {
           chosen: $chosen
         )
       }
+      .boxed("bars")
     }
   }
 
@@ -93,10 +92,7 @@ struct SpendingView: View {
     _ period: Spending.Period
   ) -> some View {
     Section {
-      Group {
-        placed(period)
-      }
-      .boxed("totals")
+      placed(period)
     } header: {
       Text(period.name)
         .textCase(nil)
@@ -120,6 +116,7 @@ struct SpendingView: View {
       period.tally.income,
       opens: Ledger.Filter(period, .income)
     )
+    .boxed("totals")
     row(
       "Total spend",
       period.tally.spent,
@@ -127,12 +124,14 @@ struct SpendingView: View {
         period, .spending
       )
     )
+    .boxed("totals")
     SumRow(
       Text("Difference"),
       sums: period.tally.difference,
       isStale: false,
       chevron: .hidden
     )
+    .boxed("totals")
   }
 
   /// What's in no total, as Plaid's
@@ -146,21 +145,18 @@ struct SpendingView: View {
       + tally.unplacedOut
     if !money.isEmpty {
       Section {
-        Group {
-          unplaced(
-            "Money in",
-            tally.unplacedIn,
-            period,
-            .moneyIn
-          )
-          unplaced(
-            "Money out",
-            tally.unplacedOut,
-            period,
-            .moneyOut
-          )
-        }
-        .boxed("unplaced")
+        unplaced(
+          "Money in",
+          tally.unplacedIn,
+          period,
+          .moneyIn
+        )
+        unplaced(
+          "Money out",
+          tally.unplacedOut,
+          period,
+          .moneyOut
+        )
       } header: {
         Text("Unclassified")
       } footer: {
@@ -189,6 +185,7 @@ struct SpendingView: View {
           period, .unclassified, flow
         )
       )
+      .boxed("unplaced")
     }
   }
 

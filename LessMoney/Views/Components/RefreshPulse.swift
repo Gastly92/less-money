@@ -159,8 +159,8 @@ private struct BoxRow: View {
   }
 }
 
-/// Rows of the box named `box`. The list
-/// draws their background itself, tap
+/// A row of the box named `box`. The list
+/// draws its background itself, tap
 /// highlight included, but while a
 /// refresh runs.
 private struct Boxed: ViewModifier {
@@ -219,8 +219,10 @@ extension View {
     modifier(RefreshPulse(defaults))
   }
 
-  /// These rows are in the box named
-  /// `box`: one name for each section.
+  /// This row is in the box named `box`:
+  /// one name for each section. On each
+  /// row, as on several at once (a
+  /// `ForEach`) only one is reported.
   func boxed(_ box: String) -> some View {
     modifier(Boxed(box))
   }

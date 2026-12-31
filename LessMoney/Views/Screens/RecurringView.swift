@@ -82,8 +82,8 @@ struct RecurringView: View {
               .foregroundStyle(.orange)
           }
         }
+        .boxed("upcoming")
       }
-      .boxed("upcoming")
     } header: {
       Text("Next 30 days")
     } footer: {
@@ -107,8 +107,8 @@ struct RecurringView: View {
           Text(item.cadence.title)
           Text("Last \(last), next \(next)")
         }
+        .boxed("active")
       }
-      .boxed("active")
     } header: {
       Text("Repeating")
     } footer: {
@@ -130,8 +130,8 @@ struct RecurringView: View {
         RecurringRow(item) {
           Text("Last \(last)")
         }
+        .boxed("stopped")
       }
-      .boxed("stopped")
     } header: {
       Text("May have stopped")
     } footer: {
