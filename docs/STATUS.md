@@ -41,6 +41,8 @@ work:
   and nothing moves; the pull shows no
   scroll bar; removing the token asks
   first.
+- The overview: a tap on a kind opens it
+  to its accounts, and another closes it.
 - Recurring, on real data: is each one
   under Repeating right, is one missing
   (most likely a bill whose amount

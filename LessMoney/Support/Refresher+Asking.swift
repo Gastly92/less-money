@@ -129,7 +129,11 @@ extension Refresher {
         !Task.isCancelled
       else { return }
       later += wait
-      await run(in: context, now: later)
+      await run(
+        in: context,
+        now: later,
+        quietly: true
+      )
       warn(after: ask, setup: begun)
       synced?(later)
     }
@@ -149,7 +153,9 @@ extension Refresher {
     forgetAsking()
     note(.asking)
     let first = Task {
-      await run(in: context, now: now)
+      await run(
+        in: context, now: now, quietly: true
+      )
     }
     // In a task of its own, as the first
     // refresh is: if this one is
@@ -217,15 +223,6 @@ extension Refresher {
         true, forKey: SyncResult.unaskedKey
       )
     }
-  }
-
-  /// Records where a refresh stands, or
-  /// that it's over.
-  func note(_ phase: AskPhase?) {
-    defaults.set(
-      phase?.rawValue,
-      forKey: AskPhase.key
-    )
   }
 
   /// A call that fails counts as a bank

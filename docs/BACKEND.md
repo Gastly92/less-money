@@ -414,7 +414,9 @@ main screen says so (`RefreshNote`), as
 does the Bank screen's button; for one
 that asks the banks, until they answer
 and the first sync ends, and nothing
-through the syncs that follow. If a
+through the syncs that follow, unless
+the user refreshes or opens the app
+meanwhile. If a
 bank was asked, it syncs again 5, 15, 30
 and 60 seconds after the answer, saying
 nothing meanwhile, and stops if a
