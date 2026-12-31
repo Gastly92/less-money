@@ -12,7 +12,8 @@ final class SpendingTests: XCTestCase {
       app.bar("Overview").appears()
     )
     for name in [
-      "Spending", "Transactions", "Overview",
+      "Spending", "Recurring",
+      "Transactions", "Overview",
     ] {
       tabs[name].tap()
       XCTAssertTrue(app.bar(name).appears())

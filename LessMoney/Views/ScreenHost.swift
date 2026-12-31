@@ -102,6 +102,13 @@ struct ScreenHost: View {
           defaults: refresher.defaults
         )
       }
+    case .recurring, .recurringLate,
+      .recurringEmpty:
+      NavigationStack {
+        RecurringView(
+          defaults: refresher.defaults
+        )
+      }
     case .entry, .entryChanged,
       .entryUnplaced, .entryUnsaved,
       .entryGone:

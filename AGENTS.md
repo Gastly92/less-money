@@ -50,6 +50,9 @@ uploading) runs in CI.
   Transactions screen (every one, by
   name, account, period or dates,
   amount, and how it counts; `Ledger`),
+  the Recurring screen (what repeats, and
+  what's expected in the next 30 days;
+  `Recurring`),
   each a tab (`MainView`), the Home
   Screen widget, and Plaid Sandbox banks
   synced from the backend (the
