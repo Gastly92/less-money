@@ -64,6 +64,7 @@ struct WidgetSettingsView: View {
       }
     }
     .navigationTitle("Widget")
+    .navigationBarTitleDisplayMode(.inline)
   }
 
   private var settings: some View {

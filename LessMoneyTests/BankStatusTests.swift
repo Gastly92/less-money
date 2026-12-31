@@ -146,6 +146,35 @@ final class BankStatusTests: XCTestCase {
     }
   }
 
+  /// What went wrong waits for a refresh
+  /// under way, which may put it right; a
+  /// sign-in doesn't.
+  func testNoProblemWhileRefreshing() {
+    for (phase, isShown) in [
+      "refreshing": false, "asking": false,
+      "asked": true, "": true,
+    ] {
+      let status = BankStatus(
+        banks: [],
+        accounts: [],
+        result: "failed",
+        unasked: true,
+        phase: phase
+      )
+      XCTAssertEqual(
+        status.alert != nil, isShown
+      )
+    }
+    let stuck = BankStatus(
+      banks: [bank("b0", signIn: true)],
+      accounts: [],
+      result: "failed",
+      phase: "refreshing"
+    )
+    XCTAssertNotNil(stuck.alert)
+    XCTAssertNil(stuck.problem)
+  }
+
   func testLastRefresh() {
     let never = BankStatus(
       banks: [],

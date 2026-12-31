@@ -112,7 +112,7 @@ final class CountedTests: XCTestCase,
         counted(
           transfer, "WIRE", isIn: isIn
         ),
-        .unclassified
+        isIn ? .income : .unclassified
       )
     }
     let out = "TRANSFER_OUT"
@@ -123,9 +123,29 @@ final class CountedTests: XCTestCase,
       counted(out, "WITHDRAWAL"), .spending
     )
     XCTAssertEqual(
-      counted("TRANSFER_IN", "DEPOSIT"),
-      .unclassified
+      counted(
+        "TRANSFER_IN", "DEPOSIT", isIn: true
+      ),
+      .income
     )
+  }
+
+  /// Money in that isn't placed is income,
+  /// but on a card or loan, where it may
+  /// be a refund or a payment.
+  func testUnplacedMoneyIn() {
+    for category in [nil, "OTHER"] {
+      XCTAssertEqual(
+        counted(category, isIn: true),
+        .income
+      )
+      XCTAssertEqual(
+        counted(
+          category, isIn: true, isDebt: true
+        ),
+        .unclassified
+      )
+    }
   }
 
   func testUnplaced() {

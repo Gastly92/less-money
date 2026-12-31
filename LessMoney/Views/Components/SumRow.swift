@@ -4,17 +4,19 @@ import SwiftUI
 /// currency: a kind of account on the
 /// overview, with a chevron that turns
 /// down while its accounts show, or Net
-/// cash, which opens nothing and is
-/// larger. Marked when
-/// a balance in the sums is out of date,
-/// as its account is (`AccountRow`).
+/// cash, which opens nothing and shows its
+/// mood. Marked when a balance in the sums
+/// is out of date, as its account is
+/// (`AccountRow`).
 struct SumRow: View {
   /// The chevron: pointing right, turned
   /// down while the row's accounts show,
   /// or unseen in a row that opens
   /// nothing, kept so amounts line up.
+  /// None in a link, as the list draws
+  /// its own.
   enum Chevron {
-    case closed, open, hidden
+    case closed, open, hidden, link
   }
 
   @Environment(\.dynamicTypeSize)
@@ -23,21 +25,20 @@ struct SumRow: View {
   private let sums: [Overview.Sum]
   private let isStale: Bool
   private let chevron: Chevron
-  /// Larger, to stand out: Net cash.
-  private let isTotal: Bool
+  private let mood: Overview.Mood?
 
   init(
     _ title: Text,
     sums: [Overview.Sum],
     isStale: Bool,
     chevron: Chevron,
-    isTotal: Bool = false
+    mood: Overview.Mood? = nil
   ) {
     self.title = title
     self.sums = sums
     self.isStale = isStale
     self.chevron = chevron
-    self.isTotal = isTotal
+    self.mood = mood
   }
 
   var body: some View {
@@ -47,31 +48,36 @@ struct SumRow: View {
         name
           .fullWidth(.leading)
         amounts
-          .font(
-            isTotal ? .title3.bold() : .body
-          )
           .layoutPriority(1)
       }
-      Image(systemName: "chevron.right")
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(.tertiary)
-        .rotationEffect(
-          .degrees(chevron == .open ? 90 : 0)
-        )
-        .opacity(chevron == .hidden ? 0 : 1)
-        .accessibilityHidden(true)
+      if chevron != .link {
+        arrow
+      }
     }
+  }
+
+  private var arrow: some View {
+    Image(systemName: "chevron.right")
+      .font(.footnote.weight(.semibold))
+      .foregroundStyle(.tertiary)
+      .rotationEffect(
+        .degrees(chevron == .open ? 90 : 0)
+      )
+      .opacity(chevron == .hidden ? 0 : 1)
+      .accessibilityHidden(true)
   }
 
   /// The title, over the mark for an
   /// out-of-date balance.
   private var name: some View {
     VStack(alignment: .leading, spacing: 2) {
-      title
-        .font(
-          isTotal
-            ? .title3.bold() : .headline
-        )
+      HStack(spacing: 6) {
+        title
+        if let mood {
+          MoneyBag(mood)
+        }
+      }
+      .font(.headline)
       if isStale {
         Label(
           "Out of date",

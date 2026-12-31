@@ -98,7 +98,7 @@ extension ScreenID {
     case .entryChanged:
       SeedData.changed
     case .entryUnplaced:
-      "check"
+      SeedData.credit
     default:
       "market"
     }

@@ -17,8 +17,6 @@ struct SpendingView: View {
   @State private var span: Spending.Span
   /// How many periods back shows.
   @State private var chosen: Int
-  /// The transactions a tap asked for.
-  @State private var shown: Ledger.Filter?
   /// How the last refresh went.
   private let defaults: UserDefaults
 
@@ -26,7 +24,6 @@ struct SpendingView: View {
     self.defaults = defaults
     _span = State(initialValue: .month)
     _chosen = State(initialValue: 0)
-    _shown = State(initialValue: nil)
   }
 
   var body: some View {
@@ -37,8 +34,11 @@ struct SpendingView: View {
       BankNotice(defaults: defaults)
       if !entries.isEmpty {
         Section {
-          spans
-          strips(spending)
+          Group {
+            spans
+            strips(spending)
+          }
+          .boxed("bars")
         }
         totals(spending.periods[chosen])
       }
@@ -49,12 +49,9 @@ struct SpendingView: View {
       }
     }
     .navigationTitle("Spending")
-    .refreshNote(defaults)
-    .navigationDestination(item: $shown) {
-      TransactionsView(
-        defaults: defaults, filter: $0
-      )
-    }
+    .navigationBarTitleDisplayMode(.inline)
+    .refreshPulse(defaults)
+    .opensLedger(defaults)
   }
 
   private var spans: some View {
@@ -96,26 +93,10 @@ struct SpendingView: View {
     _ period: Spending.Period
   ) -> some View {
     Section {
-      row(
-        "Income",
-        period.tally.income,
-        opens: Ledger.Filter(
-          period, .income
-        )
-      )
-      row(
-        "Total spend",
-        period.tally.spent,
-        opens: Ledger.Filter(
-          period, .spending
-        )
-      )
-      SumRow(
-        Text("Difference"),
-        sums: period.tally.difference,
-        isStale: false,
-        chevron: .hidden
-      )
+      Group {
+        placed(period)
+      }
+      .boxed("totals")
     } header: {
       Text(period.name)
         .textCase(nil)
@@ -130,6 +111,30 @@ struct SpendingView: View {
     unplaced(period)
   }
 
+  @ViewBuilder
+  private func placed(
+    _ period: Spending.Period
+  ) -> some View {
+    row(
+      "Income",
+      period.tally.income,
+      opens: Ledger.Filter(period, .income)
+    )
+    row(
+      "Total spend",
+      period.tally.spent,
+      opens: Ledger.Filter(
+        period, .spending
+      )
+    )
+    SumRow(
+      Text("Difference"),
+      sums: period.tally.difference,
+      isStale: false,
+      chevron: .hidden
+    )
+  }
+
   /// What's in no total, as Plaid's
   /// category doesn't say what it is.
   @ViewBuilder
@@ -141,28 +146,21 @@ struct SpendingView: View {
       + tally.unplacedOut
     if !money.isEmpty {
       Section {
-        if !tally.unplacedIn.isEmpty {
-          row(
+        Group {
+          unplaced(
             "Money in",
             tally.unplacedIn,
-            opens: Ledger.Filter(
-              period,
-              .unclassified,
-              .moneyIn
-            )
+            period,
+            .moneyIn
           )
-        }
-        if !tally.unplacedOut.isEmpty {
-          row(
+          unplaced(
             "Money out",
             tally.unplacedOut,
-            opens: Ledger.Filter(
-              period,
-              .unclassified,
-              .moneyOut
-            )
+            period,
+            .moneyOut
           )
         }
+        .boxed("unplaced")
       } header: {
         Text("Unclassified")
       } footer: {
@@ -175,6 +173,25 @@ struct SpendingView: View {
     }
   }
 
+  /// One way's row, if there's any.
+  @ViewBuilder
+  private func unplaced(
+    _ title: LocalizedStringKey,
+    _ sums: [Overview.Sum],
+    _ period: Spending.Period,
+    _ flow: Ledger.Flow
+  ) -> some View {
+    if !sums.isEmpty {
+      row(
+        title,
+        sums,
+        opens: Ledger.Filter(
+          period, .unclassified, flow
+        )
+      )
+    }
+  }
+
   /// A total, which a tap opens to its
   /// transactions.
   private func row(
@@ -182,17 +199,14 @@ struct SpendingView: View {
     _ sums: [Overview.Sum],
     opens list: Ledger.Filter
   ) -> some View {
-    Button {
-      shown = list
-    } label: {
+    NavigationLink(value: list) {
       SumRow(
         Text(title),
         sums: sums,
         isStale: false,
-        chevron: .closed
+        chevron: .link
       )
     }
-    .tint(Color.primary)
   }
 
   private var empty: some View {

@@ -27,6 +27,8 @@ struct OverviewView: View {
   /// A bank couldn't be asked for its
   /// newest transactions.
   @AppStorage private var unasked: Bool
+  /// Where a refresh stands.
+  @AppStorage private var phase: String
   /// The kinds whose accounts show.
   @State private var open: Set<AccountKind>
   private let refresher: Refresher
@@ -47,6 +49,11 @@ struct OverviewView: View {
       SyncResult.unaskedKey,
       store: refresher.defaults
     )
+    _phase = AppStorage(
+      wrappedValue: "",
+      AskPhase.key,
+      store: refresher.defaults
+    )
   }
 
   var body: some View {
@@ -57,7 +64,8 @@ struct OverviewView: View {
       banks: banks,
       accounts: accounts,
       result: result,
-      unasked: unasked
+      unasked: unasked,
+      phase: phase
     )
     List {
       if let alert = status.alert {
@@ -70,18 +78,7 @@ struct OverviewView: View {
         notes(overview.notes)
       }
       if !overview.recent.isEmpty {
-        Section("Recent activity") {
-          ForEach(overview.recent) {
-            EntryRow(entry: $0)
-          }
-          NavigationLink(
-            "All transactions",
-            destination: TransactionsView(
-              defaults: refresher.defaults,
-              filter: Ledger.Filter(now: now)
-            )
-          )
-        }
+        recent(overview.recent)
       }
     }
     // A pull made the bar flash at the
@@ -98,7 +95,28 @@ struct OverviewView: View {
       }
     }
     .navigationTitle("Overview")
-    .refreshNote(refresher.defaults)
+    .navigationBarTitleDisplayMode(.inline)
+    .refreshPulse(refresher.defaults)
+    .opensLedger(refresher.defaults)
+  }
+
+  /// The latest transactions, and a way
+  /// to all of them.
+  private func recent(
+    _ entries: [Entry]
+  ) -> some View {
+    Section("Recent activity") {
+      Group {
+        ForEach(entries) {
+          EntryRow(entry: $0)
+        }
+        NavigationLink(
+          "All transactions",
+          value: Ledger.Filter(now: now)
+        )
+      }
+      .boxed("recent")
+    }
   }
 
   /// A bank that wants its sign-in, or a
@@ -116,6 +134,7 @@ struct OverviewView: View {
         )
         .foregroundStyle(.orange)
       }
+      .boxed("alert")
     }
   }
 
@@ -131,6 +150,7 @@ struct OverviewView: View {
         )
         .font(.footnote)
       }
+      .boxed("notes")
     }
   }
 
@@ -148,29 +168,24 @@ struct OverviewView: View {
       ForEach(overview.cash) { group in
         rows(group)
       }
+      .boxed("sums")
       if let net = overview.netCash {
         SumRow(
           Text("Net cash"),
           sums: net,
           isStale: overview.isCashStale,
           chevron: .hidden,
-          isTotal: true
+          mood: overview.mood
         )
-        .listRowBackground(highlight)
+        .boxed(
+          "sums", fill: overview.mood?.glow
+        )
       }
       ForEach(overview.others) { group in
         rows(group)
       }
+      .boxed("sums")
     }
-  }
-
-  /// A row's own background with a touch
-  /// of the app's tint.
-  private var highlight: some View {
-    Color(.secondarySystemGroupedBackground)
-      .overlay(
-        Color.accentColor.opacity(0.12)
-      )
   }
 
   /// A kind's sum, which a tap opens to

@@ -41,28 +41,22 @@ struct TransactionsView: View {
     List {
       BankNotice(defaults: defaults)
       Section {
-        filters
+        Group {
+          filters
+        }
+        .boxed("filters")
       }
       amounts
       Section {
-        if ledger.entries.isEmpty {
-          Text(ledger.note)
-            .foregroundStyle(.secondary)
+        Group {
+          rows(ledger)
         }
-        ForEach(ledger.entries) { entry in
-          // By value: still open once a
-          // choice takes it off the list.
-          NavigationLink(
-            value: entry.sourceID
-          ) {
-            EntryRow(entry: entry)
-          }
-          .testID("bankText")
-        }
+        .boxed("entries")
       }
     }
     .navigationTitle("Transactions")
-    .refreshNote(defaults)
+    .navigationBarTitleDisplayMode(.inline)
+    .refreshPulse(defaults)
     .navigationDestination(
       for: String.self
     ) {
@@ -76,6 +70,26 @@ struct TransactionsView: View {
       prompt: "Name"
     )
     .scrollDismissesKeyboard(.interactively)
+  }
+
+  @ViewBuilder
+  private func rows(
+    _ ledger: Ledger
+  ) -> some View {
+    if ledger.entries.isEmpty {
+      Text(ledger.note)
+        .foregroundStyle(.secondary)
+    }
+    ForEach(ledger.entries) { entry in
+      // By value: still open once a choice
+      // takes it off the list.
+      NavigationLink(
+        value: entry.sourceID
+      ) {
+        EntryRow(entry: entry)
+      }
+      .testID("bankText")
+    }
   }
 
   @ViewBuilder
@@ -141,8 +155,11 @@ struct TransactionsView: View {
   /// they count.
   private var amounts: some View {
     Section {
-      amount("At least", $filter.least)
-      amount("At most", $filter.most)
+      Group {
+        amount("At least", $filter.least)
+        amount("At most", $filter.most)
+      }
+      .boxed("amounts")
     } header: {
       Text("Amount")
     } footer: {
@@ -163,6 +180,25 @@ struct TransactionsView: View {
       TextField("Any", text: text)
         .keyboardType(.decimalPad)
         .multilineTextAlignment(.trailing)
+    }
+  }
+}
+
+extension View {
+  /// Opens a `Ledger.Filter` a link holds
+  /// as its transactions. By value, as
+  /// their rows open: a list pushed any
+  /// other way loses its place when a row
+  /// in it is.
+  func opensLedger(
+    _ defaults: UserDefaults
+  ) -> some View {
+    navigationDestination(
+      for: Ledger.Filter.self
+    ) {
+      TransactionsView(
+        defaults: defaults, filter: $0
+      )
     }
   }
 }

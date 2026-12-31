@@ -38,7 +38,13 @@ final class SpendingFilterTests: XCTestCase,
   /// refunds.
   func testDirectionMatchesTotal() throws {
     let all = try synced([
-      row("a", "120", "26-01-05", nil),
+      row(
+        "a",
+        "120",
+        "26-01-05",
+        nil,
+        on: "c0"
+      ),
       row("b", "-60", "26-01-05", nil),
       row("c", "-9", "26-01-05", "TRAVEL"),
       row("d", "4", "26-01-05", "TRAVEL"),

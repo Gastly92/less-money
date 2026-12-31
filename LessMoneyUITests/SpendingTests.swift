@@ -130,10 +130,10 @@ final class SpendingTests: XCTestCase {
     // Past the filters.
     app.swipeUp()
     XCTAssertTrue(
-      app.row("Check Deposit").appears()
+      app.row("Statement Credit").appears()
     )
     XCTAssertFalse(app.row("Wire").exists)
-    app.row("Check Deposit").tap()
+    app.row("Statement Credit").tap()
     let one = app.bar("Transaction")
     XCTAssertTrue(one.appears())
     XCTAssertTrue(
@@ -146,7 +146,7 @@ final class SpendingTests: XCTestCase {
       app.bar("Transactions").appears()
     )
     XCTAssertTrue(
-      app.row("Check Deposit").appears()
+      app.row("Statement Credit").appears()
     )
     back.tap()
     XCTAssertTrue(

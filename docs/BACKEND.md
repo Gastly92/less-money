@@ -224,14 +224,23 @@ three banks linked before keep theirs.
 
 How the Spending screen (0.9.0) counts a
 transaction (`Counted`), agreed with the
-maintainer on 2026-12-29. By Plaid's v2
+maintainer on 2026-12-29 and, for money
+in it doesn't place, 2026-12-31. By
+Plaid's v2
 category; a name starting with `_` is
 both `TRANSFER_IN_...` and
 `TRANSFER_OUT_...`:
 
 - Income: money in under `INCOME`, and
   through payment apps
-  (`TRANSFER_IN_TRANSFER_IN_FROM_APPS`).
+  (`TRANSFER_IN_TRANSFER_IN_FROM_APPS`);
+  and money in that would be Unclassified
+  below, such as a check, unless it's on
+  a card or loan account, where it may be
+  a refund or a payment. A move from the
+  user's own account that Plaid doesn't
+  recognize counts too, until it's set to
+  Ignored.
 - Spending: every category not named
   here, `LOAN_PAYMENTS` (mortgage, car,
   student) included; cash withdrawals
@@ -409,9 +418,10 @@ on Refresh now and from the widget's
 refresh button it also calls `refresh`,
 at the same time as its first sync, so
 Plaid fetches the banks' newest. While a
-refresh runs, the navigation bar of each
-main screen says so (`RefreshNote`), as
-does the Bank screen's button; for one
+refresh runs, a pulse of light goes
+around the boxes of each main screen's
+list (`RefreshPulse`), and the
+Bank screen's button says so; for one
 that asks the banks, until they answer
 and the first sync ends, and nothing
 through the syncs that follow, unless
@@ -450,8 +460,14 @@ closed: out of the balances and sums,
 its transactions still shown.
 If
 the backend can't be reached or says a
-bank is unavailable, what's saved stays
-and the screen says the refresh failed;
+bank is unavailable, `Refresher` tries
+again after 1, 3 and 6 seconds
+(`retries`; also asking the banks), since
+coming back to the app often finds the
+network not there yet. If all fail,
+what's saved stays
+and the screen says the refresh failed,
+but not while another runs;
 while Plaid is still getting a new
 bank's transactions, the screen says so
 and to refresh again in a minute; a

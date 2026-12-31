@@ -6,6 +6,9 @@ import SwiftData
 extension SeedData {
   /// The one the user chose to ignore.
   nonisolated static let changed = "concert"
+  /// Money in on the card that Plaid gave
+  /// no category.
+  nonisolated static let credit = "credit"
 
   /// Marks it, where a sample has it.
   static func ignoreChanged(
@@ -27,7 +30,8 @@ extension SeedData {
     page(
       "bank",
       accounts: [checking, creditCard],
-      added: latest(now) + moved(now)
+      added: latest(now) + unplaced(now)
+        + moved(now)
         + (1...4).flatMap {
           month($0, before: now)
         }
@@ -103,11 +107,27 @@ extension SeedData {
         "INCOME",
         "SALARY"
       ),
+    ]
+  }
+
+  /// Today's, that Plaid's categories
+  /// don't place.
+  private static func unplaced(
+    _ now: Date
+  ) -> [JSON] {
+    [
       entry(
         "check",
         on: "chk",
         "Check Deposit",
         amount: "120.00",
+        day: day(0, before: now)
+      ),
+      entry(
+        credit,
+        on: "card",
+        "Statement Credit",
+        amount: "25.00",
         day: day(0, before: now)
       ),
       entry(

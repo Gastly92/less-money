@@ -7,28 +7,33 @@ import XCTest
 @MainActor
 final class SpendingTests: XCTestCase,
   SpendingTesting {
-  /// Refunds lower spending; what isn't
-  /// placed is in no total; the last and
+  /// Refunds lower spending; money in that
+  /// isn't placed is income, but on a card,
+  /// and money out that isn't, are in no
+  /// total; the last and
   /// first day of a month fall in it.
   func testTotals() throws {
     let made = try spending(synced([
       row("a", "100", "26-01-01", "INCOME"),
       row("b", "-30", "26-01-31", "TRAVEL"),
       row("c", "10", "26-01-02", "TRAVEL"),
-      row("d", "7", "26-01-02", nil),
+      row(
+        "d", "7", "26-01-02", nil, on: "c0"
+      ),
+      row("g", "2", "26-01-02", nil),
       row("e", "-8", "26-01-02", nil),
       row("f", "-50", "25-12-31", "TRAVEL"),
     ]))
     XCTAssertEqual(made.currencies, ["USD"])
     let month = made.periods[0].tally
     XCTAssertEqual(
-      amounts(month.income), [100]
+      amounts(month.income), [102]
     )
     XCTAssertEqual(
       amounts(month.spent), [20]
     )
     XCTAssertEqual(
-      amounts(month.difference), [80]
+      amounts(month.difference), [82]
     )
     XCTAssertEqual(
       amounts(month.unplacedIn), [7]

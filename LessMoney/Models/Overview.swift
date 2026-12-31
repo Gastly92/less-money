@@ -30,6 +30,12 @@ struct Overview {
     var id: AccountKind { kind }
   }
 
+  /// How Net cash looks: more held than
+  /// owed, or less.
+  enum Mood {
+    case rich, broke
+  }
+
   /// A balance older than this is out of
   /// date: three days.
   static let staleAfter: TimeInterval =
@@ -102,6 +108,21 @@ struct Overview {
   /// Whether no kind has an open account.
   var isEmpty: Bool {
     cash.isEmpty && others.isEmpty
+  }
+
+  /// Net cash's mood, if every currency
+  /// agrees and none is even.
+  var mood: Mood? {
+    let amounts = (netCash ?? [])
+      .map(\.amount)
+    if amounts.isEmpty {
+      return nil
+    }
+    if amounts.allSatisfy({ $0 > 0 }) {
+      return .rich
+    }
+    return amounts.allSatisfy { $0 < 0 }
+      ? .broke : nil
   }
 
   /// Whether a balance in Net cash is out
