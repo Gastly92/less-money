@@ -1,12 +1,12 @@
 import XCTest
 
 /// The widget's settings: reached from the
-/// overview, and a failed change stays
+/// Settings, and a failed change stays
 /// reported.
 final class WidgetTests: XCTestCase {
   @MainActor
-  func testOverviewOpensWidgetSettings() {
-    let app = App.show(.overview)
+  func testSettingsOpensWidget() {
+    let app = App.show(.settings)
     let link = app.button("Widget")
     XCTAssertTrue(link.appears())
     link.tap()

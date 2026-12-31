@@ -4,7 +4,8 @@ import SwiftUI
 /// currency: a kind of account on the
 /// overview, with a chevron that turns
 /// down while its accounts show, or Net
-/// cash, which opens nothing. Marked when
+/// cash, which opens nothing and is
+/// larger. Marked when
 /// a balance in the sums is out of date,
 /// as its account is (`AccountRow`).
 struct SumRow: View {
@@ -22,17 +23,21 @@ struct SumRow: View {
   private let sums: [Overview.Sum]
   private let isStale: Bool
   private let chevron: Chevron
+  /// Larger, to stand out: Net cash.
+  private let isTotal: Bool
 
   init(
     _ title: Text,
     sums: [Overview.Sum],
     isStale: Bool,
-    chevron: Chevron
+    chevron: Chevron,
+    isTotal: Bool = false
   ) {
     self.title = title
     self.sums = sums
     self.isStale = isStale
     self.chevron = chevron
+    self.isTotal = isTotal
   }
 
   var body: some View {
@@ -42,6 +47,9 @@ struct SumRow: View {
         name
           .fullWidth(.leading)
         amounts
+          .font(
+            isTotal ? .title3.bold() : .body
+          )
           .layoutPriority(1)
       }
       Image(systemName: "chevron.right")
@@ -60,7 +68,10 @@ struct SumRow: View {
   private var name: some View {
     VStack(alignment: .leading, spacing: 2) {
       title
-        .font(.headline)
+        .font(
+          isTotal
+            ? .title3.bold() : .headline
+        )
       if isStale {
         Label(
           "Out of date",

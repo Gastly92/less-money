@@ -40,10 +40,11 @@ BankView.swift
   if kept {
   token = ""
   refresh()
-  saved = refresher.pairing?.address
+  isSaved = refresher.pairing != nil
+  isRemoving = true
   private func removeToken() {
   refresher.removeToken()
-  saved = nil
+  isSaved = false
   private func refresh() {
   Task {
   await refresher.run(

@@ -47,6 +47,12 @@ final class Refresher {
   /// That refresh's work. Cancelled when
   /// the task that began it is.
   var session: Task<Void, Never>?
+  /// Where asking the banks stands.
+  private var ask: AskPhase?
+  /// How many refreshes the user waits
+  /// for are under way: all but those
+  /// that follow asking the banks.
+  private var shown = 0
   /// Goes up each time the token is saved
   /// or removed.
   private(set) var setup = 0
@@ -76,9 +82,9 @@ final class Refresher {
     self.transport = transport
     self.waits = waits
     self.pause = pause
-    // No refresh on demand is under way
-    // yet: a phase left by an app that
-    // was closed mid-ask is stale.
+    // No refresh is under way yet: a
+    // phase left by an app that was
+    // closed during one is stale.
     defaults.removeObject(
       forKey: AskPhase.key
     )
@@ -171,9 +177,33 @@ final class Refresher {
     defaults.removeObject(
       forKey: SyncResult.unaskedKey
     )
-    defaults.removeObject(
-      forKey: AskPhase.key
-    )
+    note(nil)
+  }
+
+  /// Records where asking the banks
+  /// stands, or that it's over.
+  func note(_ phase: AskPhase?) {
+    ask = phase
+    show()
+  }
+
+  /// Tells the screens where a refresh
+  /// stands: what asking the banks is at,
+  /// but refreshing while the user waits
+  /// for one, even among those that
+  /// follow with nothing said. Nothing
+  /// once the token is removed.
+  private func show() {
+    var phase = ask
+    if shown > 0, ask != .asking,
+      pairing != nil {
+      phase = .refreshing
+    }
+    let key = AskPhase.key
+    let now = phase?.rawValue
+    if defaults.string(forKey: key) != now {
+      defaults.set(now, forKey: key)
+    }
   }
 
   /// Fetches and stores every linked bank's
@@ -183,11 +213,21 @@ final class Refresher {
   /// changed since it began: then it
   /// waits for it and starts afresh. A
   /// refresh runs to its end whatever
-  /// happens to the task that asked.
+  /// happens to the task that asked. The
+  /// screens say one is under way until
+  /// it ends, unless asked for `quietly`.
   func run(
     in context: ModelContext,
-    now: Date
+    now: Date,
+    quietly: Bool = false
   ) async {
+    let count = quietly ? 0 : 1
+    shown += count
+    show()
+    defer {
+      shown -= count
+      show()
+    }
     while let running = current {
       await running.job.value
       if running.setup == setup {

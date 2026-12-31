@@ -125,10 +125,16 @@ struct ScreenHost: View {
       .overviewUnasked:
       NavigationStack {
         OverviewView(
-          defaults: defaults,
-          writer: writer,
           refresher: refresher,
           open: screen.opened
+        )
+      }
+    case .settings:
+      NavigationStack {
+        SettingsView(
+          defaults: defaults,
+          writer: writer,
+          refresher: refresher
         )
       }
     case .bank, .bankLinked, .bankProblems,

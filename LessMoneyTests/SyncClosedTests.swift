@@ -75,8 +75,8 @@ final class SyncClosedTests: XCTestCase,
     let overview = Overview(
       accounts: all, now: .now
     )
-    let groups = overview.blocks
-      .flatMap(\.groups)
+    let groups = overview.cash
+      + overview.others
     XCTAssertEqual(
       groups.flatMap(\.accounts)
         .map(\.sourceID),

@@ -36,9 +36,10 @@ uploading) runs in CI.
   and a recent-transactions Home Screen
   widget. Plan: `docs/PLAN.md`; the PR
   order: `docs/ROADMAP.md`; what's left
-  and open follow-ups:
+  and what was decided:
   `docs/STATUS.md` (read it first, keep
-  it current). So far: the
+  it current and short: delete what's
+  done). So far: the
   overview (a row per kind with its sum,
   opening to its accounts, Net cash,
   recent activity; `Overview`), the
@@ -53,7 +54,9 @@ uploading) runs in CI.
   the Recurring screen (what repeats, and
   what's expected in the next 30 days;
   `Recurring`),
-  each a tab (`MainView`), the Home
+  and Settings (the Bank and Widget
+  screens), each a tab (`MainView`), the
+  Home
   Screen widget, and Plaid Sandbox banks
   synced from the backend (the
   Bank screen; `Refresher`, `Syncing`,
@@ -71,7 +74,7 @@ uploading) runs in CI.
   (`FeedSync`, `FeedWriter`) on launch
   and after each change, then reloads
   the widget. It shows nothing until
-  turned on in the overview's Widget
+  turned on in the Settings tab's Widget
   screen, which can also hide payees and
   amounts (settings: `@AppStorage` with
   the `UserDefaults` `AppLaunch` passes

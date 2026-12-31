@@ -38,8 +38,8 @@ final class OverviewStaleTests: XCTestCase {
   }
 
   /// A kind with a balance out of date is
-  /// marked, and so is its block, for Net
-  /// cash. An old account with no balance
+  /// marked, and so is Net cash if it's in
+  /// that. An old account with no balance
   /// marks nothing: it's in no sum.
   func testOldBalancesMarkTheirSums() {
     let old = now - Overview.staleAfter - 1
@@ -52,15 +52,20 @@ final class OverviewStaleTests: XCTestCase {
       ],
       now: now
     )
-    let groups = overview.blocks
-      .flatMap(\.groups)
+    let groups = overview.cash
+      + overview.others
     XCTAssertEqual(
       groups.map(\.isStale),
       [false, true, false, false]
     )
-    XCTAssertEqual(
-      overview.blocks.map(\.isStale),
-      [true, false, false]
+    XCTAssertTrue(overview.isCashStale)
+    let loan = Overview(
+      accounts: [
+        account(.checking, 100, asOf: now),
+        account(.loan, 5, asOf: old),
+      ],
+      now: now
     )
+    XCTAssertFalse(loan.isCashStale)
   }
 }

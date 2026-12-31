@@ -49,6 +49,7 @@ struct SpendingView: View {
       }
     }
     .navigationTitle("Spending")
+    .refreshNote(defaults)
     .navigationDestination(item: $shown) {
       TransactionsView(
         defaults: defaults, filter: $0
