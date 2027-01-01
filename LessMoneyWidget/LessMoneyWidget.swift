@@ -10,6 +10,95 @@ import WidgetKit
 struct LessMoneyWidgets: WidgetBundle {
   var body: some Widget {
     RecentWidget()
+    MonthWidget()
+  }
+}
+
+/// What was spent this month, from the same
+/// feed. A tap opens the app.
+struct MonthWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(
+      kind: "MonthSpending",
+      provider: MonthProvider()
+    ) { moment in
+      MonthFace(moment: moment)
+        .containerBackground(
+          .background, for: .widget
+        )
+    }
+    .configurationDisplayName(
+      "Spending this month"
+    )
+    .description(
+      "What you've spent this month in Less Money."
+    )
+    .supportedFamilies([
+      .systemSmall, .systemMedium,
+    ])
+  }
+}
+
+/// The month's face in the size the widget
+/// was added in.
+struct MonthFace: View {
+  @Environment(\.widgetFamily)
+  private var family
+  let moment: FeedMoment
+
+  var body: some View {
+    MonthView(
+      feed: moment.feed,
+      now: moment.date,
+      family: family
+    )
+  }
+}
+
+/// Shows the app's feed, which alone has
+/// the totals. The app reloads the widget
+/// whenever it writes one.
+struct MonthProvider: TimelineProvider {
+  func placeholder(
+    in context: Context
+  ) -> FeedMoment {
+    FeedMoment(
+      date: .now,
+      feed: .sample(at: .now)
+    )
+  }
+
+  func getSnapshot(
+    in context: Context,
+    completion: @escaping (FeedMoment) -> Void
+  ) {
+    let now = Date.now
+    let feed = context.isPreview
+      ? .sample(at: now)
+      : FeedFile.shared.read()
+    completion(
+      FeedMoment(date: now, feed: feed)
+    )
+  }
+
+  func getTimeline(
+    in context: Context,
+    completion: @escaping (
+      Timeline<FeedMoment>
+    ) -> Void
+  ) {
+    let feed = FeedFile.shared.read()
+    let moments = WidgetFeed.redraws(
+      of: feed, from: .now
+    )
+    .map {
+      FeedMoment(date: $0, feed: feed)
+    }
+    completion(
+      Timeline(
+        entries: moments, policy: .never
+      )
+    )
   }
 }
 

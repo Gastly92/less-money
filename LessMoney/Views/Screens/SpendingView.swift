@@ -45,9 +45,7 @@ struct SpendingView: View {
         empty
       }
     }
-    .navigationTitle("Spending")
-    .navigationBarTitleDisplayMode(.inline)
-    .refreshPulse(defaults)
+    .statusTitle("Spending", defaults)
     .opensLedger(defaults)
   }
 
@@ -61,7 +59,6 @@ struct SpendingView: View {
     .onChange(of: span) {
       chosen = 0
     }
-    .boxed("bars")
   }
 
   /// The bars, for each currency.
@@ -83,7 +80,6 @@ struct SpendingView: View {
           chosen: $chosen
         )
       }
-      .boxed("bars")
     }
   }
 
@@ -116,7 +112,6 @@ struct SpendingView: View {
       period.tally.income,
       opens: Ledger.Filter(period, .income)
     )
-    .boxed("totals")
     row(
       "Total spend",
       period.tally.spent,
@@ -124,14 +119,12 @@ struct SpendingView: View {
         period, .spending
       )
     )
-    .boxed("totals")
     SumRow(
       Text("Difference"),
       sums: period.tally.difference,
       isStale: false,
       chevron: .hidden
     )
-    .boxed("totals")
   }
 
   /// What's in no total, as Plaid's
@@ -185,7 +178,6 @@ struct SpendingView: View {
           period, .unclassified, flow
         )
       )
-      .boxed("unplaced")
     }
   }
 

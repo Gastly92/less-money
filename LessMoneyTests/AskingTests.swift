@@ -130,7 +130,7 @@ final class AskingTests: XCTestCase,
         break
       }
     }
-    try await refresher.pulled(
+    try refresher.pulled(
       in: context(), now: now
     )
     await fulfillment(

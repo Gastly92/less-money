@@ -42,9 +42,6 @@ struct LessMoneyApp: App {
         jumpable: launch.jumpable
       )
       .modelContainer(container)
-      .environment(
-        \.isStill, launch.isUITesting
-      )
     case .failure(let error):
       StoreErrorView(
         details: error.localizedDescription

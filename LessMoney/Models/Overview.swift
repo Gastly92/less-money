@@ -204,7 +204,7 @@ struct Overview {
 
   /// Checking minus credit cards: plain
   /// subtraction, per currency.
-  private static func netCash(
+  static func netCash(
     of accounts: [Account]
   ) -> [Sum] {
     var sums: [String: Decimal] = [:]

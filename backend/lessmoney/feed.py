@@ -113,6 +113,33 @@ def newest(rows: list, count: int) -> list:
         reverse=True)[:count]
 
 
+def net_cash(accounts: list) -> list | None:
+    """Checking minus what's owed on
+    credit cards, per currency, A to Z, as
+    the app's overview has it: no account
+    on its own. None if one it comes from
+    has no balance: the sum would pass for
+    a whole one."""
+    sums: dict[str, Decimal] = {}
+    for entry in map(account, accounts):
+        sign = {"checking": 1,
+                "credit": -1}.get(
+            entry["kind"])
+        if sign and entry["balance"] is None:
+            return None
+        if sign:
+            code = entry["currency"] \
+                or "USD"
+            sums[code] = sums.get(
+                code, Decimal(0)
+            ) + sign * Decimal(
+                entry["balance"])
+    return [
+        {"currency": code,
+         "amount": str(sums[code])}
+        for code in sorted(sums)]
+
+
 def page(raw: dict) -> dict:
     """One /transactions/sync page.
     `cursor` is empty while Plaid is

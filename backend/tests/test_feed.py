@@ -225,5 +225,45 @@ class Pages(unittest.TestCase):
                 status)
 
 
+class NetCash(unittest.TestCase):
+    def test_per_currency(self):
+        def one(group, amount, code,
+                sub="checking"):
+            return {
+                "account_id": "x",
+                "type": group,
+                "subtype": sub,
+                "balances": {
+                    "current": amount,
+                    "iso_currency_code":
+                        code}}
+        self.assertEqual(feed.net_cash([
+            one("depository", 10, "USD"),
+            one("credit", 25.5, None),
+            one("depository", 7, "EUR"),
+            one("depository", 99, "USD",
+                "savings"),
+            one("loan", 99, "USD"),
+        ]), [
+            {"currency": "EUR",
+             "amount": "7"},
+            {"currency": "USD",
+             "amount": "-15.5"},
+        ])
+        self.assertEqual(
+            feed.net_cash([]), [])
+        # A missing balance leaves it out,
+        # unless it's in no sum anyway.
+        held = one("depository", 100, "USD")
+        self.assertIsNone(feed.net_cash([
+            held, one("credit", None, "USD"),
+        ]))
+        self.assertEqual(feed.net_cash([
+            held, one("loan", None, "USD"),
+            one("credit", 0, "USD"),
+        ]), [{"currency": "USD",
+              "amount": "100"}])
+
+
 if __name__ == "__main__":
     unittest.main()

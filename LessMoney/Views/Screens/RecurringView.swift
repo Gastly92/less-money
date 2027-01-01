@@ -49,9 +49,7 @@ struct RecurringView: View {
         empty
       }
     }
-    .navigationTitle("Recurring")
-    .navigationBarTitleDisplayMode(.inline)
-    .refreshPulse(defaults)
+    .statusTitle("Recurring", defaults)
   }
 
   private var empty: some View {
@@ -82,7 +80,6 @@ struct RecurringView: View {
               .foregroundStyle(.orange)
           }
         }
-        .boxed("upcoming")
       }
     } header: {
       Text("Next 30 days")
@@ -107,7 +104,6 @@ struct RecurringView: View {
           Text(item.cadence.title)
           Text("Last \(last), next \(next)")
         }
-        .boxed("active")
       }
     } header: {
       Text("Repeating")
@@ -130,7 +126,6 @@ struct RecurringView: View {
         RecurringRow(item) {
           Text("Last \(last)")
         }
-        .boxed("stopped")
       }
     } header: {
       Text("May have stopped")

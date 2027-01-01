@@ -105,4 +105,74 @@ final class SnapshotTests: XCTestCase {
     .padding()
     Looks.check(widget, named: "widgetLarge")
   }
+
+  /// The spending widget: small, in two
+  /// currencies, a day out of date, with
+  /// something not counted, and before
+  /// anything was spent.
+  func testMonthWidget() throws {
+    guard try SnapshotOS.matches() else {
+      return
+    }
+    let now = TestScreens.now
+    let feed = WidgetFeed
+      .sample(at: now - 3600)
+    var two = feed
+    two.month = WidgetFeed.Month(
+      start: now,
+      totals: ["EUR", "USD"].map {
+        let some = WidgetFeed.Money(
+          currency: $0, amount: "18.50"
+        )
+        return WidgetFeed.Totals(
+          income: some,
+          spent: some,
+          before: some
+        )
+      }
+    )
+    var none = feed
+    none.month = WidgetFeed.Month(
+      start: now, totals: []
+    )
+    var partial = feed
+    partial.month?.isPartial = true
+    let old = WidgetFeed.sample(
+      at: now - WidgetFeed.staleAfter - 60
+    )
+    for (name, shown) in [
+      "widgetMonth": feed,
+      "widgetMonthTwo": two,
+      "widgetMonthNone": none,
+      "widgetMonthPartial": partial,
+      "widgetMonthStale": old,
+    ] {
+      let widget = MonthView(
+        feed: shown,
+        now: now,
+        family: .systemSmall
+      )
+      .frame(width: 130, height: 130)
+      .padding()
+      Looks.check(widget, named: name)
+    }
+  }
+
+  /// The medium one, with as many lines as
+  /// fit in its real size.
+  func testMediumMonthWidget() throws {
+    guard try SnapshotOS.matches() else {
+      return
+    }
+    let now = TestScreens.now
+    let widget = MonthView(
+      feed: .sample(at: now - 3600),
+      now: now
+    )
+    .frame(width: 306, height: 126)
+    .padding()
+    Looks.check(
+      widget, named: "widgetMonthMedium"
+    )
+  }
 }

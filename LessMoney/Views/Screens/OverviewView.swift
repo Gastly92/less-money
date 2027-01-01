@@ -9,28 +9,33 @@ import SwiftUI
 /// transactions and a way to all of them
 /// (`TransactionsView`). With no accounts,
 /// it points to the Bank screen. A linked
-/// bank that wants its sign-in, or a refresh
-/// that failed or couldn't ask every
-/// bank, shows first. Pulling down asks
-/// the banks for their newest
-/// transactions.
+/// bank that wants its sign-in, or a token
+/// that wasn't accepted, shows first; how
+/// the last refresh went is under the title
+/// (`statusTitle`). Pulling down asks the
+/// banks for their newest transactions, and
+/// lets go at once.
 struct OverviewView: View {
   @Environment(\.now)
   private var now
   @Environment(\.modelContext)
   private var context
+  @Environment(\.scenePhase)
+  private var scene
+  @Environment(\.accessibilityReduceMotion)
+  private var reducesMotion
   @Query(sort: \Account.name)
   private var accounts: [Account]
   @Query private var banks: [Bank]
   /// How the last refresh went.
   @AppStorage private var result: String
-  /// A bank couldn't be asked for its
-  /// newest transactions.
-  @AppStorage private var unasked: Bool
   /// Where a refresh stands.
   @AppStorage private var phase: String
   /// The kinds whose accounts show.
   @State private var open: Set<AccountKind>
+  /// The glint has run across Net cash, as
+  /// it does each time the app opens.
+  @State private var isSwept = false
   private let refresher: Refresher
 
   init(
@@ -42,11 +47,6 @@ struct OverviewView: View {
     _result = AppStorage(
       wrappedValue: "",
       SyncResult.key,
-      store: refresher.defaults
-    )
-    _unasked = AppStorage(
-      wrappedValue: false,
-      SyncResult.unaskedKey,
       store: refresher.defaults
     )
     _phase = AppStorage(
@@ -64,7 +64,6 @@ struct OverviewView: View {
       banks: banks,
       accounts: accounts,
       result: result,
-      unasked: unasked,
       phase: phase
     )
     List {
@@ -85,7 +84,7 @@ struct OverviewView: View {
     // edge.
     .scrollIndicators(.hidden)
     .refreshable {
-      await refresher.pulled(
+      refresher.pulled(
         in: context, now: now
       )
     }
@@ -94,10 +93,25 @@ struct OverviewView: View {
         empty
       }
     }
-    .navigationTitle("Overview")
-    .navigationBarTitleDisplayMode(.inline)
-    .refreshPulse(refresher.defaults)
+    .statusTitle(
+      "Overview", refresher.defaults
+    )
+    .onChange(of: scene, initial: true) {
+      sweep()
+    }
     .opensLedger(refresher.defaults)
+  }
+
+  /// Runs the glint as the app opens, and
+  /// takes it back as it closes.
+  private func sweep() {
+    withAnimation(
+      reducesMotion
+        ? nil : .easeOut(duration: 1.1)
+    ) {
+      isSwept = scene == .active
+        || isSwept && scene != .background
+    }
   }
 
   /// The latest transactions, and a way
@@ -108,19 +122,17 @@ struct OverviewView: View {
     Section("Recent activity") {
       ForEach(entries) {
         EntryRow(entry: $0)
-          .boxed("recent")
       }
       NavigationLink(
         "All transactions",
         value: Ledger.Filter(now: now)
       )
-      .boxed("recent")
     }
   }
 
   /// A bank that wants its sign-in, or a
-  /// failed refresh, opening the Bank
-  /// screen.
+  /// token that wasn't accepted, opening
+  /// the Bank screen.
   private func flag(
     _ alert: String
   ) -> some View {
@@ -133,7 +145,6 @@ struct OverviewView: View {
         )
         .foregroundStyle(.orange)
       }
-      .boxed("alert")
     }
   }
 
@@ -148,7 +159,6 @@ struct OverviewView: View {
           systemImage: "info.circle"
         )
         .font(.footnote)
-        .boxed("notes")
       }
     }
   }
@@ -173,10 +183,11 @@ struct OverviewView: View {
           sums: net,
           isStale: overview.isCashStale,
           chevron: .hidden,
-          mood: overview.mood
+          // Orange is lost on metal.
+          mark: overview.mood?.ink ?? .orange
         )
-        .boxed(
-          "sums", fill: overview.mood?.glow
+        .metal(
+          overview.mood, isSwept: isSwept
         )
       }
       ForEach(overview.others) { group in
@@ -209,11 +220,9 @@ struct OverviewView: View {
         : Text("Collapsed")
     )
     .testID(kind.rawValue)
-    .boxed("sums")
     if isOpen {
       ForEach(group.accounts) {
         AccountRow(account: $0, now: now)
-          .boxed("sums")
       }
     }
   }

@@ -15,9 +15,10 @@ maintainer's own transactions.
 
 ## Now
 
-- 0.10.1 is on TestFlight; 0.10.2 is the
-  maintainer's second round of feedback on
-  the overview.
+- 0.10.2 is on TestFlight; 0.11.0 answers
+  the maintainer's feedback on it, and
+  adds Net cash to the recent widget and a
+  widget for the month's spending.
 - Every step of the
   [roadmap](ROADMAP.md) is built or
   scrapped.
@@ -35,9 +36,13 @@ maintainer's own transactions.
 By the maintainer. None blocks other
 work:
 
-- 0.10.2: a pulse of light runs smoothly
-  around each box while a refresh runs,
-  also while scrolling; coming back to
+- 0.11.0: a refresh is said under the
+  title, nothing jumps as it starts and
+  ends, and scrolling stays smooth; a
+  glint crosses Net cash as the app opens;
+  both widgets show the same Net cash and
+  spending as the app.
+- 0.10.2: coming back to
   the app shows no Couldn't refresh unless
   it really can't; a transaction opens
   from a Spending total, and Back returns
@@ -78,18 +83,29 @@ None.
   in the overview's toolbar).
 - The overview: every kind of account in
   one section, Net cash the size of the
-  rest, gold with a money bag when more is
-  held than owed and gray with a sad one
-  when less, no note on how it's worked
-  out,
+  rest, on a bar of gold when more is held
+  than owed and of steel when less, with no
+  emoji, glow or lines (2027-01-01), no
+  note on how it's worked out,
   and as many recent transactions as the
   large widget fits (2026-12-31).
 - Titles are only in the bar at the top,
   not large above the list too
   (2026-12-31).
-- A refresh shows as a pulse around the
-  boxes, and what went wrong only once
-  its retries have failed (2026-12-31).
+- A refresh shows as a line under the title
+  of each main screen: Updating…, when it
+  was updated, or that it couldn't be, only
+  once its retries have failed. Nothing may
+  move the list: a pull lets go at once,
+  and only what the user must act on (a
+  sign-in, the token) gets a box
+  (2027-01-01; a pulse of light around the
+  boxes, 0.10.2, lagged and said less).
+- The spending widget shows what the app
+  last saved: how the user chose to count
+  a transaction is only on the phone, so
+  it can't fetch the totals itself. Its
+  refresh button runs the app's refresh.
 - What counts as income and spending, and
   the Count as choice: `docs/BACKEND.md`,
   "What counts".

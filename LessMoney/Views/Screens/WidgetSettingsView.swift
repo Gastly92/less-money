@@ -4,14 +4,15 @@ import SwiftUI
 /// The Home Screen widget's settings: show
 /// transactions (off by default, so nothing
 /// private shows until asked), hide payees
-/// and amounts, and a preview of what it
-/// shows. If a more private setting
+/// and amounts, and a preview of both
+/// widgets. If a more private setting
 /// couldn't be applied, it says so and
 /// offers to try again.
 struct WidgetSettingsView: View {
   @Environment(\.now)
   private var now
   @Query private var entries: [Entry]
+  @Query private var accounts: [Account]
   @AppStorage private var isOn: Bool
   @AppStorage private var hides: Bool
   @AppStorage private var unsaved: Bool
@@ -61,6 +62,7 @@ struct WidgetSettingsView: View {
       settings
       Section("Preview") {
         FeedView(feed: preview, now: now)
+        MonthView(feed: preview, now: now)
       }
     }
     .navigationTitle("Widget")
@@ -81,10 +83,11 @@ struct WidgetSettingsView: View {
       }
     } footer: {
       Text("""
-        While off, the widget shows no \
-        transactions, and none are saved \
-        for it. Changes apply at once; iOS \
-        redraws the widget shortly after.
+        While off, the widgets show no \
+        transactions or totals, and none \
+        are saved for them. Changes apply \
+        at once; iOS redraws the widgets \
+        shortly after.
         """)
     }
   }
@@ -109,7 +112,8 @@ struct WidgetSettingsView: View {
       from: entries,
       isOn: isOn,
       hidesDetails: hides,
-      now: now
+      now: now,
+      accounts: accounts
     )
     .after(refresh: result, good: synced)
   }

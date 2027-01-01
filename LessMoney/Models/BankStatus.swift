@@ -112,7 +112,7 @@ struct BankStatus {
       """
   )
 
-  private static let time:
+  static let time:
     Date.FormatStyle = .dateTime
       .month().day().hour().minute()
 
@@ -147,15 +147,15 @@ struct BankStatus {
   let signIn: [String]
   /// A bank wants its sign-in again.
   let needsSignIn: Bool
-  private let result: SyncResult?
+  let result: SyncResult?
   /// A bank couldn't be asked for its
   /// newest transactions.
-  private let unasked: Bool
+  let unasked: Bool
   /// Another refresh is under way.
-  private let isRefreshing: Bool
+  let isRefreshing: Bool
   /// When the last refresh that worked
   /// ended, if one has.
-  private let syncedAt: Date?
+  let syncedAt: Date?
 
   /// From the stored banks and accounts,
   /// and the settings `SyncResult` names.
@@ -247,15 +247,16 @@ struct BankStatus {
     }
   }
 
-  /// What the overview flags: a bank that
-  /// wants its sign-in, else a failed
-  /// refresh.
+  /// What the main screens flag over their
+  /// lists, as the user has to act: a bank
+  /// that wants its sign-in, else a token
+  /// that wasn't accepted.
   var alert: String? {
     needsSignIn
       ? String(localized: """
         A linked bank wants you to sign in \
         again.
         """)
-      : problem
+      : result == .refused ? problem : nil
   }
 }

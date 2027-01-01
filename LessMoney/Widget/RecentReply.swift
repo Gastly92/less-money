@@ -57,6 +57,10 @@ struct RecentReply: Decodable {
 
   let items: [Item]
   let transactions: [Line]
+  /// Net cash, per currency; nil if a
+  /// balance it comes from couldn't be
+  /// read, or from an older backend.
+  let cash: [WidgetFeed.Money]?
 
   /// Whether every bank answered. If not,
   /// the rows lack a bank's transactions,

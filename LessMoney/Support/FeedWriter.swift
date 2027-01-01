@@ -67,11 +67,10 @@ struct FeedWriter {
     self.reload = reload
   }
 
-  /// Redraws the widget from its feed.
+  /// Redraws the widgets from the feed.
   static func redraw() {
-    WidgetCenter.shared.reloadTimelines(
-      ofKind: WidgetFeed.kind
-    )
+    WidgetCenter.shared
+      .reloadAllTimelines()
   }
 
   /// Saves the feed `make` gives. If making
