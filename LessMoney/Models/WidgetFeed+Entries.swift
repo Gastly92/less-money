@@ -13,15 +13,21 @@ extension WidgetFeed {
   static let hidesKey = "widgetHidesDetails"
 
   /// The feed for `entries`: the newest
-  /// `limit` of them, without payees and
-  /// amounts when `hidesDetails`, and none
-  /// at all when off.
+  /// `limit` of them, with Net cash of
+  /// `accounts` and the totals of the month
+  /// `day` is in (`now`'s, if not given).
+  /// Without payees and any amount when
+  /// `hidesDetails`, and with nothing at
+  /// all when off.
   static func make(
     from entries: [Entry],
     isOn: Bool,
     hidesDetails: Bool,
-    now: Date
+    now: Date,
+    accounts: [Account] = [],
+    day: Date? = nil
   ) -> Self {
+    let sums = isOn && !hidesDetails
     let newest = isOn
       ? Entry.newestFirst(entries)
         .prefix(limit) : []
@@ -42,7 +48,11 @@ extension WidgetFeed {
       isOn: isOn,
       updated: now,
       rows: made,
-      detail: Detail(hides: hidesDetails)
+      detail: Detail(hides: hidesDetails),
+      cash: sums ? cash(of: accounts) : nil,
+      month: sums
+        ? month(of: entries, at: day ?? now)
+        : nil
     )
   }
 
@@ -73,14 +83,10 @@ extension WidgetFeed {
     let good = Date(
       timeIntervalSinceReferenceDate: time
     )
-    return Self(
-      isOn: isOn,
-      updated: time > 0 ? good : updated,
-      rows: rows,
-      problem: marks[last],
-      detail: detail,
-      setup: setup
-    )
+    var next = self
+    next.updated = time > 0 ? good : updated
+    next.problem = marks[last]
+    return next
   }
 
   /// The setting that names the saved

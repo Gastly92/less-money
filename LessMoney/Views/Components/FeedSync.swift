@@ -8,6 +8,7 @@ import SwiftUI
 /// change. Draws nothing.
 struct FeedSync: View {
   @Query private var entries: [Entry]
+  @Query private var accounts: [Account]
   @AppStorage private var isOn: Bool
   @AppStorage private var hides: Bool
   @AppStorage private var unsaved: Bool
@@ -79,7 +80,9 @@ struct FeedSync: View {
       from: entries,
       isOn: isOn,
       hidesDetails: hides,
-      now: date
+      now: date,
+      accounts: accounts,
+      day: now
     )
     .after(refresh: result, good: synced)
     .tagged(setup)

@@ -61,7 +61,6 @@ before 0.10.1.
 ## Ideas, not planned
 
 - Spending broken down by category.
-- A Net cash widget.
 - Filters for the widget: only one
   account, a name or a range of amounts.
 - An allowance for a recurring bill whose

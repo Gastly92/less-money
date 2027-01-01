@@ -1,27 +1,14 @@
-import Foundation
+import SwiftUI
 
-/// How the light that runs around each box
-/// while a refresh is under way moves and
-/// fits (`Pulses`).
+/// How the light that runs around a list's
+/// top box while a refresh is under way
+/// moves and fits (`BoxRing`).
 enum Pulse {
   /// Seconds for one time around.
   static let period: TimeInterval = 2.4
-
-  /// How far around it is at `date`, from
-  /// 0 to 1; for none (a still picture), a
-  /// fixed place.
-  static func turn(
-    at date: Date?
-  ) -> Double {
-    guard let date else {
-      return 0.9
-    }
-    let time = date
-      .timeIntervalSinceReferenceDate
-    return time.truncatingRemainder(
-      dividingBy: period
-    ) / period
-  }
+  /// How far around it's held, of 1, for
+  /// pictures and with Reduce Motion.
+  static let still = 0.9
 
   /// How round iOS `major` draws a list's
   /// boxes, which it doesn't say.
@@ -29,5 +16,18 @@ enum Pulse {
     onOS major: Int
   ) -> Double {
     major >= 26 ? 26 : 10
+  }
+}
+
+private struct StillKey: EnvironmentKey {
+  static var defaultValue: Bool { false }
+}
+
+extension EnvironmentValues {
+  /// Whether to hold the pulse at one
+  /// place, for pictures and UI tests.
+  var isStill: Bool {
+    get { self[StillKey.self] }
+    set { self[StillKey.self] = newValue }
   }
 }

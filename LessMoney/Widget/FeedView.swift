@@ -1,4 +1,3 @@
-import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -7,7 +6,8 @@ import WidgetKit
 /// to three on the medium widget; on the
 /// large one as many as fit, up to
 /// `WidgetFeed.limit`) with
-/// when they were updated, and a button
+/// when they were updated, Net cash at the
+/// bottom right, and a button
 /// that refreshes them (`RefreshIntent`)
 /// unless it's off. Payees and
 /// amounts are marked private, so iOS hides
@@ -18,9 +18,6 @@ struct FeedView: View {
   private static let day:
     Date.FormatStyle = .dateTime
       .month().day()
-  private static let time:
-    Date.FormatStyle = .dateTime
-      .month().day().hour().minute()
 
   let feed: WidgetFeed?
   /// To tell whether the feed is out of
@@ -48,7 +45,7 @@ struct FeedView: View {
           .foregroundStyle(.secondary)
         Spacer()
         if look != .off {
-          refresh
+          RefreshButton()
         }
       }
       content
@@ -62,27 +59,6 @@ struct FeedView: View {
 
   private var look: WidgetFeed.Look {
     WidgetFeed.look(of: feed, now: now)
-  }
-
-  /// Refreshes without opening the app;
-  /// a tap anywhere else opens it.
-  private var refresh: some View {
-    Button(intent: RefreshIntent()) {
-      Label(
-        "Refresh",
-        systemImage: "arrow.clockwise"
-      )
-      .labelStyle(.iconOnly)
-      .font(.subheadline.bold())
-      .foregroundStyle(.tint)
-      .frame(
-        minWidth: 36,
-        minHeight: 24,
-        alignment: .topTrailing
-      )
-      .contentShape(.rect)
-    }
-    .buttonStyle(.plain)
   }
 
   @ViewBuilder
@@ -101,7 +77,7 @@ struct FeedView: View {
         """)
       .font(.footnote)
       if let feed {
-        note(feed, stale: false)
+        FeedNote(feed: feed, isStale: false)
           .font(.caption2)
           .foregroundStyle(.secondary)
       }
@@ -121,7 +97,7 @@ struct FeedView: View {
               spacing: 6
             ) {
               rows(feed, count)
-              updated(feed, stale: stale)
+              footer(feed, stale: stale)
             }
           }
         }
@@ -171,14 +147,10 @@ struct FeedView: View {
     _ row: WidgetFeed.Row
   ) -> some View {
     if let value = row.amount {
-      Text(
-        value,
-        format: .currency(code: row.currency)
-      )
-      .privacySensitive()
-      .accessibilityIdentifier("amount")
-      // Never cut off: the payee gives way.
-      .fixedSize()
+      WidgetAmount(value, row.currency)
+        // Never cut off: the payee gives
+        // way.
+        .fixedSize()
     } else {
       Text(row.date, format: Self.day)
         .foregroundStyle(.secondary)
@@ -186,39 +158,50 @@ struct FeedView: View {
     }
   }
 
-  private func updated(
+  /// When it was updated, with Net cash in
+  /// the corner, or under it where both
+  /// don't fit on a line.
+  private func footer(
     _ feed: WidgetFeed,
     stale: Bool
   ) -> some View {
-    let when = feed.updated.formatted(
-      Self.time
-    )
-    return HStack(spacing: 4) {
-      Text("Updated \(when)")
-      note(feed, stale: stale)
+    ViewThatFits(in: .horizontal) {
+      HStack(
+        alignment: .lastTextBaseline
+      ) {
+        UpdatedLine(
+          feed: feed, isStale: stale
+        )
+        Spacer()
+        cash(feed.cash ?? [])
+      }
+      VStack(alignment: .trailing) {
+        UpdatedLine(
+          feed: feed, isStale: stale
+        )
+        .frame(
+          maxWidth: .infinity,
+          alignment: .leading
+        )
+        cash(feed.cash ?? [])
+      }
     }
-    .font(.caption2)
-    .foregroundStyle(.secondary)
   }
 
-  /// Why the rows may be behind, if they
-  /// may.
   @ViewBuilder
-  private func note(
-    _ feed: WidgetFeed,
-    stale: Bool
+  private func cash(
+    _ sums: [WidgetFeed.Money]
   ) -> some View {
-    switch feed.problem {
-    case .failed:
-      Text("Couldn't refresh")
-        .foregroundStyle(.orange)
-    case .preparing:
-      Text("Getting transactions")
-    case nil:
-      if stale {
-        Text("Out of date")
-          .foregroundStyle(.orange)
+    if !sums.isEmpty {
+      HStack(spacing: 4) {
+        Text("Net cash")
+          .foregroundStyle(.secondary)
+        ForEach(sums) {
+          WidgetAmount($0).bold()
+        }
       }
+      .font(.caption)
+      .lineLimit(1)
     }
   }
 }

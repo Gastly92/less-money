@@ -1,6 +1,7 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ spending": {},
     "%lld accounts have no balance, so the sums leave them out.": {
       "comment": "A note under the summary: how many accounts have no balance.",
       "localizations": {
@@ -149,6 +150,8 @@
     "Show transactions": {},
     "Sign in to your bank again on the setup page to keep these accounts up to date.": {},
     "Spending": {},
+    "Spending this month": {},
+    "Spent the month before": {},
     "Sums are kept per currency, never converted.": {},
     "The backend didn't accept the token. Save it again.": {},
     "The same name and amount at least three times. A bill whose amount changes isn't found.": {},
@@ -160,12 +163,14 @@
     "Transaction": {},
     "Transactions": {},
     "Try again": {},
+    "Turn on the widget in Less Money to see spending here.": {},
     "Turn on the widget in Less Money to see transactions here.": {},
     "Unclassified": {},
     "Updated %@": {},
     "Week": {},
     "Weekly": {},
-    "While off, the widget shows no transactions, and none are saved for it. Changes apply at once; iOS redraws the widget shortly after.": {},
+    "What you've spent this month in Less Money.": {},
+    "While off, the widgets show no transactions or totals, and none are saved for them. Changes apply at once; iOS redraws the widgets shortly after.": {},
     "Widget": {},
     "Year": {},
     "Yearly": {},

@@ -5,8 +5,9 @@ import Foundation
 /// they share. Narrow on purpose: the newest
 /// sixteen transactions and only the fields
 /// the widget draws (no account names or
-/// IDs). With details hidden, it leaves out
-/// payees and amounts too. Compiled into
+/// IDs), Net cash and the month's totals.
+/// With details hidden, it leaves out
+/// payees and every amount. Compiled into
 /// the app and the widget.
 struct WidgetFeed: Codable, Equatable,
   Sendable {
@@ -26,16 +27,10 @@ struct WidgetFeed: Codable, Equatable,
     let isPending: Bool
 
     var amount: Decimal? {
-      amountText.flatMap {
-        Decimal(
-          string: $0,
-          locale: Self.posix
-        )
-      }
+      amountText.flatMap(
+        WidgetFeed.decimal
+      )
     }
-
-    private static let posix =
-      Locale(identifier: "en_US_POSIX")
   }
 
   /// Why the rows may be behind.
@@ -93,7 +88,7 @@ struct WidgetFeed: Codable, Equatable,
   /// Whether the user turned the widget on.
   let isOn: Bool
   /// When the app last wrote it.
-  let updated: Date
+  var updated: Date
   let rows: [Row]
   /// Nil when all is well (and in feeds
   /// saved before 0.6.3).
@@ -108,6 +103,15 @@ struct WidgetFeed: Codable, Equatable,
   /// none, and in feeds saved before
   /// 0.7.5).
   var setup: String?
+  /// Net cash, per currency: nil with
+  /// details hidden, when the backend
+  /// couldn't tell, and in feeds saved
+  /// before 0.11.0.
+  var cash: [Money]?
+  /// The month's totals, as the app last
+  /// had them: nil as above, and in what
+  /// the widget fetches itself.
+  var month: Month?
 
   /// Whether this, fetched by the widget,
   /// may show in place of the app's
@@ -176,7 +180,14 @@ struct WidgetFeed: Codable, Equatable,
     return Self(
       isOn: true,
       updated: now,
-      rows: made
+      rows: made,
+      cash: [
+        Money(
+          currency: "USD",
+          amount: "1250.00"
+        ),
+      ],
+      month: sampleMonth(at: now)
     )
   }
 

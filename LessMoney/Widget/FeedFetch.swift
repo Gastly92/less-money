@@ -142,9 +142,7 @@ struct FeedFetch {
       transport: transport,
       timeout: Self.timeout
     )
-    let got = await rows(
-      from: wire, hides: app.hides
-    )
+    let got = await newest(from: wire)
     guard holds(app, saved) else {
       return
     }
@@ -152,11 +150,15 @@ struct FeedFetch {
       let feed = WidgetFeed(
         isOn: true,
         updated: now,
-        rows: got,
+        rows: got.rows(
+          hides: app.hides,
+          calendar: calendar
+        ),
         detail: WidgetFeed.Detail(
           hides: app.hides
         ),
-        setup: app.setup
+        setup: app.setup,
+        cash: app.hides ? nil : got.cash
       )
       fetches.write(
         Fetched(
@@ -172,23 +174,19 @@ struct FeedFetch {
     )
   }
 
-  /// The newest rows; nil if the call
-  /// failed or a bank didn't answer.
-  private func rows(
-    from wire: Wire,
-    hides: Bool
-  ) async -> [WidgetFeed.Row]? {
+  /// The newest rows, and Net cash; nil if
+  /// the call failed or a bank didn't
+  /// answer.
+  private func newest(
+    from wire: Wire
+  ) async -> RecentReply? {
     let reply = try? await wire.read(
       RecentReply.self,
       from: "api/recent",
       body: Data("{}".utf8)
     )
-    guard let reply, reply.isWhole else {
-      return nil
-    }
-    return reply.rows(
-      hides: hides, calendar: calendar
-    )
+    return reply?.isWhole == true
+      ? reply : nil
   }
 }
 

@@ -52,7 +52,6 @@ struct BankNotice: View {
           "exclamationmark.triangle"
       )
       .foregroundStyle(.orange)
-      .boxed("alert")
     }
   }
 }

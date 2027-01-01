@@ -225,5 +225,34 @@ class Pages(unittest.TestCase):
                 status)
 
 
+class NetCash(unittest.TestCase):
+    def test_per_currency(self):
+        def one(group, amount, code,
+                sub="checking"):
+            return {
+                "account_id": "x",
+                "type": group,
+                "subtype": sub,
+                "balances": {
+                    "current": amount,
+                    "iso_currency_code":
+                        code}}
+        self.assertEqual(feed.net_cash([
+            one("depository", 10, "USD"),
+            one("credit", 25.5, None),
+            one("depository", 7, "EUR"),
+            one("depository", 99, "USD",
+                "savings"),
+            one("loan", 99, "USD"),
+        ]), [
+            {"currency": "EUR",
+             "amount": "7"},
+            {"currency": "USD",
+             "amount": "-15.5"},
+        ])
+        self.assertEqual(
+            feed.net_cash([]), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -76,7 +76,10 @@ struct WidgetRefresh {
       hidesDetails: defaults.bool(
         forKey: WidgetFeed.hidesKey
       ),
-      now: now
+      now: now,
+      accounts: context.fetch(
+        FetchDescriptor<Account>()
+      )
     )
     .after(
       refresh: defaults.string(

@@ -28,7 +28,7 @@ final class FeedFetchTests: XCTestCase {
       FetchRig.recent([
         FetchRig.line("t0"),
         FetchRig.line("t1"),
-      ])
+      ], cash: "-12.50")
     )
     let next = await rig.fetch(web)
       .run(now: now)
@@ -42,6 +42,10 @@ final class FeedFetchTests: XCTestCase {
     XCTAssertEqual(feed.updated, now)
     XCTAssertNil(feed.problem)
     XCTAssertEqual(feed.setup, "s0")
+    XCTAssertEqual(
+      feed.cash?.map(\.value), [-12.5]
+    )
+    XCTAssertNil(feed.month)
     XCTAssertEqual(
       feed.rows.map(\.payee),
       ["Shop t0", "Shop t1"]
@@ -102,12 +106,15 @@ final class FeedFetchTests: XCTestCase {
     try rig.app(age: gap, hides: true)
     try rig.seen()
     let web = try routed(
-      FetchRig.recent([FetchRig.line("t0")])
+      FetchRig.recent(
+        [FetchRig.line("t0")], cash: "5"
+      )
     )
     _ = await rig.fetch(web).run(now: now)
     let feed = try XCTUnwrap(
       rig.fetches.read()?.feed
     )
+    XCTAssertNil(feed.cash)
     XCTAssertEqual(feed.rows.count, 1)
     XCTAssertNil(feed.rows[0].payee)
     XCTAssertNil(feed.rows[0].amountText)

@@ -23,6 +23,8 @@ import logging
 import os
 import threading
 import time
+from concurrent.futures import (
+    ThreadPoolExecutor)
 from datetime import datetime, timedelta
 from datetime import timezone
 
@@ -57,6 +59,10 @@ REFRESH_WAIT = 300
 # transactions, from this many days back.
 RECENT = 16
 RECENT_DAYS = 30
+# Calls to Plaid `recent` makes at once:
+# the widget gives the whole answer ten
+# seconds.
+RECENT_CALLS = 8
 # Plaid's answer while it's still getting
 # a new Item's transactions.
 NOT_READY = "PRODUCT_NOT_READY"
@@ -487,6 +493,17 @@ def recent_one(item: str, start: str,
         feed.row(t) for t in found]
 
 
+def held(item: str) -> list | None:
+    """The Item's accounts, or None if
+    Plaid didn't give them."""
+    access = vault.item_token(item)
+    try:
+        return plaid.accounts(
+            access) if access else None
+    except plaid.PlaidError:
+        return None
+
+
 @route
 def recent(body: dict) -> tuple:
     """POST /api/recent: the newest
@@ -494,7 +511,10 @@ def recent(body: dict) -> tuple:
     linked Item, newest first, for the
     widget, which keeps no cursors and
     stores nothing else. Only what it
-    shows: no accounts, no balances.
+    shows: no accounts, and of their
+    balances only Net cash (`cash`, per
+    currency; null if an Item's accounts
+    couldn't be read).
     Per Item, `error` is `reconnect` or
     `unavailable`, as for sync, or
     `preparing` while Plaid is still
@@ -507,14 +527,23 @@ def recent(body: dict) -> tuple:
         days=RECENT_DAYS)).isoformat()
     end = (day + timedelta(
         days=1)).isoformat()
-    items, rows = [], []
-    for item in sorted(linked()):
-        status, found = recent_one(
-            item, start, end)
-        items.append(status)
-        rows += found
+    names = sorted(linked())
+    with ThreadPoolExecutor(
+            RECENT_CALLS) as pool:
+        # Both start before either waits.
+        found = pool.map(
+            lambda item: recent_one(
+                item, start, end), names)
+        kept = pool.map(held, names)
+        parts, accounts = (
+            list(found), list(kept))
     return 200, {
-        "items": items,
+        "items": [part[0] for part in parts],
         "transactions": feed.newest(
-            rows, RECENT),
+            [row for part in parts
+             for row in part[1]], RECENT),
+        "cash": None if None in accounts
+        else feed.net_cash(
+            [a for some in accounts
+             for a in some]),
     }

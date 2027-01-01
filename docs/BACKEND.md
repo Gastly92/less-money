@@ -159,8 +159,11 @@ and the app token, never data in a URL:
   bank, not the request). For the
   widget, which keeps no cursors: only
   what it shows (payee, amount,
-  currency, day, pending), no accounts
-  or balances. Per bank, `error` is
+  currency, day, pending), no accounts,
+  and of their balances (`/accounts/get`)
+  only Net cash, per currency (`cash`;
+  null if a bank's couldn't be read).
+  Per bank, `error` is
   `reconnect` or `unavailable`, or
   `preparing` while Plaid is still
   getting its transactions; the rows
@@ -419,7 +422,7 @@ refresh button it also calls `refresh`,
 at the same time as its first sync, so
 Plaid fetches the banks' newest. While a
 refresh runs, a pulse of light goes
-around the boxes of each main screen's
+around the top box of each main screen's
 list (`RefreshPulse`), and the
 Bank screen's button says so; for one
 that asks the banks, until they answer

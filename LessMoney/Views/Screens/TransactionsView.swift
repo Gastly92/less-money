@@ -73,7 +73,6 @@ struct TransactionsView: View {
     if ledger.entries.isEmpty {
       Text(ledger.note)
         .foregroundStyle(.secondary)
-        .boxed("entries")
     }
     ForEach(ledger.entries) { entry in
       // By value: still open once a choice
@@ -84,7 +83,6 @@ struct TransactionsView: View {
         EntryRow(entry: entry)
       }
       .testID("bankText")
-      .boxed("entries")
     }
   }
 
@@ -101,7 +99,6 @@ struct TransactionsView: View {
           .tag(choice as Account?)
       }
     }
-    .boxed("filters")
     Picker(
       "Period",
       selection: $filter.period
@@ -110,13 +107,10 @@ struct TransactionsView: View {
         Text($0.title).tag($0)
       }
     }
-    .boxed("filters")
     if filter.period == .custom {
       DateRow("From", date: $filter.first)
         .testID("fromDate")
-        .boxed("filters")
       DateRow("To", date: $filter.last)
-        .boxed("filters")
     }
     Picker(
       "Counted as",
@@ -129,7 +123,6 @@ struct TransactionsView: View {
           .tag($0 as Counted?)
       }
     }
-    .boxed("filters")
     if filter.flow != nil {
       flow
     }
@@ -150,7 +143,6 @@ struct TransactionsView: View {
           .tag($0 as Ledger.Flow?)
       }
     }
-    .boxed("filters")
   }
 
   /// The limits on the amount, and how
@@ -180,7 +172,6 @@ struct TransactionsView: View {
         .keyboardType(.decimalPad)
         .multilineTextAlignment(.trailing)
     }
-    .boxed("amounts")
   }
 }
 

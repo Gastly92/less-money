@@ -65,9 +65,11 @@ uploading) runs in CI.
 - The widget (`LessMoneyWidget`, the
   template's `docs/WIDGETS.md`) reads a
   narrow feed (`WidgetFeed`: the newest
-  sixteen transactions; the medium
-  widget shows three, the large one as
-  many as fit)
+  sixteen transactions, of which the
+  medium widget shows three and the large
+  one as many as fit; Net cash; and the
+  month's totals, which a second widget,
+  `MonthView`, shows)
   that the app saves
   in the App Group
   `group.com.gastly92.lessmoney`
@@ -103,6 +105,7 @@ uploading) runs in CI.
   widget also fetches by itself when
   iOS reloads it, app running or not
   (`FeedFetch`, 0.7.5): the newest rows
+  and Net cash, not the month's totals,
   from `POST /api/recent` into its own
   file (`Fetched`), shown when newer
   than the app's feed and fetched under

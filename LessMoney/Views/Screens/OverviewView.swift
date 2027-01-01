@@ -96,7 +96,11 @@ struct OverviewView: View {
     }
     .navigationTitle("Overview")
     .navigationBarTitleDisplayMode(.inline)
-    .refreshPulse(refresher.defaults)
+    // Around the sums, under any alert.
+    .refreshPulse(
+      refresher.defaults,
+      box: status.alert == nil ? 0 : 1
+    )
     .opensLedger(refresher.defaults)
   }
 
@@ -108,13 +112,11 @@ struct OverviewView: View {
     Section("Recent activity") {
       ForEach(entries) {
         EntryRow(entry: $0)
-          .boxed("recent")
       }
       NavigationLink(
         "All transactions",
         value: Ledger.Filter(now: now)
       )
-      .boxed("recent")
     }
   }
 
@@ -133,7 +135,6 @@ struct OverviewView: View {
         )
         .foregroundStyle(.orange)
       }
-      .boxed("alert")
     }
   }
 
@@ -148,7 +149,6 @@ struct OverviewView: View {
           systemImage: "info.circle"
         )
         .font(.footnote)
-        .boxed("notes")
       }
     }
   }
@@ -175,9 +175,7 @@ struct OverviewView: View {
           chevron: .hidden,
           mood: overview.mood
         )
-        .boxed(
-          "sums", fill: overview.mood?.glow
-        )
+        .mood(overview.mood)
       }
       ForEach(overview.others) { group in
         rows(group)
@@ -209,11 +207,9 @@ struct OverviewView: View {
         : Text("Collapsed")
     )
     .testID(kind.rawValue)
-    .boxed("sums")
     if isOpen {
       ForEach(group.accounts) {
         AccountRow(account: $0, now: now)
-          .boxed("sums")
       }
     }
   }

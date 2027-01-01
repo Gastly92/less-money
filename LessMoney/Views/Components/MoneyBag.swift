@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Net cash's mood beside its name: a gold
-/// money bag, or a gray one that's gone
-/// flat and sheds a tear. Decoration, as
+/// money bag, or a gray one that sheds a
+/// tear. Decoration, as
 /// the amount says the same.
 struct MoneyBag: View {
   private let mood: Overview.Mood
@@ -25,9 +25,6 @@ struct MoneyBag: View {
     case .broke:
       Text(verbatim: "💰")
         .grayscale(1)
-        .scaleEffect(
-          x: 1.1, y: 0.7, anchor: .bottom
-        )
         .overlay(alignment: .topTrailing) {
           Text(verbatim: "💧")
             .font(.caption2)
@@ -38,25 +35,37 @@ struct MoneyBag: View {
 }
 
 extension Overview.Mood {
-  /// What's behind the row: gold, or a
-  /// gloomy gray.
-  var glow: LinearGradient {
-    let colors: [Color] = switch self {
-    case .rich:
-      [
-        .yellow.opacity(0.5),
-        .orange.opacity(0.15),
+  /// The light behind the row: gold, or a
+  /// gloomy gray, gone before it reaches
+  /// the row's edges.
+  var glow: EllipticalGradient {
+    let color: Color = self == .rich
+      ? .yellow : .gray
+    return EllipticalGradient(
+      colors: [
+        color.opacity(0.4),
+        color.opacity(0),
       ]
-    case .broke:
-      [
-        .gray.opacity(0.35),
-        .indigo.opacity(0.12),
-      ]
-    }
-    return LinearGradient(
-      colors: colors,
-      startPoint: .leading,
-      endPoint: .trailing
+    )
+  }
+}
+
+extension View {
+  /// Lights this row of a list for `mood`,
+  /// with no lines around it.
+  func mood(
+    _ mood: Overview.Mood?
+  ) -> some View {
+    listRowSeparator(
+      mood == nil ? .automatic : .hidden
+    )
+    .listRowBackground(
+      ZStack {
+        Color(
+          .secondarySystemGroupedBackground
+        )
+        mood?.glow
+      }
     )
   }
 }
