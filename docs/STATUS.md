@@ -15,10 +15,9 @@ maintainer's own transactions.
 
 ## Now
 
-- 0.10.0 is on TestFlight; 0.10.1 is the
-  maintainer's feedback on the overview,
-  with a Settings tab for Bank and
-  Widget.
+- 0.10.1 is on TestFlight; 0.10.2 is the
+  maintainer's second round of feedback on
+  the overview.
 - Every step of the
   [roadmap](ROADMAP.md) is built or
   scrapped.
@@ -36,11 +35,15 @@ maintainer's own transactions.
 By the maintainer. None blocks other
 work:
 
-- 0.10.1: Refreshing shows at the top
-  when the app opens and on a pull down,
-  and nothing moves; the pull shows no
-  scroll bar; removing the token asks
-  first.
+- 0.10.2: a pulse of light runs smoothly
+  around each box while a refresh runs,
+  also while scrolling; coming back to
+  the app shows no Couldn't refresh unless
+  it really can't; a transaction opens
+  from a Spending total, and Back returns
+  to it.
+- 0.10.1: a pull down shows no scroll bar;
+  removing the token asks first.
 - The overview: a tap on a kind opens it
   to its accounts, and another closes it.
 - Recurring, on real data: is each one
@@ -74,10 +77,19 @@ None.
   Bank and Widget (2026-12-31; they were
   in the overview's toolbar).
 - The overview: every kind of account in
-  one section, Net cash standing out in
-  it with no note on how it's worked out,
+  one section, Net cash the size of the
+  rest, gold with a money bag when more is
+  held than owed and gray with a sad one
+  when less, no note on how it's worked
+  out,
   and as many recent transactions as the
   large widget fits (2026-12-31).
+- Titles are only in the bar at the top,
+  not large above the list too
+  (2026-12-31).
+- A refresh shows as a pulse around the
+  boxes, and what went wrong only once
+  its retries have failed (2026-12-31).
 - What counts as income and spending, and
   the Count as choice: `docs/BACKEND.md`,
   "What counts".
@@ -106,9 +118,12 @@ None.
 - Older history isn't needed: don't
   suggest linking a bank again for it.
 - No light picture of the main screen
-  (#65): iOS draws the tab bar's glass a
-  shade different now and then. Don't
-  loosen the 0.01% limit for it.
+  (#65) or of plain Transactions: iOS
+  draws the glass of the tab bar and the
+  search icon a shade different now and
+  then. Don't loosen the 0.01% limit for
+  it. If a third does it, look for a fix
+  in the template instead.
 - A recording can also save new copies of
   pictures whose screens didn't change
   (`main-dark` and the App Store's

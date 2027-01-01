@@ -31,6 +31,16 @@ final class Refresher {
     5, 10, 15, 30,
   ]
 
+  /// How many seconds to wait before each
+  /// further try of a call that failed:
+  /// coming back to the app, the network
+  /// is often not there yet, or a call
+  /// from before is cut off. Only once
+  /// all have failed does the refresh.
+  static let retries: [TimeInterval] = [
+    1, 3, 6,
+  ]
+
   /// Waits this many seconds.
   typealias Pause =
     @Sendable (TimeInterval) async -> Void
@@ -40,6 +50,7 @@ final class Refresher {
   let defaults: UserDefaults
   private let transport: any Transport
   let waits: [TimeInterval]
+  let retries: [TimeInterval]
   let pause: Pause
   /// Whether a refresh that asks the banks
   /// is under way.
@@ -71,6 +82,7 @@ final class Refresher {
     defaults: UserDefaults,
     transport: any Transport,
     waits: [TimeInterval] = Refresher.waits,
+    retries: [TimeInterval] = [],
     pause: @escaping Pause = {
       try? await Task.sleep(
         for: .seconds($0)
@@ -81,6 +93,7 @@ final class Refresher {
     self.defaults = defaults
     self.transport = transport
     self.waits = waits
+    self.retries = retries
     self.pause = pause
     // No refresh is under way yet: a
     // phase left by an app that was
@@ -257,12 +270,16 @@ final class Refresher {
     }
     let result: SyncResult
     do {
-      result = try await pull(
-        backend,
-        into: context,
-        now: now,
+      result = try await retrying(
         setup: begun
-      )
+      ) {
+        try await pull(
+          backend,
+          into: context,
+          now: now,
+          setup: begun
+        )
+      }
     } catch Backend.Failure.refused {
       result = .refused
     } catch {
@@ -300,7 +317,9 @@ final class Refresher {
   /// Asks for pages until no bank's run
   /// goes on (or `rounds` replies). A
   /// reply that comes after the token
-  /// changed is dropped.
+  /// changed is dropped. Throws if a bank
+  /// couldn't be reached, with the others'
+  /// changes stored.
   private func pull(
     _ backend: Backend,
     into context: ModelContext,
@@ -329,8 +348,12 @@ final class Refresher {
       preparing = preparing
         || round.preparing
       if !round.more {
-        return missed ? .failed
-          : preparing ? .preparing : .done
+        guard !missed else {
+          throw URLError(
+            .resourceUnavailable
+          )
+        }
+        return preparing ? .preparing : .done
       }
     }
     return .failed

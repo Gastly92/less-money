@@ -72,7 +72,8 @@ struct AppLaunch {
       : Refresher(
         tokens: Keychain(),
         defaults: .standard,
-        transport: URLSession.shared
+        transport: URLSession.shared,
+        retries: Refresher.retries
       )
     if shown == .storeError {
       // The store-error screen opens through

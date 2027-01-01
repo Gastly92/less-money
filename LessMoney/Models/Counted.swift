@@ -58,8 +58,29 @@ enum Counted: String, CaseIterable,
   /// By Plaid's `category` and narrower
   /// `detail`. `isIn` is money in, and
   /// `isDebt` a credit card or loan
-  /// account.
+  /// account. Money in that the category
+  /// doesn't place, such as a check, is
+  /// income, but not on what's owed: there
+  /// it may be a refund or a payment.
   static func automatic(
+    _ category: String?,
+    _ detail: String?,
+    isIn: Bool,
+    isDebt: Bool
+  ) -> Self {
+    let placed = placed(
+      category,
+      detail,
+      isIn: isIn,
+      isDebt: isDebt
+    )
+    return placed == .unclassified
+      && isIn && !isDebt
+      ? .income : placed
+  }
+
+  /// By the category alone.
+  private static func placed(
     _ category: String?,
     _ detail: String?,
     isIn: Bool,

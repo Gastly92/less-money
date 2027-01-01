@@ -151,6 +151,8 @@ struct BankStatus {
   /// A bank couldn't be asked for its
   /// newest transactions.
   private let unasked: Bool
+  /// Another refresh is under way.
+  private let isRefreshing: Bool
   /// When the last refresh that worked
   /// ended, if one has.
   private let syncedAt: Date?
@@ -162,9 +164,12 @@ struct BankStatus {
     accounts: [Account],
     result: String,
     syncedAt: Double = 0,
-    unasked: Bool = false
+    unasked: Bool = false,
+    phase: String = ""
   ) {
     self.unasked = unasked
+    isRefreshing = AskPhase
+      .isRefreshing(phase)
     let stuck = Set(
       banks.filter(\.needsSignIn)
         .map(\.itemID)
@@ -205,9 +210,13 @@ struct BankStatus {
 
   /// What went wrong in the last refresh,
   /// or what it still waits on, if
-  /// anything.
+  /// anything. Not while another runs,
+  /// which may put it right.
   var problem: String? {
-    switch result {
+    guard !isRefreshing else {
+      return nil
+    }
+    return switch result {
     case .failed:
       String(localized: """
         Couldn't refresh. Showing what's \

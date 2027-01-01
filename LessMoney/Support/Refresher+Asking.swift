@@ -225,8 +225,11 @@ extension Refresher {
     }
   }
 
-  /// A call that fails counts as a bank
-  /// that couldn't be asked. An answer
+  /// Tries again while a call fails or a
+  /// bank can't be reached, which the
+  /// backend says in an answer that
+  /// worked; `Asks` keeps what each try
+  /// did. An answer
   /// that comes after the token changed
   /// (from `setup`) is dropped: it says
   /// nothing about the new one's banks.
@@ -237,14 +240,25 @@ extension Refresher {
     else {
       return (false, false)
     }
-    let reply = try? await backend
-      .askBanks()
+    var asks = Asks()
+    try? await retrying(setup: begun) {
+      let reply: AskReply
+      do {
+        reply = try await backend
+          .askBanks()
+      } catch {
+        asks.lose()
+        throw error
+      }
+      if asks.add(reply) {
+        throw URLError(
+          .resourceUnavailable
+        )
+      }
+    }
     guard begun == setup else {
       return (false, false)
     }
-    guard let reply else {
-      return (false, true)
-    }
-    return (reply.asked, reply.failed)
+    return (asks.asked, asks.failed)
   }
 }

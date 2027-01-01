@@ -45,24 +45,12 @@ struct TransactionsView: View {
       }
       amounts
       Section {
-        if ledger.entries.isEmpty {
-          Text(ledger.note)
-            .foregroundStyle(.secondary)
-        }
-        ForEach(ledger.entries) { entry in
-          // By value: still open once a
-          // choice takes it off the list.
-          NavigationLink(
-            value: entry.sourceID
-          ) {
-            EntryRow(entry: entry)
-          }
-          .testID("bankText")
-        }
+        rows(ledger)
       }
     }
     .navigationTitle("Transactions")
-    .refreshNote(defaults)
+    .navigationBarTitleDisplayMode(.inline)
+    .refreshPulse(defaults)
     .navigationDestination(
       for: String.self
     ) {
@@ -79,6 +67,28 @@ struct TransactionsView: View {
   }
 
   @ViewBuilder
+  private func rows(
+    _ ledger: Ledger
+  ) -> some View {
+    if ledger.entries.isEmpty {
+      Text(ledger.note)
+        .foregroundStyle(.secondary)
+        .boxed("entries")
+    }
+    ForEach(ledger.entries) { entry in
+      // By value: still open once a choice
+      // takes it off the list.
+      NavigationLink(
+        value: entry.sourceID
+      ) {
+        EntryRow(entry: entry)
+      }
+      .testID("bankText")
+      .boxed("entries")
+    }
+  }
+
+  @ViewBuilder
   private var filters: some View {
     Picker(
       "Account",
@@ -91,6 +101,7 @@ struct TransactionsView: View {
           .tag(choice as Account?)
       }
     }
+    .boxed("filters")
     Picker(
       "Period",
       selection: $filter.period
@@ -99,10 +110,13 @@ struct TransactionsView: View {
         Text($0.title).tag($0)
       }
     }
+    .boxed("filters")
     if filter.period == .custom {
       DateRow("From", date: $filter.first)
         .testID("fromDate")
+        .boxed("filters")
       DateRow("To", date: $filter.last)
+        .boxed("filters")
     }
     Picker(
       "Counted as",
@@ -115,6 +129,7 @@ struct TransactionsView: View {
           .tag($0 as Counted?)
       }
     }
+    .boxed("filters")
     if filter.flow != nil {
       flow
     }
@@ -135,6 +150,7 @@ struct TransactionsView: View {
           .tag($0 as Ledger.Flow?)
       }
     }
+    .boxed("filters")
   }
 
   /// The limits on the amount, and how
@@ -163,6 +179,26 @@ struct TransactionsView: View {
       TextField("Any", text: text)
         .keyboardType(.decimalPad)
         .multilineTextAlignment(.trailing)
+    }
+    .boxed("amounts")
+  }
+}
+
+extension View {
+  /// Opens a `Ledger.Filter` a link holds
+  /// as its transactions. By value, as
+  /// their rows open: a list pushed any
+  /// other way loses its place when a row
+  /// in it is.
+  func opensLedger(
+    _ defaults: UserDefaults
+  ) -> some View {
+    navigationDestination(
+      for: Ledger.Filter.self
+    ) {
+      TransactionsView(
+        defaults: defaults, filter: $0
+      )
     }
   }
 }

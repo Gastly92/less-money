@@ -116,7 +116,8 @@ final class SpendingTests: XCTestCase {
   }
 
   /// Unclassified money in opens to that
-  /// alone.
+  /// alone, one of those to itself, and
+  /// Back returns through each.
   @MainActor
   func testMoneyInOpensItsOwn() {
     let app = App.show(.spending)
@@ -129,8 +130,27 @@ final class SpendingTests: XCTestCase {
     // Past the filters.
     app.swipeUp()
     XCTAssertTrue(
-      app.row("Check Deposit").appears()
+      app.row("Statement Credit").appears()
     )
     XCTAssertFalse(app.row("Wire").exists)
+    app.row("Statement Credit").tap()
+    let one = app.bar("Transaction")
+    XCTAssertTrue(one.appears())
+    XCTAssertTrue(
+      app.text("Plaid's category").appears()
+    )
+    let back = app.navigationBars.buttons
+      .firstMatch
+    back.tap()
+    XCTAssertTrue(
+      app.bar("Transactions").appears()
+    )
+    XCTAssertTrue(
+      app.row("Statement Credit").appears()
+    )
+    back.tap()
+    XCTAssertTrue(
+      app.bar("Spending").appears()
+    )
   }
 }

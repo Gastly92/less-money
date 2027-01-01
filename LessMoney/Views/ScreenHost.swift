@@ -96,14 +96,15 @@ struct ScreenHost: View {
     case .spending, .spendingEmpty,
       .spendingCurrencies,
       .spendingPreparing,
-      .spendingSignIn, .spendingFailed:
+      .spendingSignIn, .spendingFailed,
+      .spendingAsking:
       NavigationStack {
         SpendingView(
           defaults: refresher.defaults
         )
       }
     case .recurring, .recurringLate,
-      .recurringEmpty:
+      .recurringEmpty, .recurringAsking:
       NavigationStack {
         RecurringView(
           defaults: refresher.defaults
@@ -155,7 +156,8 @@ struct ScreenHost: View {
       .transactionsProblem,
       .transactionsRange,
       .transactionsCounted,
-      .transactionsIn:
+      .transactionsIn,
+      .transactionsAsking:
       NavigationStack {
         TransactionsView(
           defaults: refresher.defaults,

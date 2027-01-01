@@ -97,8 +97,10 @@ final class BackendTests: XCTestCase {
       ])
       let reply = try await backend(web)
         .askBanks()
+      var asks = Asks()
+      _ = asks.add(reply)
       XCTAssertEqual(
-        [reply.asked, reply.failed],
+        [asks.asked, asks.failed],
         expected
       )
       let sent = await web.sent

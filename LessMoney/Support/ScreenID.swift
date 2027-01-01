@@ -3,7 +3,7 @@
 /// `-uiTesting -showScreen <rawValue>` and
 /// run the localization check on all of
 /// them; snapshot tests show each one
-/// (`main` not in light: `SnapshotTests`).
+/// (some not in light: `SnapshotTests`).
 /// `ScreenHost` shows each case.
 ///
 /// Also compiled into the UI test target
@@ -36,6 +36,10 @@ enum ScreenID: String, CaseIterable,
   /// The banks being asked for their
   /// newest transactions.
   case overviewAsking
+  /// The same on the other lists: light
+  /// around each of their boxes.
+  case spendingAsking, recurringAsking
+  case transactionsAsking
   /// A refresh that worked, though a
   /// bank couldn't be asked for its
   /// newest transactions.

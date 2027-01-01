@@ -69,7 +69,8 @@ struct BankView: View {
       accounts: accounts,
       result: result,
       syncedAt: syncedAt,
-      unasked: unasked
+      unasked: unasked,
+      phase: ask
     )
     Form {
       if status.needsSignIn {
@@ -79,6 +80,7 @@ struct BankView: View {
       refreshing(status)
     }
     .navigationTitle("Bank")
+    .navigationBarTitleDisplayMode(.inline)
   }
 
   private var isRefreshing: Bool {
