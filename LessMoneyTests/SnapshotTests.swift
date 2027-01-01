@@ -107,8 +107,9 @@ final class SnapshotTests: XCTestCase {
   }
 
   /// The spending widget: small, in two
-  /// currencies, a day out of date, and
-  /// before anything was spent.
+  /// currencies, a day out of date, with
+  /// something not counted, and before
+  /// anything was spent.
   func testMonthWidget() throws {
     guard try SnapshotOS.matches() else {
       return
@@ -134,6 +135,8 @@ final class SnapshotTests: XCTestCase {
     none.month = WidgetFeed.Month(
       start: now, totals: []
     )
+    var partial = feed
+    partial.month?.isPartial = true
     let old = WidgetFeed.sample(
       at: now - WidgetFeed.staleAfter - 60
     )
@@ -141,6 +144,7 @@ final class SnapshotTests: XCTestCase {
       "widgetMonth": feed,
       "widgetMonthTwo": two,
       "widgetMonthNone": none,
+      "widgetMonthPartial": partial,
       "widgetMonthStale": old,
     ] {
       let widget = MonthView(

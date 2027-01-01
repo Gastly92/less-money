@@ -252,6 +252,17 @@ class NetCash(unittest.TestCase):
         ])
         self.assertEqual(
             feed.net_cash([]), [])
+        # A missing balance leaves it out,
+        # unless it's in no sum anyway.
+        held = one("depository", 100, "USD")
+        self.assertIsNone(feed.net_cash([
+            held, one("credit", None, "USD"),
+        ]))
+        self.assertEqual(feed.net_cash([
+            held, one("loan", None, "USD"),
+            one("credit", 0, "USD"),
+        ]), [{"currency": "USD",
+              "amount": "100"}])
 
 
 if __name__ == "__main__":

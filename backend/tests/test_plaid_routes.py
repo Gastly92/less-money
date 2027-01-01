@@ -870,7 +870,7 @@ class Recent(Base):
             ],
             "access-b": [
                 holds("credit", 40.2),
-                holds("credit", None),
+                holds("loan", None),
             ],
         }
         self.patch(
@@ -936,6 +936,11 @@ class Recent(Base):
     def test_no_net_cash_without_all(self):
         self.held["access-b"] = \
             plaid.PlaidError("UNREACHABLE")
+        _, body = call(api.recent, {})
+        self.assertIsNone(body["cash"])
+        # Nor with a card's balance missing.
+        self.held["access-b"] = [
+            holds("credit", None)]
         _, body = call(api.recent, {})
         self.assertIsNone(body["cash"])
         # The rows still come.

@@ -24,6 +24,15 @@ extension WidgetFeed {
     Sendable {
     let start: Date
     let totals: [Totals]
+    /// Something isn't in the totals: a
+    /// transaction nobody classified, or
+    /// those from before a bank's first
+    /// here.
+    var isPartial = false
+    /// The same for what was spent the
+    /// month before, which then isn't
+    /// shown.
+    var isBeforePartial = false
   }
 
   /// One currency's.

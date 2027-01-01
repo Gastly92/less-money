@@ -6,7 +6,8 @@ import WidgetKit
 /// spent this month, over its income (and,
 /// on the medium widget, as much as fits of
 /// the difference and the month before),
-/// with when it was updated and a refresh
+/// with a note if something isn't in the
+/// totals, when it was updated and a refresh
 /// button. The totals are those the app
 /// last saved: how the user chose to count
 /// a transaction is only on the phone, so
@@ -110,9 +111,12 @@ struct MonthView: View {
     _ month: WidgetFeed.Month?,
     _ count: Int
   ) -> some View {
-    if let totals = month?.totals {
+    if let month {
+      let totals = month.totals
       if totals.isEmpty {
-        Text("No spending yet")
+        (month.isPartial
+          ? Text("Nothing counted yet")
+          : Text("No spending yet"))
           .font(.footnote)
       }
       ForEach(totals) {
@@ -123,7 +127,18 @@ struct MonthView: View {
       }
       if let only = totals.first,
         totals.count == 1 {
-        lines(only, count)
+        lines(
+          only,
+          month.isBeforePartial
+            ? min(count, 2) : count
+        )
+      }
+      if month.isPartial {
+        Text("May be incomplete")
+          .font(.caption2)
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
+          .foregroundStyle(.secondary)
       }
     } else {
       Text("Details hidden")

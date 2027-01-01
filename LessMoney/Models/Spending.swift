@@ -17,6 +17,9 @@ struct Spending {
     /// Its last day.
     let last: Date
     let tally: Tally
+    /// A bank's transactions begin after it
+    /// does, so some may be missing.
+    let isShort: Bool
     /// Why its totals may be low.
     let notes: [String]
   }
@@ -80,6 +83,7 @@ struct Spending {
         start: start,
         last: last,
         tally: tally,
+        isShort: began > start,
         notes: Self.notes(
           isOpen: back == 0,
           isShort: began > start

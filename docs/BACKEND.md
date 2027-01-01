@@ -162,7 +162,9 @@ and the app token, never data in a URL:
   currency, day, pending), no accounts,
   and of their balances (`/accounts/get`)
   only Net cash, per currency (`cash`;
-  null if a bank's couldn't be read).
+  null if a bank's couldn't be read, or
+  a checking or card account has no
+  balance).
   Per bank, `error` is
   `reconnect` or `unavailable`, or
   `preparing` while Plaid is still

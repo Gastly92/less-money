@@ -104,9 +104,9 @@ struct WidgetFeed: Codable, Equatable,
   /// 0.7.5).
   var setup: String?
   /// Net cash, per currency: nil with
-  /// details hidden, when the backend
-  /// couldn't tell, and in feeds saved
-  /// before 0.11.0.
+  /// details hidden, when a balance it
+  /// comes from is missing, and in feeds
+  /// saved before 0.11.0.
   var cash: [Money]?
   /// The month's totals, as the app last
   /// had them: nil as above, and in what

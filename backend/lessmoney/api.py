@@ -514,7 +514,8 @@ def recent(body: dict) -> tuple:
     shows: no accounts, and of their
     balances only Net cash (`cash`, per
     currency; null if an Item's accounts
-    couldn't be read).
+    couldn't be read, or one Net cash
+    comes from has no balance).
     Per Item, `error` is `reconnect` or
     `unavailable`, as for sync, or
     `preparing` while Plaid is still
