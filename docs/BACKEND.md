@@ -464,7 +464,12 @@ bank is unavailable, `Refresher` tries
 again after 1, 3 and 6 seconds
 (`retries`; also asking the banks), since
 coming back to the app often finds the
-network not there yet. If all fail,
+network not there yet. Over those tries,
+a bank counts as asked only once the
+backend says so (`Asks`): `"asked":
+false` after an error proves nothing, so
+the warning stays and the later syncs
+run. If all fail,
 what's saved stays
 and the screen says the refresh failed,
 but not while another runs;
