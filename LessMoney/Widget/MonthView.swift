@@ -19,10 +19,12 @@ struct MonthView: View {
   var family = WidgetFamily.systemMedium
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
+    VStack(alignment: .leading, spacing: 2) {
       HStack(alignment: .top) {
         title
           .font(.caption.bold())
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
           .foregroundStyle(.secondary)
         Spacer()
         if look != .off {
@@ -81,12 +83,14 @@ struct MonthView: View {
           ) { count in
             VStack(
               alignment: .leading,
-              spacing: 4
+              spacing: 2
             ) {
               sums(feed.month, count)
               UpdatedLine(
                 feed: feed, isStale: stale
               )
+              .lineLimit(1)
+              .minimumScaleFactor(0.6)
             }
           }
         }

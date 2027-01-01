@@ -153,4 +153,22 @@ final class SnapshotTests: XCTestCase {
       Looks.check(widget, named: name)
     }
   }
+
+  /// The medium one, with as many lines as
+  /// fit in its real size.
+  func testMediumMonthWidget() throws {
+    guard try SnapshotOS.matches() else {
+      return
+    }
+    let now = TestScreens.now
+    let widget = MonthView(
+      feed: .sample(at: now - 3600),
+      now: now
+    )
+    .frame(width: 306, height: 126)
+    .padding()
+    Looks.check(
+      widget, named: "widgetMonthMedium"
+    )
+  }
 }

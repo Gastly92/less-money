@@ -38,9 +38,21 @@ struct UpdatedLine: View {
     let when = feed.updated.formatted(
       Self.time
     )
-    HStack(spacing: 4) {
-      Text("Updated \(when)")
-      FeedNote(feed: feed, isStale: isStale)
+    let text = Text("Updated \(when)")
+    let note = FeedNote(
+      feed: feed, isStale: isStale
+    )
+    // The note goes under it on a small
+    // widget.
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 4) {
+        text
+        note
+      }
+      VStack(alignment: .leading) {
+        text
+        note
+      }
     }
     .font(.caption2)
     .foregroundStyle(.secondary)
