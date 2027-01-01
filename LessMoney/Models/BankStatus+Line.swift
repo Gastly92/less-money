@@ -43,7 +43,8 @@ extension BankStatus {
           localized: "Getting transactions"
         )
       )
-    case .preparing, .done where unasked:
+    case .preparing,
+      .done where unasked:
       Line(
         text: String(
           localized:
