@@ -61,14 +61,12 @@ final class OverviewTests: XCTestCase {
     top.press(
       forDuration: 0.1, thenDragTo: low
     )
-    // The notice is a link to Bank, so
-    // its text is a button's label.
     let failed = app
       .descendants(matching: .any)
       .matching(
         NSPredicate(
           format: "label CONTAINS %@",
-          "Couldn't refresh."
+          "Couldn't update"
         )
       )
       .firstMatch

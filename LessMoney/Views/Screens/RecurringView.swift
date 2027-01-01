@@ -49,9 +49,7 @@ struct RecurringView: View {
         empty
       }
     }
-    .navigationTitle("Recurring")
-    .navigationBarTitleDisplayMode(.inline)
-    .refreshPulse(defaults)
+    .statusTitle("Recurring", defaults)
   }
 
   private var empty: some View {

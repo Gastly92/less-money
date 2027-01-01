@@ -79,7 +79,7 @@ final class PreparingTests: XCTestCase,
       result: "preparing"
     )
     XCTAssertEqual(
-      status.alert,
+      status.problem,
       "Plaid is still getting the "
         + "transactions. Refresh again "
         + "in a minute."

@@ -415,15 +415,16 @@ back, `Refresher` asks `sync` for pages
 until no bank has more (at most 100
 replies): what Plaid already has. On a
 pull
-down on the overview (`pulled`, whose
-spinner goes once the first sync ends),
+down on the overview (`pulled`, which
+lets go at once),
 on Refresh now and from the widget's
 refresh button it also calls `refresh`,
 at the same time as its first sync, so
 Plaid fetches the banks' newest. While a
-refresh runs, a pulse of light goes
-around the top box of each main screen's
-list (`RefreshPulse`), and the
+refresh runs, the line under each main
+screen's title (`BankStatus.line`), which
+otherwise says when it was updated or that
+it couldn't be, says so, and the
 Bank screen's button says so; for one
 that asks the banks, until they answer
 and the first sync ends, and nothing

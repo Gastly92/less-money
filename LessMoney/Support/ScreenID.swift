@@ -36,8 +36,8 @@ enum ScreenID: String, CaseIterable,
   /// The banks being asked for their
   /// newest transactions.
   case overviewAsking
-  /// The same on the other lists: light
-  /// around each of their boxes.
+  /// The same on the other lists: said
+  /// under their titles.
   case spendingAsking, recurringAsking
   case transactionsAsking
   /// A refresh that worked, though a

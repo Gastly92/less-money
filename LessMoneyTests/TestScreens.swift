@@ -69,7 +69,6 @@ enum TestScreens {
     )
     .modelContainer(store)
     .environment(\.now, now)
-    .environment(\.isStill, true)
     .transaction { $0.animation = nil }
   }
 }

@@ -62,7 +62,7 @@ final class BankStatusTests: XCTestCase {
     )
     XCTAssertFalse(failed.needsSignIn)
     XCTAssertEqual(
-      failed.alert,
+      failed.problem,
       "Couldn't refresh. Showing what's "
         + "saved."
     )
@@ -71,6 +71,11 @@ final class BankStatusTests: XCTestCase {
       accounts: [],
       result: "refused"
     )
+    // The user has to act on this one; a
+    // failed refresh is only in the line
+    // under the title.
+    XCTAssertNil(failed.alert)
+    XCTAssertNotNil(refused.alert)
     XCTAssertEqual(
       refused.problem,
       "The backend didn't accept the "
@@ -162,7 +167,7 @@ final class BankStatusTests: XCTestCase {
         phase: phase
       )
       XCTAssertEqual(
-        status.alert != nil, isShown
+        status.problem != nil, isShown
       )
     }
     let stuck = BankStatus(

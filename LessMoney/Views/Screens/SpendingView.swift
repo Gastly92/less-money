@@ -45,9 +45,7 @@ struct SpendingView: View {
         empty
       }
     }
-    .navigationTitle("Spending")
-    .navigationBarTitleDisplayMode(.inline)
-    .refreshPulse(defaults)
+    .statusTitle("Spending", defaults)
     .opensLedger(defaults)
   }
 

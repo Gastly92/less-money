@@ -4,10 +4,9 @@ import SwiftUI
 /// currency: a kind of account on the
 /// overview, with a chevron that turns
 /// down while its accounts show, or Net
-/// cash, which opens nothing and shows its
-/// mood. Marked when a balance in the sums
-/// is out of date, as its account is
-/// (`AccountRow`).
+/// cash, which opens nothing. Marked when a
+/// balance in the sums is out of date, as
+/// its account is (`AccountRow`).
 struct SumRow: View {
   /// The chevron: pointing right, turned
   /// down while the row's accounts show,
@@ -25,20 +24,21 @@ struct SumRow: View {
   private let sums: [Overview.Sum]
   private let isStale: Bool
   private let chevron: Chevron
-  private let mood: Overview.Mood?
+  /// The out-of-date mark's color.
+  private let mark: Color
 
   init(
     _ title: Text,
     sums: [Overview.Sum],
     isStale: Bool,
     chevron: Chevron,
-    mood: Overview.Mood? = nil
+    mark: Color = .orange
   ) {
     self.title = title
     self.sums = sums
     self.isStale = isStale
     self.chevron = chevron
-    self.mood = mood
+    self.mark = mark
   }
 
   var body: some View {
@@ -71,13 +71,8 @@ struct SumRow: View {
   /// out-of-date balance.
   private var name: some View {
     VStack(alignment: .leading, spacing: 2) {
-      HStack(spacing: 6) {
-        title
-        if let mood {
-          MoneyBag(mood)
-        }
-      }
-      .font(.headline)
+      title
+        .font(.headline)
       if isStale {
         Label(
           "Out of date",
@@ -85,7 +80,7 @@ struct SumRow: View {
             "clock.badge.exclamationmark"
         )
         .font(.footnote)
-        .foregroundStyle(.orange)
+        .foregroundStyle(mark)
       }
     }
   }

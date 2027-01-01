@@ -27,7 +27,7 @@ Now.swift
 # Pulling down, and a tap on a kind's row
 # (OverviewTests does both).
 OverviewView.swift
-  await refresher.pulled(
+  refresher.pulled(
   in: context, now: now
   open.formSymmetricDifference([kind])
 

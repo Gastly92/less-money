@@ -7,9 +7,8 @@ import SwiftUI
 /// days, how it counts, and a range of
 /// amounts (`Ledger.Filter`). A tap opens
 /// one (`EntryView`). A linked bank that
-/// wants its sign-in, or a refresh that
-/// failed, shows first, as on the
-/// overview.
+/// wants its sign-in shows first, as on
+/// the overview.
 struct TransactionsView: View {
   @Environment(\.now)
   private var now
@@ -48,9 +47,7 @@ struct TransactionsView: View {
         rows(ledger)
       }
     }
-    .navigationTitle("Transactions")
-    .navigationBarTitleDisplayMode(.inline)
-    .refreshPulse(defaults)
+    .statusTitle("Transactions", defaults)
     .navigationDestination(
       for: String.self
     ) {

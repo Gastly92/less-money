@@ -36,11 +36,12 @@ maintainer's own transactions.
 By the maintainer. None blocks other
 work:
 
-- 0.11.0: a pulse of light runs around the
-  whole top box while a refresh runs, and
-  scrolling stays smooth; both widgets
-  show the same Net cash and spending as
-  the app.
+- 0.11.0: a refresh is said under the
+  title, nothing jumps as it starts and
+  ends, and scrolling stays smooth; a
+  glint crosses Net cash as the app opens;
+  both widgets show the same Net cash and
+  spending as the app.
 - 0.10.2: coming back to
   the app shows no Couldn't refresh unless
   it really can't; a transaction opens
@@ -82,23 +83,24 @@ None.
   in the overview's toolbar).
 - The overview: every kind of account in
   one section, Net cash the size of the
-  rest, gold with a money bag when more is
-  held than owed and gray with a sad one
-  when less, no note on how it's worked
-  out,
+  rest, on a bar of gold when more is held
+  than owed and of steel when less, with no
+  emoji, glow or lines (2027-01-01), no
+  note on how it's worked out,
   and as many recent transactions as the
   large widget fits (2026-12-31).
 - Titles are only in the bar at the top,
   not large above the list too
   (2026-12-31).
-- A refresh shows as a pulse around the
-  top box only, and what went wrong only
-  once its retries have failed
-  (2026-12-31). The light is a layer in
-  the list's own content (`BoxRing`): one
-  drawn over the list by SwiftUI missed
-  rows already on screen, and made
-  scrolling lag.
+- A refresh shows as a line under the title
+  of each main screen: Updating…, when it
+  was updated, or that it couldn't be, only
+  once its retries have failed. Nothing may
+  move the list: a pull lets go at once,
+  and only what the user must act on (a
+  sign-in, the token) gets a box
+  (2027-01-01; a pulse of light around the
+  boxes, 0.10.2, lagged and said less).
 - The spending widget shows what the app
   last saved: how the user chose to count
   a transaction is only on the phone, so

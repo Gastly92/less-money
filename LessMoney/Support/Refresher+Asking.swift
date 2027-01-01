@@ -83,24 +83,15 @@ extension Refresher {
     }
   }
 
-  /// A refresh on demand for a pull down:
-  /// over once its first refresh is, so
-  /// the spinner goes; the refreshes
-  /// that follow run on their own.
+  /// A refresh on demand for a pull down,
+  /// which goes on by itself, so the list
+  /// springs back at once.
   func pulled(
     in context: ModelContext,
     now: Date
-  ) async {
-    let (ends, each) = AsyncStream
-      .makeStream(of: Void.self)
+  ) {
     Task {
-      await refreshNow(
-        in: context, now: now
-      ) { _ in each.yield() }
-      each.finish()
-    }
-    for await _ in ends {
-      break
+      await refreshNow(in: context, now: now)
     }
   }
 
