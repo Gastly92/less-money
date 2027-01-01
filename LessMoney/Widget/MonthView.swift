@@ -3,15 +3,15 @@ import WidgetKit
 
 /// The spending widget's face for any feed:
 /// off, empty, details hidden, or what was
-/// spent this month, over its income (and,
-/// on the medium widget, as much as fits of
-/// the difference and the month before),
-/// with a note if something isn't in the
-/// totals, when it was updated and a refresh
-/// button. The totals are those the app
-/// last saved: how the user chose to count
-/// a transaction is only on the phone, so
-/// the widget can't fetch them itself.
+/// spent this month, over Net cash, the
+/// month's income and (on the medium widget)
+/// the difference, as many as fit, with a
+/// note if the month's transactions begin
+/// late, when it was updated and a refresh
+/// button. The sums are those the app last
+/// saved: how the user chose to count a
+/// transaction is only on the phone, so the
+/// widget can't fetch the totals itself.
 /// Compiled into the app too, where
 /// snapshot tests draw it.
 struct MonthView: View {
@@ -86,7 +86,7 @@ struct MonthView: View {
               alignment: .leading,
               spacing: 2
             ) {
-              sums(feed.month, count)
+              sums(feed, count)
               UpdatedLine(
                 feed: feed, isStale: stale
               )
@@ -103,20 +103,18 @@ struct MonthView: View {
   /// How many lines under what was spent,
   /// at most.
   private var most: Int {
-    family == .systemSmall ? 1 : 3
+    family == .systemSmall ? 2 : 3
   }
 
   @ViewBuilder
   private func sums(
-    _ month: WidgetFeed.Month?,
+    _ feed: WidgetFeed,
     _ count: Int
   ) -> some View {
-    if let month {
+    if let month = feed.month {
       let totals = month.totals
       if totals.isEmpty {
-        (month.isPartial
-          ? Text("Nothing counted yet")
-          : Text("No spending yet"))
+        Text("No spending yet")
           .font(.footnote)
       }
       ForEach(totals) {
@@ -127,11 +125,11 @@ struct MonthView: View {
       }
       if let only = totals.first,
         totals.count == 1 {
-        lines(
-          only,
-          month.isBeforePartial
-            ? min(count, 2) : count
-        )
+        lines(only, count)
+      }
+      if let cash = feed.cash,
+        !cash.isEmpty, count > 0 {
+        line("Net cash", cash)
       }
       if month.isPartial {
         Text("May be incomplete")
@@ -147,45 +145,33 @@ struct MonthView: View {
     }
   }
 
-  /// The first `count` of the lines under
-  /// what was spent.
+  /// The lines between what was spent and
+  /// Net cash, which takes the first of the
+  /// `count` there's room for.
   @ViewBuilder
   private func lines(
     _ sums: WidgetFeed.Totals,
     _ count: Int
   ) -> some View {
-    if count > 0 {
-      line(
-        "Income", WidgetAmount(sums.income)
-      )
-    }
     if count > 1 {
-      line(
-        "Difference",
-        WidgetAmount(
-          sums.income.value
-            - sums.spent.value,
-          sums.id
-        )
-      )
+      line("Income", [sums.income])
     }
     if count > 2 {
-      line(
-        "Spent the month before",
-        WidgetAmount(sums.before)
-      )
+      line("Difference", [sums.difference])
     }
   }
 
   private func line(
     _ name: LocalizedStringKey,
-    _ amount: WidgetAmount
+    _ amounts: [WidgetFeed.Money]
   ) -> some View {
     HStack {
       Text(name)
         .foregroundStyle(.secondary)
       Spacer()
-      amount
+      ForEach(amounts) {
+        WidgetAmount($0)
+      }
     }
     .font(.footnote)
     .lineLimit(1)

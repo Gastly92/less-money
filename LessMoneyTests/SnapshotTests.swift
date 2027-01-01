@@ -108,7 +108,8 @@ final class SnapshotTests: XCTestCase {
 
   /// The spending widget: small, in two
   /// currencies, a day out of date, with
-  /// something not counted, and before
+  /// a bank's first transactions from
+  /// after the month began, and before
   /// anything was spent.
   func testMonthWidget() throws {
     guard try SnapshotOS.matches() else {
@@ -125,9 +126,7 @@ final class SnapshotTests: XCTestCase {
           currency: $0, amount: "18.50"
         )
         return WidgetFeed.Totals(
-          income: some,
-          spent: some,
-          before: some
+          income: some, spent: some
         )
       }
     )

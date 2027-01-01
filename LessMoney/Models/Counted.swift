@@ -2,7 +2,8 @@ import Foundation
 
 /// How a transaction counts toward the
 /// Spending screen's totals: by the user's
-/// choice, or else by Plaid's category
+/// choice, or else by Plaid's category and
+/// which way the money went
 /// (`docs/BACKEND.md`, "What counts").
 enum Counted: String, CaseIterable,
   Identifiable {
@@ -11,14 +12,6 @@ enum Counted: String, CaseIterable,
   /// user's own accounts, or one the user
   /// chose to ignore.
   case ignored
-  /// Plaid's category doesn't say: shown
-  /// apart, in no total.
-  case unclassified
-
-  /// What the user can choose.
-  static let choices: [Self] = [
-    .income, .spending, .ignored,
-  ]
 
   /// Plaid's transfer categories between
   /// the user's own accounts.
@@ -33,12 +26,10 @@ enum Counted: String, CaseIterable,
       + "RETIREMENT_FUNDS",
     "TRANSFER_OUT_CRYPTO",
   ]
-  /// Its categories for payments through
-  /// apps such as Venmo.
-  private static let apps: Set<String> = [
-    "TRANSFER_IN_TRANSFER_IN_FROM_APPS",
-    "TRANSFER_OUT_TRANSFER_OUT_FROM_APPS",
-  ]
+  /// Its category for money that came in
+  /// through an app such as Venmo.
+  private static let fromApps =
+    "TRANSFER_IN_TRANSFER_IN_FROM_APPS"
 
   var id: Self { self }
 
@@ -50,48 +41,31 @@ enum Counted: String, CaseIterable,
       String(localized: "Spending")
     case .ignored:
       String(localized: "Ignored")
-    case .unclassified:
-      String(localized: "Unclassified")
     }
   }
 
   /// By Plaid's `category` and narrower
   /// `detail`. `isIn` is money in, and
   /// `isDebt` a credit card or loan
-  /// account. Money in that the category
-  /// doesn't place, such as a check, is
-  /// income, but not on what's owed: there
-  /// it may be a refund or a payment.
+  /// account. What the category doesn't
+  /// settle, such as a check or a wire, is
+  /// income if it came in and spending if
+  /// it went out. Money in on what's owed
+  /// lowers spending, as a refund does.
   static func automatic(
     _ category: String?,
     _ detail: String?,
     isIn: Bool,
     isDebt: Bool
   ) -> Self {
-    let placed = placed(
-      category,
-      detail,
-      isIn: isIn,
-      isDebt: isDebt
-    )
-    return placed == .unclassified
-      && isIn && !isDebt
-      ? .income : placed
-  }
-
-  /// By the category alone.
-  private static func placed(
-    _ category: String?,
-    _ detail: String?,
-    isIn: Bool,
-    isDebt: Bool
-  ) -> Self {
     let narrow = detail ?? ""
+    let plain: Self = isIn && !isDebt
+      ? .income : .spending
     switch category {
     case nil, "OTHER":
-      return .unclassified
+      return plain
     case "INCOME":
-      return isIn ? .income : .unclassified
+      return isIn ? .income : .spending
     case "LOAN_DISBURSEMENTS":
       return .ignored
     case "LOAN_PAYMENTS":
@@ -105,26 +79,15 @@ enum Counted: String, CaseIterable,
         || (isIn && isDebt)
         ? .ignored : .spending
     case "TRANSFER_IN", "TRANSFER_OUT":
-      return transfer(narrow, isIn: isIn)
+      if moves.contains(narrow) {
+        return .ignored
+      }
+      return narrow == fromApps
+        ? .income : plain
     default:
       // Money in is a refund.
       return .spending
     }
-  }
-
-  private static func transfer(
-    _ detail: String,
-    isIn: Bool
-  ) -> Self {
-    if moves.contains(detail) {
-      return .ignored
-    }
-    if apps.contains(detail) {
-      return isIn ? .income : .spending
-    }
-    let cash = "TRANSFER_OUT_WITHDRAWAL"
-    return detail == cash
-      ? .spending : .unclassified
   }
 }
 

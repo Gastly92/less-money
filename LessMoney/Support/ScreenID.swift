@@ -71,9 +71,6 @@ enum ScreenID: String, CaseIterable,
   case transactionsRange
   /// Only what counts as spending.
   case transactionsCounted
-  /// Only unclassified money in, as a
-  /// total on the Spending screen opens.
-  case transactionsIn
   /// One transaction, counted by Plaid's
   /// category and by the user's choice, one
   /// with no category, and one deleted

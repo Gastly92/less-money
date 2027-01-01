@@ -120,26 +120,6 @@ struct TransactionsView: View {
           .tag($0 as Counted?)
       }
     }
-    if filter.flow != nil {
-      flow
-    }
-  }
-
-  /// Money in or out alone, as a total on
-  /// the Spending screen opens; gone once
-  /// it's cleared.
-  private var flow: some View {
-    Picker(
-      "Direction",
-      selection: $filter.flow
-    ) {
-      Text("In and out")
-        .tag(nil as Ledger.Flow?)
-      ForEach(Ledger.Flow.allCases) {
-        Text($0.title)
-          .tag($0 as Ledger.Flow?)
-      }
-    }
   }
 
   /// The limits on the amount, and how

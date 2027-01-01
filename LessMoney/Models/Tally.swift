@@ -7,10 +7,6 @@ struct Tally {
   /// Money out, less refunds.
   let spent: [Overview.Sum]
   let difference: [Overview.Sum]
-  /// What Plaid's categories don't place;
-  /// empty when there's none.
-  let unplacedIn: [Overview.Sum]
-  let unplacedOut: [Overview.Sum]
 
   init(
     _ entries: [Entry],
@@ -49,15 +45,5 @@ struct Tally {
         amount: $0.amount + $1.amount
       )
     }
-    unplacedIn = sums {
-      $0.counted == .unclassified
-        && $0.amount > 0
-    }
-    .filter { $0.amount != 0 }
-    unplacedOut = sums {
-      $0.counted == .unclassified
-        && $0.amount < 0
-    }
-    .filter { $0.amount != 0 }
   }
 }

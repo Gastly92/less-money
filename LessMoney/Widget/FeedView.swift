@@ -6,8 +6,7 @@ import WidgetKit
 /// to three on the medium widget; on the
 /// large one as many as fit, up to
 /// `WidgetFeed.limit`) with
-/// when they were updated, Net cash at the
-/// bottom right, and a button
+/// when they were updated, and a button
 /// that refreshes them (`RefreshIntent`)
 /// unless it's off. Payees and
 /// amounts are marked private, so iOS hides
@@ -97,7 +96,9 @@ struct FeedView: View {
               spacing: 6
             ) {
               rows(feed, count)
-              footer(feed, stale: stale)
+              UpdatedLine(
+                feed: feed, isStale: stale
+              )
             }
           }
         }
@@ -155,53 +156,6 @@ struct FeedView: View {
       Text(row.date, format: Self.day)
         .foregroundStyle(.secondary)
         .accessibilityIdentifier("date")
-    }
-  }
-
-  /// When it was updated, with Net cash in
-  /// the corner, or under it where both
-  /// don't fit on a line.
-  private func footer(
-    _ feed: WidgetFeed,
-    stale: Bool
-  ) -> some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(
-        alignment: .lastTextBaseline
-      ) {
-        UpdatedLine(
-          feed: feed, isStale: stale
-        )
-        Spacer()
-        cash(feed.cash ?? [])
-      }
-      VStack(alignment: .trailing) {
-        UpdatedLine(
-          feed: feed, isStale: stale
-        )
-        .frame(
-          maxWidth: .infinity,
-          alignment: .leading
-        )
-        cash(feed.cash ?? [])
-      }
-    }
-  }
-
-  @ViewBuilder
-  private func cash(
-    _ sums: [WidgetFeed.Money]
-  ) -> some View {
-    if !sums.isEmpty {
-      HStack(spacing: 4) {
-        Text("Net cash")
-          .foregroundStyle(.secondary)
-        ForEach(sums) {
-          WidgetAmount($0).bold()
-        }
-      }
-      .font(.caption)
-      .lineLimit(1)
     }
   }
 }

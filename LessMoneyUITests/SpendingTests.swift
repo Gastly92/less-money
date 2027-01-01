@@ -115,13 +115,14 @@ final class SpendingTests: XCTestCase {
     )
   }
 
-  /// Unclassified money in opens to that
-  /// alone, one of those to itself, and
-  /// Back returns through each.
+  /// Income opens to its transactions, with
+  /// a check Plaid doesn't place, one of
+  /// those to itself, and Back returns
+  /// through each.
   @MainActor
-  func testMoneyInOpensItsOwn() {
+  func testIncomeOpensItsOwn() {
     let app = App.show(.spending)
-    let total = app.row("Money in")
+    let total = app.row("Income")
     XCTAssertTrue(total.appears())
     total.tap()
     XCTAssertTrue(
@@ -130,10 +131,10 @@ final class SpendingTests: XCTestCase {
     // Past the filters.
     app.swipeUp()
     XCTAssertTrue(
-      app.row("Statement Credit").appears()
+      app.row("Check Deposit").appears()
     )
     XCTAssertFalse(app.row("Wire").exists)
-    app.row("Statement Credit").tap()
+    app.row("Check Deposit").tap()
     let one = app.bar("Transaction")
     XCTAssertTrue(one.appears())
     XCTAssertTrue(
@@ -146,7 +147,7 @@ final class SpendingTests: XCTestCase {
       app.bar("Transactions").appears()
     )
     XCTAssertTrue(
-      app.row("Statement Credit").appears()
+      app.row("Check Deposit").appears()
     )
     back.tap()
     XCTAssertTrue(

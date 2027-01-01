@@ -830,19 +830,6 @@ def raw(ident, date, pending=False):
     }
 
 
-def holds(group, balance):
-    """An account as Plaid sends it."""
-    return {
-        "account_id": "acct",
-        "type": group,
-        "subtype": "checking",
-        "balances": {
-            "current": balance,
-            "iso_currency_code": "USD",
-        },
-    }
-
-
 class Recent(Base):
     def setUp(self):
         super().setUp()
@@ -863,25 +850,6 @@ class Recent(Base):
         self.gets = self.patch(
             "lessmoney.plaid.recent",
             side_effect=self.get)
-        self.held = {
-            "access-a": [
-                holds("depository", 100.1),
-                holds("investment", 900),
-            ],
-            "access-b": [
-                holds("credit", 40.2),
-                holds("loan", None),
-            ],
-        }
-        self.patch(
-            "lessmoney.plaid.accounts",
-            side_effect=self.accounts)
-
-    def accounts(self, access):
-        found = self.held[access]
-        if isinstance(found, Exception):
-            raise found
-        return found
 
     def get(self, access, *_):
         found = self.found[access]
@@ -907,8 +875,7 @@ class Recent(Base):
             "date": "2026-01-30",
             "pending": True,
         })
-        # Asked at once, so in any order.
-        self.assertCountEqual(
+        self.assertEqual(
             self.gets.call_args_list, [
                 mock.call(
                     "access-a",
@@ -921,31 +888,6 @@ class Recent(Base):
                     "2026-02-01",
                     api.RECENT),
             ])
-
-    def test_net_cash(self):
-        """Checking less cards, across
-        Items, and no account on its
-        own."""
-        _, body = call(api.recent, {})
-        self.assertEqual(body["cash"], [
-            {"currency": "USD",
-             "amount": "59.9"}])
-        self.assertNotIn(
-            "acct", json.dumps(body))
-
-    def test_no_net_cash_without_all(self):
-        self.held["access-b"] = \
-            plaid.PlaidError("UNREACHABLE")
-        _, body = call(api.recent, {})
-        self.assertIsNone(body["cash"])
-        # Nor with a card's balance missing.
-        self.held["access-b"] = [
-            holds("credit", None)]
-        _, body = call(api.recent, {})
-        self.assertIsNone(body["cash"])
-        # The rows still come.
-        self.assertEqual(
-            len(body["transactions"]), 3)
 
     def test_keeps_the_newest_few(self):
         self.found["access-a"] = [
@@ -975,9 +917,6 @@ class Recent(Base):
                  "error": "preparing"},
             ],
             "transactions": [],
-            "cash": [
-                {"currency": "USD",
-                 "amount": "59.9"}],
         })
         self.found["access-b"] = \
             plaid.PlaidError("UNREACHABLE")
@@ -997,7 +936,6 @@ class Recent(Base):
         self.assertEqual(
             [r["id"] for r in
              body["transactions"]], ["t1"])
-        self.assertIsNone(body["cash"])
 
     def test_needs_the_token(self):
         res, _ = call(

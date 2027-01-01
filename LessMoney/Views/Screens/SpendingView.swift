@@ -6,10 +6,8 @@ import SwiftUI
 /// latest periods, and the chosen one's
 /// income, total spend and difference, with
 /// a warning first when a bank's
-/// transactions may be missing. What
-/// Plaid's categories don't place shows
-/// apart. A tap on a total lists its
-/// transactions.
+/// transactions may be missing. A tap on a
+/// total lists its transactions.
 struct SpendingView: View {
   @Environment(\.now)
   private var now
@@ -83,12 +81,11 @@ struct SpendingView: View {
     }
   }
 
-  @ViewBuilder
   private func totals(
     _ period: Spending.Period
   ) -> some View {
     Section {
-      placed(period)
+      sums(period)
     } header: {
       Text(period.name)
         .textCase(nil)
@@ -100,11 +97,10 @@ struct SpendingView: View {
         }
       }
     }
-    unplaced(period)
   }
 
   @ViewBuilder
-  private func placed(
+  private func sums(
     _ period: Spending.Period
   ) -> some View {
     row(
@@ -125,60 +121,6 @@ struct SpendingView: View {
       isStale: false,
       chevron: .hidden
     )
-  }
-
-  /// What's in no total, as Plaid's
-  /// category doesn't say what it is.
-  @ViewBuilder
-  private func unplaced(
-    _ period: Spending.Period
-  ) -> some View {
-    let tally = period.tally
-    let money = tally.unplacedIn
-      + tally.unplacedOut
-    if !money.isEmpty {
-      Section {
-        unplaced(
-          "Money in",
-          tally.unplacedIn,
-          period,
-          .moneyIn
-        )
-        unplaced(
-          "Money out",
-          tally.unplacedOut,
-          period,
-          .moneyOut
-        )
-      } header: {
-        Text("Unclassified")
-      } footer: {
-        Text("""
-          Not in the totals above. Open a \
-          transaction to choose how it \
-          counts.
-          """)
-      }
-    }
-  }
-
-  /// One way's row, if there's any.
-  @ViewBuilder
-  private func unplaced(
-    _ title: LocalizedStringKey,
-    _ sums: [Overview.Sum],
-    _ period: Spending.Period,
-    _ flow: Ledger.Flow
-  ) -> some View {
-    if !sums.isEmpty {
-      row(
-        title,
-        sums,
-        opens: Ledger.Filter(
-          period, .unclassified, flow
-        )
-      )
-    }
   }
 
   /// A total, which a tap opens to its

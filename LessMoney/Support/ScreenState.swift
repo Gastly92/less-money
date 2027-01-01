@@ -21,8 +21,7 @@ extension ScreenID {
     case .spending, .entry, .entryChanged,
       .entryUnplaced, .entryUnsaved,
       .spendingPreparing, .spendingAsking,
-      .transactionsCounted,
-      .transactionsIn:
+      .transactionsCounted:
       .months
     case .spendingCurrencies:
       .currencies
@@ -72,9 +71,7 @@ extension ScreenID {
   /// at first: everything, or for
   /// `transactionsRange` yesterday and
   /// today's of 10 or more, or for
-  /// `transactionsCounted` spending and
-  /// `transactionsIn` unclassified money
-  /// in.
+  /// `transactionsCounted` spending.
   func filter(now: Date) -> Ledger.Filter {
     var made = Ledger.Filter(now: now)
     if self == .transactionsRange {
@@ -84,10 +81,6 @@ extension ScreenID {
     }
     if self == .transactionsCounted {
       made.counted = .spending
-    }
-    if self == .transactionsIn {
-      made.counted = .unclassified
-      made.flow = .moneyIn
     }
     return made
   }

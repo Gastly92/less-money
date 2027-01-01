@@ -159,13 +159,8 @@ and the app token, never data in a URL:
   bank, not the request). For the
   widget, which keeps no cursors: only
   what it shows (payee, amount,
-  currency, day, pending), no accounts,
-  and of their balances (`/accounts/get`)
-  only Net cash, per currency (`cash`;
-  null if a bank's couldn't be read, or
-  a checking or card account has no
-  balance).
-  Per bank, `error` is
+  currency, day, pending), no accounts
+  or balances. Per bank, `error` is
   `reconnect` or `unavailable`, or
   `preparing` while Plaid is still
   getting its transactions; the rows
@@ -229,8 +224,8 @@ three banks linked before keep theirs.
 
 How the Spending screen (0.9.0) counts a
 transaction (`Counted`), agreed with the
-maintainer on 2026-12-29 and, for money
-in it doesn't place, 2026-12-31. By
+maintainer on 2026-12-29 and, for what
+Plaid doesn't place, 2027-01-01. By
 Plaid's v2
 category; a name starting with `_` is
 both `TRANSFER_IN_...` and
@@ -238,19 +233,13 @@ both `TRANSFER_IN_...` and
 
 - Income: money in under `INCOME`, and
   through payment apps
-  (`TRANSFER_IN_TRANSFER_IN_FROM_APPS`);
-  and money in that would be Unclassified
-  below, such as a check, unless it's on
-  a card or loan account, where it may be
-  a refund or a payment. A move from the
-  user's own account that Plaid doesn't
-  recognize counts too, until it's set to
-  Ignored.
+  (`TRANSFER_IN_TRANSFER_IN_FROM_APPS`).
 - Spending: every category not named
   here, `LOAN_PAYMENTS` (mortgage, car,
   student) included; cash withdrawals
-  (`TRANSFER_OUT_WITHDRAWAL`); and money
-  out through payment apps. Money in
+  (`TRANSFER_OUT_WITHDRAWAL`); money
+  out through payment apps; and money
+  out under `INCOME`. Money in
   under one of these is a refund and
   lowers it.
 - Neither ("Ignored" in the app): card
@@ -264,11 +253,16 @@ both `TRANSFER_IN_...` and
   `_INVESTMENT_AND_RETIREMENT_FUNDS`,
   `TRANSFER_OUT_CRYPTO`); and
   `LOAN_DISBURSEMENTS`.
-- Unclassified, shown apart and in no
-  total: no category, `OTHER`, any other
-  transfer (wires, deposits, a new kind
-  Plaid adds), and money out under
-  `INCOME`.
+- What Plaid doesn't place (no category,
+  `OTHER`, and any other transfer, such as
+  a wire, a deposit or a new kind Plaid
+  adds) counts by which way the money
+  went: in is income, out is spending. In
+  on a card or loan account lowers
+  spending, as a refund does. A move
+  between the user's own accounts that
+  Plaid doesn't recognize counts too,
+  until it's set to Ignored.
 
 The user can choose for one transaction
 (its Count as: Income, Spending or

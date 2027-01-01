@@ -24,42 +24,34 @@ extension WidgetFeed {
       : nil
   }
 
-  /// The totals of the month `day` is in,
-  /// with what was spent the month before.
+  /// The totals of the month `day` is in.
   static func month(
     of entries: [Entry],
     at day: Date,
     calendar: Calendar = .current
   ) -> Month {
-    let spending = Spending(
+    let made = Spending(
       entries: entries,
       span: .month,
       now: day,
       calendar: calendar
     )
-    let this = spending.periods[0]
-    let last = spending.periods[1]
-    let sums = this.tally
-    let totals = spending.currencies.indices
-      .map {
-        Totals(
-          income: Money(sums.income[$0]),
-          spent: Money(sums.spent[$0]),
-          before: Money(last.tally.spent[$0])
-        )
-      }
+    let this = made.periods[0]
+    let totals = zip(
+      this.tally.income, this.tally.spent
+    )
+    .map {
+      Totals(
+        income: Money($0), spent: Money($1)
+      )
+    }
     return Month(
       start: this.start,
-      totals: totals.filter { some in
-        some.income.value != 0
-          || some.spent.value != 0
-          || some.before.value != 0
+      totals: totals.filter {
+        $0.income.value != 0
+          || $0.spent.value != 0
       },
       isPartial: this.isShort
-        || !sums.unplacedIn.isEmpty
-        || !sums.unplacedOut.isEmpty,
-      isBeforePartial: last.isShort
-        || !last.tally.unplacedOut.isEmpty
     )
   }
 }
