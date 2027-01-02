@@ -54,8 +54,12 @@ uploading) runs in CI.
   the Recurring screen (what repeats, and
   what's expected in the next 30 days;
   `Recurring`),
-  and Settings (the Bank and Widget
-  screens), each a tab (`MainView`), the
+  and Settings (the Bank, Accounts and
+  Widget screens), each a tab
+  (`MainView`), a nickname for each
+  account, shown in place of the bank's
+  name, which stays (the Accounts
+  screen; `Account.title`), the
   Home
   Screen widget, and Plaid Sandbox banks
   synced from the backend (the
@@ -67,7 +71,9 @@ uploading) runs in CI.
   narrow feed (`WidgetFeed`: the newest
   sixteen transactions, of which the
   medium widget shows three and the large
-  one as many as fit; and the month's
+  one as many as fit, each with its
+  account's nickname if it has one; and
+  the month's
   totals and Net cash, which a second
   widget, `MonthView`, shows)
   that the app saves
@@ -110,7 +116,8 @@ uploading) runs in CI.
   own
   file (`Fetched`), shown when newer
   than the app's feed and fetched under
-  the same settings and saved token
+  the same settings, nicknames and saved
+  token
   (`WidgetFeed.shown`, `fits`; the app
   drops them on such a change), at
   most every two hours, with the token
@@ -566,10 +573,14 @@ uploading) runs in CI.
   item TestFlight 0.0.1 stored), frozen
   from the first App Store release on:
   never edit a released schema. Until
-  then a TestFlight schema may change in
-  place only when the maintainer agrees
-  to delete and reinstall the app (0.5.1
-  added `isClosed` to `SchemaV3`). To
+  then no schema version is added
+  (`docs/STATUS.md`, "Decided"): a stored
+  model changes in `SchemaV5` in place,
+  and the maintainer deletes and
+  reinstalls the app, which loses what
+  only the phone holds (Count as choices,
+  nicknames); say so in the PR (0.12.0
+  added `nickname`). From 1.0.0 on, to
   change a stored model, follow the
   steps in that file: a
   new schema version, a migration stage,

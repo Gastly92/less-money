@@ -22,14 +22,20 @@ struct RecentReply: Decodable {
     /// "yyyy-mm-dd".
     let date: String
     let pending: Bool
+    /// Its account's ID (nil from a
+    /// backend before 0.12.0).
+    let account: String?
 
-    /// As a row of the feed; nil without
-    /// a currency or a date that reads.
+    /// As a row of the feed, with its
+    /// account's nickname if `names` has
+    /// one; nil without a currency or a
+    /// date that reads.
     func row(
       id: Int,
-      hides: Bool,
+      names: [String: String]?,
       calendar: Calendar
     ) -> WidgetFeed.Row? {
+      let hides = names == nil
       let parts = date
         .split(separator: "-")
         .compactMap { Int($0) }
@@ -50,7 +56,10 @@ struct RecentReply: Decodable {
         amountText: hides ? nil : amount,
         currency: currency,
         date: noon,
-        isPending: pending
+        isPending: pending,
+        account: account.flatMap {
+          names?[$0]
+        }
       )
     }
   }
@@ -65,20 +74,23 @@ struct RecentReply: Decodable {
     items.allSatisfy { $0.error == nil }
   }
 
-  /// The feed's rows, without payees and
-  /// amounts when `hides`. Each is dated
-  /// noon that day in `calendar`, as the
-  /// app's are. One without a currency or
-  /// a date that reads is left out.
+  /// The feed's rows, with the accounts'
+  /// nicknames from `names`, or without
+  /// payees, nicknames and amounts when
+  /// it's nil: details are hidden. Each
+  /// is dated noon that day in
+  /// `calendar`, as the app's are. One
+  /// without a currency or a date that
+  /// reads is left out.
   func rows(
-    hides: Bool,
+    names: [String: String]?,
     calendar: Calendar
   ) -> [WidgetFeed.Row] {
     let made = transactions.enumerated()
       .compactMap { index, line in
         line.row(
           id: index,
-          hides: hides,
+          names: names,
           calendar: calendar
         )
       }

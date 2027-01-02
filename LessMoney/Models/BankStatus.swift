@@ -179,7 +179,7 @@ struct BankStatus {
         stuck.contains($0.bankID)
           && !$0.isClosed
       }
-      .map(\.name)
+      .map(\.title)
       .sorted()
     needsSignIn = !stuck.isEmpty
     self.result = SyncResult(

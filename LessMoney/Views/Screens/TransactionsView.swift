@@ -13,8 +13,7 @@ struct TransactionsView: View {
   @Environment(\.now)
   private var now
   @Query private var entries: [Entry]
-  @Query(sort: \Account.name)
-  private var accounts: [Account]
+  @Query private var accounts: [Account]
   /// Which ones are listed.
   @State private var filter: Ledger.Filter
   /// How the last refresh went.
@@ -91,8 +90,10 @@ struct TransactionsView: View {
     ) {
       Text("All accounts")
         .tag(nil as Account?)
-      ForEach(accounts) { choice in
-        Text(choice.name)
+      ForEach(
+        Account.byTitle(accounts)
+      ) { choice in
+        Text(choice.title)
           .tag(choice as Account?)
       }
     }

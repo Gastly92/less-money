@@ -18,6 +18,12 @@ maintainer's own transactions.
 - 0.11.1 is on TestFlight, and the
   maintainer says the pages and widgets
   look good.
+- 0.12.0 (not shipped) adds a nickname
+  for each account: the Accounts screen
+  in Settings. Installing it needs the
+  app deleted first (below, "Decided"),
+  and the backend deployed for the
+  widget's own rows to show nicknames.
 - Every step of the
   [roadmap](ROADMAP.md) is built or
   scrapped.
@@ -34,6 +40,15 @@ maintainer's own transactions.
 
 By the maintainer. None blocks other
 work:
+
+- 0.12.0: a nickname typed in Settings,
+  Accounts shows on the overview, under
+  transactions, in the Transactions
+  filter and after the payee on the
+  widget, also once the widget has
+  fetched by itself; the list doesn't
+  jump while typing; a long one leaves
+  the widget's payee readable.
 
 - 0.11.0: a refresh is said under the
   title, nothing jumps as it starts and
@@ -81,8 +96,27 @@ None.
   asked.
 - Tabs: Overview, Spending, Recurring,
   Transactions and Settings, which holds
-  Bank and Widget (2026-12-31; they were
-  in the overview's toolbar).
+  Bank, Accounts and Widget (2026-12-31;
+  they were in the overview's toolbar).
+- No new schema version before 1.0.0:
+  the maintainer is the only user, so a
+  stored model changes in place and the
+  app is deleted and installed again
+  (2027-01-02). That loses what only the
+  phone holds: Count as choices and
+  nicknames. The older versions and
+  their migrations are still in the
+  code.
+- Nicknames are per account and kept
+  only on the phone. The bank's name
+  stays and shows under the nickname.
+  The widget shows nicknames only, never
+  a bank's name, and none with details
+  hidden (2027-01-02). An account keeps
+  its nickname when its bank is removed
+  and linked again only if one refresh
+  sees both, matched by the bank's name
+  and kind.
 - The overview: every kind of account in
   one section, Net cash the size of the
   rest, on a bar of gold when more is held

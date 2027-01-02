@@ -500,7 +500,8 @@ def recent(body: dict) -> tuple:
     linked Item, newest first, for the
     widget, which keeps no cursors and
     stores nothing else. Only what it
-    shows: no accounts, no balances.
+    shows: no balances, and of accounts
+    only each transaction's account ID.
     Per Item, `error` is `reconnect` or
     `unavailable`, as for sync, or
     `preparing` while Plaid is still

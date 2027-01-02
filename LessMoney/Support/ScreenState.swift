@@ -35,6 +35,9 @@ extension ScreenID {
       .everyKind
     case .overviewGaps, .overviewStale:
       .gaps
+    case .accounts, .accountsUnsaved,
+      .widgetNamed:
+      .named
     case .main, .overviewActivity, .widget,
       .widgetOn, .widgetHidden,
       .widgetUnsaved:
@@ -50,7 +53,7 @@ extension ScreenID {
       .spendingEmpty, .spendingFailed,
       .entryGone, .recurringEmpty,
       .storeError, .bank, .settings,
-      .transactionsEmpty:
+      .transactionsEmpty, .accountsEmpty:
       nil
     }
   }
@@ -169,7 +172,7 @@ extension ScreenID {
   ) {
     let shown: [Self] = [
       .widgetOn, .widgetHidden, .widgetEmpty,
-      .widgetUnsaved,
+      .widgetUnsaved, .widgetNamed,
     ]
     let hidden: [Self] = [
       .widgetHidden, .widgetUnsaved,

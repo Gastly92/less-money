@@ -100,3 +100,10 @@ EntryDetails.swift
   unsaved = entry.count(as: choice) {
   try context.save()
   picked = entry.choice
+
+# Typing a nickname (AccountsTests does).
+NicknameField.swift
+  let saved = account.rename(
+  to: text
+  try context.save()
+  isUnsaved = !saved

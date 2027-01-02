@@ -150,6 +150,7 @@ final class AppLaunchTests: XCTestCase {
       .widgetHidden: [true, true, false],
       .widgetEmpty: [true, false, false],
       .widgetUnsaved: [true, true, true],
+      .widgetNamed: [true, false, false],
     ]
     for (screen, values) in expected {
       let shown = launch([

@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The Settings tab: linking banks
-/// (`BankView`) and the Home Screen widget
-/// (`WidgetSettingsView`).
+/// (`BankView`), the accounts' nicknames
+/// (`AccountsView`) and the Home Screen
+/// widget (`WidgetSettingsView`).
 struct SettingsView: View {
   private let defaults: UserDefaults
   private let writer: FeedWriter
@@ -30,6 +31,14 @@ struct SettingsView: View {
         Label(
           "Bank",
           systemImage: "building.columns"
+        )
+      }
+      NavigationLink(
+        destination: AccountsView()
+      ) {
+        Label(
+          "Accounts",
+          systemImage: "creditcard"
         )
       }
       NavigationLink(

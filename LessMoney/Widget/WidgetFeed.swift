@@ -4,11 +4,13 @@ import Foundation
 /// written by the app into the App Group
 /// they share. Narrow on purpose: the newest
 /// sixteen transactions and only the fields
-/// the widget draws (no account names or
-/// IDs), Net cash and the month's totals.
+/// the widget draws, Net cash and the
+/// month's totals. Of the accounts, only
+/// the nicknames the user gave, by the
+/// source's ID, never the banks' names.
 /// With details hidden, it leaves out
-/// payees and every amount. Compiled into
-/// the app and the widget.
+/// payees, nicknames and every amount.
+/// Compiled into the app and the widget.
 struct WidgetFeed: Codable, Equatable,
   Sendable {
   /// One transaction as the widget shows
@@ -25,6 +27,10 @@ struct WidgetFeed: Codable, Equatable,
     let currency: String
     let date: Date
     let isPending: Bool
+    /// Its account's nickname: nil with
+    /// none, with details hidden, and in
+    /// feeds saved before 0.12.0.
+    var account: String?
 
     var amount: Decimal? {
       amountText.flatMap(
@@ -113,16 +119,24 @@ struct WidgetFeed: Codable, Equatable,
   /// widget fetches itself has neither
   /// these nor Net cash.
   var month: Month?
+  /// The accounts' nicknames, by the
+  /// source's ID, for the rows the widget
+  /// fetches itself: nil with details
+  /// hidden, and in feeds saved before
+  /// 0.12.0.
+  var names: [String: String]?
 
   /// Whether this, fetched by the widget,
   /// may show in place of the app's
   /// feed: only with the widget on, for
-  /// the same saved token and the same
-  /// setting for details.
+  /// the same saved token, the same
+  /// setting for details and the same
+  /// nicknames.
   func fits(_ app: Self) -> Bool {
     app.isOn && setup != nil
       && setup == app.setup
       && hides == app.hides
+      && names ?? [:] == app.names ?? [:]
   }
 
   /// Whether it leaves payees and amounts
@@ -140,7 +154,7 @@ struct WidgetFeed: Codable, Equatable,
   /// Made-up transactions for the widget
   /// gallery's preview, as of `now`.
   static func sample(at now: Date) -> Self {
-    let names = [
+    let payees = [
       String(localized: "Corner Market"),
       String(localized: "City Transit"),
       String(localized: "Coffee Bar"),
@@ -166,7 +180,7 @@ struct WidgetFeed: Codable, Equatable,
       "-5.25", "-3.10", "-11.60",
       "-14.00",
     ]
-    let made = zip(names, amounts)
+    let made = zip(payees, amounts)
       .enumerated()
       .map { index, pair in
         Row(

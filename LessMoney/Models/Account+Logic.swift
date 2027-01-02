@@ -56,6 +56,63 @@ extension Account {
     AccountSource(rawValue: sourceRaw)
       ?? .sample
   }
+
+  /// The user's name for it, if it has
+  /// one.
+  var alias: String? {
+    nickname.isEmpty ? nil : nickname
+  }
+
+  /// What it's called on screen: the
+  /// nickname, or else the bank's name.
+  var title: String {
+    alias ?? name
+  }
+
+  /// The bank's name, when a nickname
+  /// shows in its place.
+  var given: String? {
+    alias == nil ? nil : name
+  }
+
+  /// Nicknames it `text`, less the spaces
+  /// around it (empty: the bank's name
+  /// shows again), and saves. If that
+  /// fails, puts the old one back, and
+  /// nothing else: a sync's changes may
+  /// be waiting in the same context.
+  /// Whether it was saved.
+  func rename(
+    to text: String,
+    save: () throws -> Void
+  ) -> Bool {
+    let old = nickname
+    nickname = text.trimmingCharacters(
+      in: .whitespacesAndNewlines
+    )
+    do {
+      try save()
+      return true
+    } catch {
+      nickname = old
+      return false
+    }
+  }
+
+  /// `accounts` by what they're called,
+  /// then by the source's ID, so the
+  /// order never changes.
+  static func byTitle(
+    _ accounts: [Account]
+  ) -> [Account] {
+    accounts.sorted {
+      let order = $0.title
+        .localizedStandardCompare($1.title)
+      return order == .orderedSame
+        ? $0.sourceID < $1.sourceID
+        : order == .orderedAscending
+    }
+  }
 }
 
 extension Entry {

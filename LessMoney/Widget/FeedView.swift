@@ -8,7 +8,9 @@ import WidgetKit
 /// `WidgetFeed.limit`) with
 /// when they were updated, and a button
 /// that refreshes them (`RefreshIntent`)
-/// unless it's off. Payees and
+/// unless it's off. A nicknamed account's
+/// nickname follows the payee. Payees,
+/// nicknames and
 /// amounts are marked private, so iOS hides
 /// them where the widget is redacted (e.g.
 /// a locked phone). Compiled into the app
@@ -114,6 +116,14 @@ struct FeedView: View {
     ForEach(feed.rows.prefix(count)) { row in
       HStack(alignment: .firstTextBaseline) {
         payee(row)
+        if let account = row.account {
+          Text(account)
+            .foregroundStyle(.secondary)
+            .privacySensitive()
+            .accessibilityIdentifier(
+              "bankText"
+            )
+        }
         if row.isPending {
           Text("Pending")
             .foregroundStyle(.orange)

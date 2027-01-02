@@ -92,13 +92,16 @@ def transaction(raw: dict) -> dict:
 
 def row(raw: dict) -> dict:
     """A transaction as the widget shows
-    it: no account, no category, nothing it
-    replaces."""
+    it: no category, nothing it replaces.
+    Its account's ID is there so the
+    widget can show the nickname the
+    app keeps for it."""
     full = transaction(raw)
     return {
         key: full[key] for key in (
-            "id", "payee", "amount",
-            "currency", "date", "pending")}
+            "id", "account", "payee",
+            "amount", "currency", "date",
+            "pending")}
 
 
 def newest(rows: list, count: int) -> list:

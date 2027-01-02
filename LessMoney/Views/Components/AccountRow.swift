@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// One account: its name, where its data
-/// came from and when, and its balance.
-/// Marks a balance that's out of date.
+/// One account: its nickname, or else the
+/// bank's name for it, which shows under
+/// a nickname; where its data came from
+/// and when, and its balance. Marks a
+/// balance that's out of date.
 struct AccountRow: View {
   private static let time:
     Date.FormatStyle = .dateTime
@@ -27,7 +29,7 @@ struct AccountRow: View {
         alignment: .leading,
         spacing: 2
       ) {
-        Text(account.name)
+        Text(account.title)
           .testID("bankText")
         details
       }
@@ -40,6 +42,10 @@ struct AccountRow: View {
   @ViewBuilder
   private var details: some View {
     Group {
+      if let given = account.given {
+        Text(given)
+          .testID("bankText")
+      }
       Text(account.source.label)
       if let asOf = account.asOf {
         Text(

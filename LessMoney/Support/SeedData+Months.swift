@@ -21,6 +21,21 @@ extension SeedData {
     entry?.choice = .ignored
   }
 
+  /// The card's nickname in `named`.
+  nonisolated static let cardName =
+    "Travel card"
+
+  /// Nicknames the card.
+  static func nickname(
+    in context: ModelContext
+  ) throws {
+    let card = try context.fetch(
+      FetchDescriptor<Account>()
+    )
+    .first { $0.sourceID == "card" }
+    card?.nickname = cardName
+  }
+
   /// The last days' kinds of transactions
   /// (those Plaid didn't place today's, so
   /// always in the current month), then

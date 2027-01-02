@@ -143,9 +143,17 @@ struct ScreenHost: View {
       NavigationStack {
         BankView(refresher: refresher)
       }
+    case .accounts, .accountsEmpty,
+      .accountsUnsaved:
+      NavigationStack {
+        AccountsView(
+          isUnsaved:
+            screen == .accountsUnsaved
+        )
+      }
     case .widget, .widgetOn,
       .widgetHidden, .widgetEmpty,
-      .widgetUnsaved:
+      .widgetUnsaved, .widgetNamed:
       NavigationStack {
         WidgetSettingsView(
           defaults: defaults,
