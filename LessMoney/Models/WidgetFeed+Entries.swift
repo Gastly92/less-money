@@ -16,9 +16,9 @@ extension WidgetFeed {
   /// `limit` of them, with Net cash of
   /// `accounts` and the totals of the month
   /// `day` is in (`now`'s, if not given).
-  /// Without payees and any amount when
-  /// `hidesDetails`, and with nothing at
-  /// all when off.
+  /// Without payees, nicknames and any
+  /// amount when `hidesDetails`, and with
+  /// nothing at all when off.
   static func make(
     from entries: [Entry],
     isOn: Bool,
@@ -41,7 +41,9 @@ extension WidgetFeed {
             ? nil : "\(entry.amount)",
           currency: entry.currency,
           date: entry.date,
-          isPending: entry.isPending
+          isPending: entry.isPending,
+          account: hidesDetails
+            ? nil : entry.account?.alias
         )
       }
     return Self(
@@ -52,8 +54,23 @@ extension WidgetFeed {
       cash: sums ? cash(of: accounts) : nil,
       month: sums
         ? month(of: entries, at: day ?? now)
-        : nil
+        : nil,
+      names: sums ? names(of: accounts) : nil
     )
+  }
+
+  /// The nicknames of `accounts` that
+  /// have one, by the source's ID.
+  static func names(
+    of accounts: [Account]
+  ) -> [String: String] {
+    Dictionary(
+      accounts.compactMap { account in
+        account.alias.map {
+          (account.sourceID, $0)
+        }
+      }
+    ) { first, _ in first }
   }
 
   /// This feed as the last refresh left

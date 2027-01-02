@@ -135,9 +135,9 @@ class Transactions(unittest.TestCase):
     def test_widget_gets_no_category(self):
         self.assertEqual(
             set(feed.row(txn())), {
-                "id", "payee", "amount",
-                "currency", "date",
-                "pending"})
+                "id", "account", "payee",
+                "amount", "currency",
+                "date", "pending"})
 
     def test_money_in_and_zero(self):
         refund = feed.transaction(

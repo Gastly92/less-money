@@ -44,8 +44,14 @@ enum ScreenID: String, CaseIterable,
   /// bank couldn't be asked for its
   /// newest transactions.
   case overviewUnasked
-  /// The way to Bank and Widget.
+  /// The way to Bank, Accounts and
+  /// Widget.
   case settings
+  /// The accounts and their nicknames:
+  /// one nicknamed, none linked, and a
+  /// nickname that couldn't be saved.
+  case accounts, accountsEmpty
+  case accountsUnsaved
   /// Linking banks: nothing set yet, a
   /// bank linked and refreshed, a bank
   /// that wants its sign-in after a failed
@@ -62,6 +68,8 @@ enum ScreenID: String, CaseIterable,
   /// Details hidden, but the widget
   /// couldn't be updated.
   case widgetUnsaved
+  /// On, with a nicknamed account.
+  case widgetNamed
   /// Every transaction: some, none,
   /// under a bank that wants its sign-in,
   /// and kept to a range of days and

@@ -14,6 +14,8 @@ enum SeedData {
     /// Checking, savings, a card and an
     /// IRA, with recent transactions.
     case everyKind
+    /// The same, with the card nicknamed.
+    case named
     /// A bank in euros that's out of date,
     /// and an account with no balance.
     case gaps
@@ -50,6 +52,9 @@ enum SeedData {
       _ = try? store(pages, when, context)
     }
     try? ignoreChanged(in: context)
+    if sample == .named {
+      try? nickname(in: context)
+    }
   }
 
   /// Reads `pages` as a reply that came
@@ -88,7 +93,7 @@ enum SeedData {
       "bank", "reconnect"
     )
     return switch sample {
-    case .everyKind:
+    case .everyKind, .named:
       [([everyKind(now)], now)]
     case .card:
       [([card(now)], now)]

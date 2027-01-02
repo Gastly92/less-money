@@ -100,3 +100,8 @@ EntryDetails.swift
   unsaved = entry.count(as: choice) {
   try context.save()
   picked = entry.choice
+
+# Typing a nickname (AccountsTests does).
+NicknameField.swift
+  draft.save(to: account) {
+  try context.save()

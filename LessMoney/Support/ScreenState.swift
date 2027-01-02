@@ -35,6 +35,9 @@ extension ScreenID {
       .everyKind
     case .overviewGaps, .overviewStale:
       .gaps
+    case .accounts, .accountsUnsaved,
+      .widgetNamed:
+      .named
     case .main, .overviewActivity, .widget,
       .widgetOn, .widgetHidden,
       .widgetUnsaved:
@@ -50,7 +53,7 @@ extension ScreenID {
       .spendingEmpty, .spendingFailed,
       .entryGone, .recurringEmpty,
       .storeError, .bank, .settings,
-      .transactionsEmpty:
+      .transactionsEmpty, .accountsEmpty:
       nil
     }
   }
@@ -104,6 +107,13 @@ extension ScreenID {
     self == .entryUnsaved
       ? UnsavedChoice(choice: .ignored)
       : nil
+  }
+
+  /// The account whose nickname
+  /// `accountsUnsaved` couldn't save, by
+  /// its source's ID: checking.
+  var unsavedAccount: String? {
+    self == .accountsUnsaved ? "chk" : nil
   }
 
   /// Whether the backend's address and the
@@ -169,7 +179,7 @@ extension ScreenID {
   ) {
     let shown: [Self] = [
       .widgetOn, .widgetHidden, .widgetEmpty,
-      .widgetUnsaved,
+      .widgetUnsaved, .widgetNamed,
     ]
     let hidden: [Self] = [
       .widgetHidden, .widgetUnsaved,

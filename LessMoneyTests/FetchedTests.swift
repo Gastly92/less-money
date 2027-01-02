@@ -192,7 +192,7 @@ final class FetchedTests: XCTestCase {
     )
     XCTAssertTrue(read.isWhole)
     let rows = read.rows(
-      hides: false, calendar: FetchRig.utc
+      names: [:], calendar: FetchRig.utc
     )
     XCTAssertEqual(
       rows.map(\.payee),
@@ -210,7 +210,7 @@ final class FetchedTests: XCTestCase {
     )
     XCTAssertEqual(rows[0].date, noon)
     let hidden = read.rows(
-      hides: true, calendar: FetchRig.utc
+      names: nil, calendar: FetchRig.utc
     )
     XCTAssertEqual(hidden.count, 2)
     XCTAssertNil(hidden[0].payee)
@@ -230,7 +230,7 @@ final class FetchedTests: XCTestCase {
     XCTAssertFalse(read.isWhole)
     XCTAssertEqual(
       read.rows(
-        hides: false,
+        names: [:],
         calendar: FetchRig.utc
       )
       .count,

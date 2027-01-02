@@ -46,7 +46,7 @@ struct EntryRow: View {
     HStack(spacing: 4) {
       Text(entry.date, format: Self.day)
         .testID("date")
-      if let name = entry.account?.name {
+      if let name = entry.account?.title {
         Text(name)
           .testID("bankText")
       }

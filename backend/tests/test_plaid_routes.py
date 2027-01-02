@@ -870,6 +870,7 @@ class Recent(Base):
         # Only what the widget shows.
         self.assertEqual(rows[0], {
             "id": "t1",
+            "account": "acct",
             "payee": "Shop t1",
             "amount": "-4.5",
             "currency": "USD",

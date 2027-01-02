@@ -88,6 +88,42 @@ final class SnapshotTests: XCTestCase {
     }
   }
 
+  /// Nicknames on the widget at its real
+  /// width: one that fits follows the
+  /// payee, also on a pending row; one
+  /// the row has no room for is left
+  /// out, and the payee stays whole. At
+  /// large text none fits.
+  func testNamedWidget() throws {
+    guard try SnapshotOS.matches() else {
+      return
+    }
+    let now = TestScreens.now
+    let sample = WidgetFeed.sample(
+      at: now - 3600
+    )
+    let names = [
+      "Card",
+      "Everyday",
+      "The card I take on every trip abroad",
+    ]
+    let feed = WidgetFeed(
+      isOn: true,
+      updated: sample.updated,
+      rows: zip(sample.rows, names).map {
+        var row = $0
+        row.account = $1
+        return row
+      }
+    )
+    let widget = FeedView(
+      feed: feed, now: now
+    )
+    .frame(width: 306, height: 126)
+    .padding()
+    Looks.check(widget, named: "widgetNamed")
+  }
+
   /// The large widget: as many
   /// transactions as fit, where the
   /// medium one shows three.

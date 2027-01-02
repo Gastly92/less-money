@@ -54,7 +54,8 @@ final class FetchRig {
     age: TimeInterval,
     isOn: Bool = true,
     hides: Bool = false,
-    setup: String? = "s0"
+    setup: String? = "s0",
+    names: [String: String]? = nil
   ) -> WidgetFeed {
     WidgetFeed(
       isOn: isOn,
@@ -63,7 +64,8 @@ final class FetchRig {
       detail: WidgetFeed.Detail(
         hides: hides
       ),
-      setup: setup
+      setup: setup,
+      names: names
     )
   }
 
@@ -112,7 +114,8 @@ final class FetchRig {
   static func line(
     _ name: String,
     date: String = "2026-01-30",
-    currency: String? = "USD"
+    currency: String? = "USD",
+    account: String? = nil
   ) -> [String: Any] {
     var line: [String: Any] = [
       "id": name,
@@ -122,6 +125,7 @@ final class FetchRig {
       "pending": name == "t0",
     ]
     line["currency"] = currency
+    line["account"] = account
     return line
   }
 

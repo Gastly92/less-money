@@ -12,7 +12,11 @@ import SwiftData
 /// add it and a V5 → V6 stage to
 /// `Migrations`, and test that a V5 store
 /// opens (`StoreTests`), keeping the older
-/// versions' tests.
+/// versions' tests. Until that release
+/// no version is added: a model changes
+/// here in place (0.12.0 added an
+/// account's `nickname`), and the app is
+/// deleted and installed again.
 ///
 /// Follows CloudKit's rules so iCloud sync
 /// can be added later without a migration:
@@ -37,7 +41,13 @@ extension SchemaV5 {
   /// or a bank linked through Plaid).
   @Model
   final class Account {
+    /// The bank's name for it, kept as the
+    /// bank gives it.
     var name: String = ""
+    /// The user's own name for it, shown
+    /// in place of the bank's. Empty for
+    /// none. Only the user sets it.
+    var nickname: String = ""
     /// An `AccountKind`.
     var kindRaw: String = "checking"
     /// An ISO 4217 code, e.g. USD.

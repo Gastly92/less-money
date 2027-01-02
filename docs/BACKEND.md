@@ -159,8 +159,12 @@ and the app token, never data in a URL:
   bank, not the request). For the
   widget, which keeps no cursors: only
   what it shows (payee, amount,
-  currency, day, pending), no accounts
-  or balances. Per bank, `error` is
+  currency, day, pending) and each
+  one's account ID, by which the widget
+  finds the nickname the app keeps
+  (the backend never sees nicknames); no
+  account names or balances. Per bank,
+  `error` is
   `reconnect` or `unavailable`, or
   `preparing` while Plaid is still
   getting its transactions; the rows
@@ -453,7 +457,14 @@ them with that cursor in one save, as
 Plaid asks: a run Plaid starts again, or
 one cut short, stores nothing. A bank
 the reply no longer lists is removed
-with its accounts and transactions. An
+with its accounts and transactions. The
+user's nickname for an account
+(`Account.nickname`, 0.12.0) is only on
+the phone: a sync changes the bank's
+name and leaves it, and it goes with a
+bank that's removed: linked again, its
+accounts have new IDs and no nickname.
+An
 account a bank no longer lists (each
 page lists every open one) is kept as
 closed: out of the balances and sums,
@@ -501,7 +512,8 @@ saved is copied there the first time
 the app reads it. The widget shows its
 own rows only when they're newer than
 the app's feed and were fetched under
-the same setting for details and for
+the same setting for details, with the
+same nicknames, and for
 the same saved token, which the app
 names in its feed with a made-up ID,
 new each time a token is saved
