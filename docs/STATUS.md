@@ -15,16 +15,14 @@ maintainer's own transactions.
 
 ## Now
 
-- 0.11.0 is on TestFlight; 0.11.1 answers
-  the maintainer's feedback on it: every
-  transaction counts, Net cash is on the
-  spending widget, and a pull down shows
-  no spinner.
+- 0.11.1 is on TestFlight, and the
+  maintainer says the pages and widgets
+  look good.
 - Every step of the
   [roadmap](ROADMAP.md) is built or
   scrapped.
-- Next: the maintainer's feedback on the
-  other screens, one at a time.
+- Nothing is planned next: ideas are in
+  the roadmap ("Ideas, not planned").
 - The backend runs on Azure (resource
   group `rg-lessmoney-staging`), on
   Plaid's production environment with the
@@ -37,11 +35,6 @@ maintainer's own transactions.
 By the maintainer. None blocks other
 work:
 
-- 0.11.1: a pull down on the overview
-  shows no spinner (a test checks only its
-  color), just Updating… under the title;
-  the spending widget shows the same
-  spending and Net cash as the app.
 - 0.11.0: a refresh is said under the
   title, nothing jumps as it starts and
   ends, and scrolling stays smooth; a
@@ -67,7 +60,12 @@ work:
 - Custom dates: the calendar shows a
   six-week month in full (0.8.0; the
   sheet has no snapshot).
-- When one comes up: a Count as choice on
+- When one comes up: a move between the
+  maintainer's own accounts that Plaid
+  doesn't recognize counts as income or
+  spending until it's set to Ignored (if
+  it's often, look for a rule); a Count as
+  choice on
   a pending charge stays once it posts;
   no pending row goes stale; a charge
   that posts at another amount (a fuel
@@ -119,6 +117,8 @@ None.
   cash is on it, not on the recent widget
   (2027-01-01). Its
   refresh button runs the app's refresh.
+  At the largest text size only the
+  month's spending fits.
 - What counts as income and spending, and
   the Count as choice: `docs/BACKEND.md`,
   "What counts".
@@ -155,10 +155,11 @@ None.
   in the template instead.
 - A recording can also save new copies of
   pictures whose screens didn't change
-  (`main-dark` and the App Store's
-  `1-overview` so far). Compare them: a
-  few thousand pixels off by under 1% is
-  noise, not a change to look into.
+  (`main-dark`, `transactionsRange-dark`
+  and the App Store's `1-overview` so
+  far). Compare them: a few thousand
+  pixels off by under 1% is noise, not a
+  change to look into.
 
 ## The Plaid Trial
 
