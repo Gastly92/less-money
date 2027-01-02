@@ -156,9 +156,10 @@ None.
 - A recording can also save new copies of
   pictures whose screens didn't change
   (`main-dark`, `transactionsRange-dark`
-  and the App Store's `1-overview` so far). Compare them: a
-  few thousand pixels off by under 1% is
-  noise, not a change to look into.
+  and the App Store's `1-overview` so
+  far). Compare them: a few thousand
+  pixels off by under 1% is noise, not a
+  change to look into.
 
 ## The Plaid Trial
 
