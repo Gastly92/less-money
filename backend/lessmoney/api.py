@@ -23,6 +23,8 @@ import logging
 import os
 import threading
 import time
+from concurrent.futures import (
+    ThreadPoolExecutor)
 from datetime import datetime, timedelta
 from datetime import timezone
 
@@ -57,6 +59,10 @@ REFRESH_WAIT = 300
 # transactions, from this many days back.
 RECENT = 16
 RECENT_DAYS = 30
+# Items `recent` asks Plaid about at once:
+# the widget gives the whole answer ten
+# seconds.
+RECENT_CALLS = 8
 # Plaid's answer while it's still getting
 # a new Item's transactions.
 NOT_READY = "PRODUCT_NOT_READY"
@@ -507,14 +513,15 @@ def recent(body: dict) -> tuple:
         days=RECENT_DAYS)).isoformat()
     end = (day + timedelta(
         days=1)).isoformat()
-    items, rows = [], []
-    for item in sorted(linked()):
-        status, found = recent_one(
-            item, start, end)
-        items.append(status)
-        rows += found
+    with ThreadPoolExecutor(
+            RECENT_CALLS) as pool:
+        parts = list(pool.map(
+            lambda item: recent_one(
+                item, start, end),
+            sorted(linked())))
     return 200, {
-        "items": items,
+        "items": [part[0] for part in parts],
         "transactions": feed.newest(
-            rows, RECENT),
+            [row for part in parts
+             for row in part[1]], RECENT),
     }

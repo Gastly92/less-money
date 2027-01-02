@@ -157,8 +157,34 @@ final class CountedTests: XCTestCase,
     }
   }
 
-  /// Nor does a transfer with no narrower
-  /// category.
+  /// Money from a payment app is income,
+  /// on a card too; taken back, it's money
+  /// out, whatever Plaid calls it.
+  func testFromApps() {
+    let apps = "TRANSFER_IN_FROM_APPS"
+    for isDebt in [false, true] {
+      XCTAssertEqual(
+        counted(
+          "TRANSFER_IN",
+          apps,
+          isIn: true,
+          isDebt: isDebt
+        ),
+        .income
+      )
+      XCTAssertEqual(
+        counted(
+          "TRANSFER_IN",
+          apps,
+          isDebt: isDebt
+        ),
+        .spending
+      )
+    }
+  }
+
+  /// A transfer with no narrower category
+  /// goes by the way too.
   func testBareTransfer() {
     XCTAssertEqual(
       Counted.automatic(

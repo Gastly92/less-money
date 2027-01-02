@@ -4,6 +4,7 @@ Plaid and Key Vault are faked."""
 import datetime
 import json
 import os
+import threading
 import unittest
 from unittest import mock
 
@@ -875,7 +876,8 @@ class Recent(Base):
             "date": "2026-01-30",
             "pending": True,
         })
-        self.assertEqual(
+        # Asked at once, so in any order.
+        self.assertCountEqual(
             self.gets.call_args_list, [
                 mock.call(
                     "access-a",
@@ -888,6 +890,25 @@ class Recent(Base):
                     "2026-02-01",
                     api.RECENT),
             ])
+
+    def test_asks_items_at_once(self):
+        """Each waits for the other to be
+        asked, so one after the other
+        would fail; the answer keeps the
+        Items' order."""
+        both = threading.Barrier(
+            2, timeout=5)
+
+        def get(access, *_):
+            both.wait()
+            return self.found[access]
+
+        self.gets.side_effect = get
+        _, body = call(api.recent, {})
+        self.assertEqual(body["items"], [
+            {"item": "A1"}, {"item": "B2"}])
+        self.assertEqual(
+            len(body["transactions"]), 3)
 
     def test_keeps_the_newest_few(self):
         self.found["access-a"] = [

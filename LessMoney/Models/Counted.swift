@@ -82,7 +82,7 @@ enum Counted: String, CaseIterable,
       if moves.contains(narrow) {
         return .ignored
       }
-      return narrow == fromApps
+      return isIn && narrow == fromApps
         ? .income : plain
     default:
       // Money in is a refund.
