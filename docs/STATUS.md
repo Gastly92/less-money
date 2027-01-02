@@ -16,13 +16,13 @@ maintainer's own transactions.
 ## Now
 
 - 0.11.1 is on TestFlight, and the
-  maintainer says it looks good.
+  maintainer says the pages and widgets
+  look good.
 - Every step of the
   [roadmap](ROADMAP.md) is built or
   scrapped.
-- Next: the maintainer's feedback on the
-  other screens, one at a time. Spending's
-  has begun (Unclassified, 0.11.1).
+- Nothing is planned next: ideas are in
+  the roadmap ("Ideas, not planned").
 - The backend runs on Azure (resource
   group `rg-lessmoney-staging`), on
   Plaid's production environment with the
