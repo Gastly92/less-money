@@ -88,7 +88,7 @@ struct EntryDetails: View {
       ) {
         Text("Automatic")
           .tag(nil as Counted?)
-        ForEach(Counted.choices) {
+        ForEach(Counted.allCases) {
           Text($0.title)
             .tag($0 as Counted?)
         }
@@ -100,8 +100,9 @@ struct EntryDetails: View {
     } footer: {
       Text("""
         Automatic goes by Plaid's \
-        category, which your choice \
-        never changes. Ignored leaves it \
+        category, or by whether money \
+        came in or went out when that \
+        doesn't say. Ignored leaves it \
         out of the Spending totals.
         """)
     }

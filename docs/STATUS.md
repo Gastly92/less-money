@@ -15,10 +15,11 @@ maintainer's own transactions.
 
 ## Now
 
-- 0.10.2 is on TestFlight; 0.11.0 answers
-  the maintainer's feedback on it, and
-  adds Net cash to the recent widget and a
-  widget for the month's spending.
+- 0.11.0 is on TestFlight; 0.11.1 answers
+  the maintainer's feedback on it: every
+  transaction counts, Net cash is on the
+  spending widget, and a pull down shows
+  no spinner.
 - Every step of the
   [roadmap](ROADMAP.md) is built or
   scrapped.
@@ -36,12 +37,15 @@ maintainer's own transactions.
 By the maintainer. None blocks other
 work:
 
+- 0.11.1: a pull down on the overview
+  shows no spinner (a test checks only its
+  color), just Updating… under the title;
+  the spending widget shows the same
+  spending and Net cash as the app.
 - 0.11.0: a refresh is said under the
   title, nothing jumps as it starts and
   ends, and scrolling stays smooth; a
-  glint crosses Net cash as the app opens;
-  both widgets show the same Net cash and
-  spending as the app.
+  glint crosses Net cash as the app opens.
 - 0.10.2: coming back to
   the app shows no Couldn't refresh unless
   it really can't; a transaction opens
@@ -101,10 +105,19 @@ None.
   sign-in, the token) gets a box
   (2027-01-01; a pulse of light around the
   boxes, 0.10.2, lagged and said less).
+  iOS's own spinner isn't drawn: it
+  crossed the first row as the list sprang
+  back.
+- Every transaction counts unless it's
+  Ignored: what Plaid doesn't place goes by
+  which way the money went, with nothing
+  set apart as Unclassified (2027-01-01).
 - The spending widget shows what the app
   last saved: how the user chose to count
   a transaction is only on the phone, so
-  it can't fetch the totals itself. Its
+  it can't fetch the totals itself. Net
+  cash is on it, not on the recent widget
+  (2027-01-01). Its
   refresh button runs the app's refresh.
 - What counts as income and spending, and
   the Count as choice: `docs/BACKEND.md`,

@@ -109,8 +109,9 @@ struct WidgetFeed: Codable, Equatable,
   /// saved before 0.11.0.
   var cash: [Money]?
   /// The month's totals, as the app last
-  /// had them: nil as above, and in what
-  /// the widget fetches itself.
+  /// had them: nil as above. What the
+  /// widget fetches itself has neither
+  /// these nor Net cash.
   var month: Month?
 
   /// Whether this, fetched by the widget,

@@ -130,23 +130,18 @@ final class FetchRig {
   /// `errors` (nil: it answered).
   static func recent(
     _ lines: [[String: Any]],
-    errors: [String?] = [nil],
-    cash: String? = nil
+    errors: [String?] = [nil]
   ) throws -> TestWeb.Reply {
     let items = errors.map { error in
       var item = ["item": "i0"]
       item["error"] = error
       return item
     }
-    var body: [String: Any] = [
-      "items": items,
-      "transactions": lines,
-    ]
-    body["cash"] = cash.map {
-      [["currency": "USD", "amount": $0]]
-    }
     let data = try JSONSerialization.data(
-      withJSONObject: body
+      withJSONObject: [
+        "items": items,
+        "transactions": lines,
+      ]
     )
     return try TestWeb.reply(
       String(bytes: data, encoding: .utf8)

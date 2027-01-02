@@ -4,6 +4,7 @@ Plaid and Key Vault are faked."""
 import datetime
 import json
 import os
+import threading
 import unittest
 from unittest import mock
 
@@ -830,19 +831,6 @@ def raw(ident, date, pending=False):
     }
 
 
-def holds(group, balance):
-    """An account as Plaid sends it."""
-    return {
-        "account_id": "acct",
-        "type": group,
-        "subtype": "checking",
-        "balances": {
-            "current": balance,
-            "iso_currency_code": "USD",
-        },
-    }
-
-
 class Recent(Base):
     def setUp(self):
         super().setUp()
@@ -863,25 +851,6 @@ class Recent(Base):
         self.gets = self.patch(
             "lessmoney.plaid.recent",
             side_effect=self.get)
-        self.held = {
-            "access-a": [
-                holds("depository", 100.1),
-                holds("investment", 900),
-            ],
-            "access-b": [
-                holds("credit", 40.2),
-                holds("loan", None),
-            ],
-        }
-        self.patch(
-            "lessmoney.plaid.accounts",
-            side_effect=self.accounts)
-
-    def accounts(self, access):
-        found = self.held[access]
-        if isinstance(found, Exception):
-            raise found
-        return found
 
     def get(self, access, *_):
         found = self.found[access]
@@ -922,28 +891,22 @@ class Recent(Base):
                     api.RECENT),
             ])
 
-    def test_net_cash(self):
-        """Checking less cards, across
-        Items, and no account on its
-        own."""
-        _, body = call(api.recent, {})
-        self.assertEqual(body["cash"], [
-            {"currency": "USD",
-             "amount": "59.9"}])
-        self.assertNotIn(
-            "acct", json.dumps(body))
+    def test_asks_items_at_once(self):
+        """Each waits for the other to be
+        asked, so one after the other
+        would fail; the answer keeps the
+        Items' order."""
+        both = threading.Barrier(
+            2, timeout=5)
 
-    def test_no_net_cash_without_all(self):
-        self.held["access-b"] = \
-            plaid.PlaidError("UNREACHABLE")
+        def get(access, *_):
+            both.wait()
+            return self.found[access]
+
+        self.gets.side_effect = get
         _, body = call(api.recent, {})
-        self.assertIsNone(body["cash"])
-        # Nor with a card's balance missing.
-        self.held["access-b"] = [
-            holds("credit", None)]
-        _, body = call(api.recent, {})
-        self.assertIsNone(body["cash"])
-        # The rows still come.
+        self.assertEqual(body["items"], [
+            {"item": "A1"}, {"item": "B2"}])
         self.assertEqual(
             len(body["transactions"]), 3)
 
@@ -975,9 +938,6 @@ class Recent(Base):
                  "error": "preparing"},
             ],
             "transactions": [],
-            "cash": [
-                {"currency": "USD",
-                 "amount": "59.9"}],
         })
         self.found["access-b"] = \
             plaid.PlaidError("UNREACHABLE")
@@ -997,7 +957,6 @@ class Recent(Base):
         self.assertEqual(
             [r["id"] for r in
              body["transactions"]], ["t1"])
-        self.assertIsNone(body["cash"])
 
     def test_needs_the_token(self):
         res, _ = call(

@@ -26,9 +26,9 @@ final class CountedTests: XCTestCase,
     XCTAssertEqual(
       counted("INCOME", isIn: true), .income
     )
-    // A reversal isn't spending.
+    // Money out is money out.
     XCTAssertEqual(
-      counted("INCOME"), .unclassified
+      counted("INCOME"), .spending
     )
     // Money a loan pays out isn't earned.
     XCTAssertEqual(
@@ -112,7 +112,7 @@ final class CountedTests: XCTestCase,
         counted(
           transfer, "WIRE", isIn: isIn
         ),
-        isIn ? .income : .unclassified
+        isIn ? .income : .spending
       )
     }
     let out = "TRANSFER_OUT"
@@ -130,11 +130,14 @@ final class CountedTests: XCTestCase,
     )
   }
 
-  /// Money in that isn't placed is income,
-  /// but on a card or loan, where it may
-  /// be a refund or a payment.
-  func testUnplacedMoneyIn() {
-    for category in [nil, "OTHER"] {
+  /// What the category doesn't settle
+  /// counts by which way the money went;
+  /// money in on a card or loan lowers
+  /// spending, as a refund does.
+  func testUnplaced() {
+    for category in [
+      nil, "OTHER", "TRANSFER_IN",
+    ] {
       XCTAssertEqual(
         counted(category, isIn: true),
         .income
@@ -143,19 +146,46 @@ final class CountedTests: XCTestCase,
         counted(
           category, isIn: true, isDebt: true
         ),
-        .unclassified
+        .spending
+      )
+      for isDebt in [false, true] {
+        XCTAssertEqual(
+          counted(category, isDebt: isDebt),
+          .spending
+        )
+      }
+    }
+  }
+
+  /// Money from a payment app is income,
+  /// on a card too; taken back, it's money
+  /// out, whatever Plaid calls it.
+  func testFromApps() {
+    let apps = "TRANSFER_IN_FROM_APPS"
+    for isDebt in [false, true] {
+      XCTAssertEqual(
+        counted(
+          "TRANSFER_IN",
+          apps,
+          isIn: true,
+          isDebt: isDebt
+        ),
+        .income
+      )
+      XCTAssertEqual(
+        counted(
+          "TRANSFER_IN",
+          apps,
+          isDebt: isDebt
+        ),
+        .spending
       )
     }
   }
 
-  func testUnplaced() {
-    XCTAssertEqual(
-      counted(nil), .unclassified
-    )
-    XCTAssertEqual(
-      counted("OTHER", "OTHER"),
-      .unclassified
-    )
+  /// A transfer with no narrower category
+  /// goes by the way too.
+  func testBareTransfer() {
     XCTAssertEqual(
       Counted.automatic(
         "TRANSFER_OUT",
@@ -163,7 +193,7 @@ final class CountedTests: XCTestCase,
         isIn: false,
         isDebt: false
       ),
-      .unclassified
+      .spending
     )
   }
 
@@ -189,7 +219,7 @@ final class CountedTests: XCTestCase,
       entry.categoryNames, names
     )
     XCTAssertEqual(entry.counted, .spending)
-    for choice in Counted.choices {
+    for choice in Counted.allCases {
       entry.choice = choice
       XCTAssertEqual(entry.counted, choice)
       XCTAssertEqual(

@@ -1,9 +1,8 @@
 import Foundation
 
-/// The sums the widgets show: Net cash
-/// under the newest transactions, and the
-/// month's totals. Left out of the feed
-/// with details hidden.
+/// The sums the spending widget shows: the
+/// month's totals, and Net cash. Left out of
+/// the feed with details hidden.
 extension WidgetFeed {
   /// An exact amount, as text (-42.18).
   struct Money: Codable, Equatable,
@@ -24,15 +23,9 @@ extension WidgetFeed {
     Sendable {
     let start: Date
     let totals: [Totals]
-    /// Something isn't in the totals: a
-    /// transaction nobody classified, or
-    /// those from before a bank's first
-    /// here.
+    /// A bank's transactions here begin
+    /// after the month did.
     var isPartial = false
-    /// The same for what was spent the
-    /// month before, which then isn't
-    /// shown.
-    var isBeforePartial = false
   }
 
   /// One currency's.
@@ -41,10 +34,15 @@ extension WidgetFeed {
     let income: Money
     /// Money out, less refunds.
     let spent: Money
-    /// What was spent the month before.
-    let before: Money
 
     var id: String { spent.currency }
+
+    var difference: Money {
+      let left = income.value - spent.value
+      return Money(
+        currency: id, amount: "\(left)"
+      )
+    }
   }
 
   private static let posix =
@@ -69,8 +67,7 @@ extension WidgetFeed {
       totals: [
         Totals(
           income: money("4200.00"),
-          spent: money("1284.60"),
-          before: money("1910.25")
+          spent: money("1284.60")
         ),
       ]
     )

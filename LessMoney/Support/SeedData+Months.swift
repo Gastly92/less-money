@@ -22,7 +22,7 @@ extension SeedData {
   }
 
   /// The last days' kinds of transactions
-  /// (the unclassified ones today's, so
+  /// (those Plaid didn't place today's, so
   /// always in the current month), then
   /// pay, rent and groceries for four
   /// months before.

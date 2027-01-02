@@ -33,10 +33,11 @@ final class SpendingFilterTests: XCTestCase,
     )
   }
 
-  /// Each Unclassified total opens only its
-  /// own direction; spending keeps its
-  /// refunds.
-  func testDirectionMatchesTotal() throws {
+  /// Each total opens what it counted,
+  /// with what Plaid doesn't place: money
+  /// in under income, or as a refund on a
+  /// card, and money out under spending.
+  func testUnplacedMatchesTotal() throws {
     let all = try synced([
       row(
         "a",
@@ -46,6 +47,7 @@ final class SpendingFilterTests: XCTestCase,
         on: "c0"
       ),
       row("b", "-60", "26-01-05", nil),
+      row("e", "50", "26-01-05", nil),
       row("c", "-9", "26-01-05", "TRAVEL"),
       row("d", "4", "26-01-05", "TRAVEL"),
     ])
@@ -63,21 +65,15 @@ final class SpendingFilterTests: XCTestCase,
     }
     XCTAssertEqual(
       listed(Ledger.Filter(
-        period, .unclassified, .moneyIn
+        period, .income
       )),
-      ["a"]
-    )
-    XCTAssertEqual(
-      listed(Ledger.Filter(
-        period, .unclassified, .moneyOut
-      )),
-      ["b"]
+      ["e"]
     )
     XCTAssertEqual(
       listed(Ledger.Filter(
         period, .spending
       )),
-      ["c", "d"]
+      ["a", "b", "c", "d"]
     )
   }
 }

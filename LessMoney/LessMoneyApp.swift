@@ -14,6 +14,7 @@ struct LessMoneyApp: App {
     // here, in the app.
     RefreshIntent.action =
       launch.widgetRefresh
+    PullSpinner.hide()
     if launch.isUITesting {
       // No UIKit animations (screen pushes,
       // sheets, menus): a long-press that

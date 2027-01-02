@@ -14,8 +14,8 @@ struct LessMoneyWidgets: WidgetBundle {
   }
 }
 
-/// What was spent this month, from the same
-/// feed. A tap opens the app.
+/// What was spent this month, and Net cash,
+/// from the same feed. A tap opens the app.
 struct MonthWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(
@@ -31,7 +31,7 @@ struct MonthWidget: Widget {
       "Spending this month"
     )
     .description(
-      "What you've spent this month in Less Money."
+      "This month's spending, and your Net cash."
     )
     .supportedFamilies([
       .systemSmall, .systemMedium,
@@ -56,7 +56,7 @@ struct MonthFace: View {
 }
 
 /// Shows the app's feed, which alone has
-/// the totals. The app reloads the widget
+/// the sums. The app reloads the widget
 /// whenever it writes one.
 struct MonthProvider: TimelineProvider {
   func placeholder(

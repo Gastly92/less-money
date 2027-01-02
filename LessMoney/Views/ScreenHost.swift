@@ -156,7 +156,6 @@ struct ScreenHost: View {
       .transactionsProblem,
       .transactionsRange,
       .transactionsCounted,
-      .transactionsIn,
       .transactionsAsking:
       NavigationStack {
         TransactionsView(

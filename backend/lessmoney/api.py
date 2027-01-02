@@ -59,7 +59,7 @@ REFRESH_WAIT = 300
 # transactions, from this many days back.
 RECENT = 16
 RECENT_DAYS = 30
-# Calls to Plaid `recent` makes at once:
+# Items `recent` asks Plaid about at once:
 # the widget gives the whole answer ten
 # seconds.
 RECENT_CALLS = 8
@@ -493,17 +493,6 @@ def recent_one(item: str, start: str,
         feed.row(t) for t in found]
 
 
-def held(item: str) -> list | None:
-    """The Item's accounts, or None if
-    Plaid didn't give them."""
-    access = vault.item_token(item)
-    try:
-        return plaid.accounts(
-            access) if access else None
-    except plaid.PlaidError:
-        return None
-
-
 @route
 def recent(body: dict) -> tuple:
     """POST /api/recent: the newest
@@ -511,11 +500,7 @@ def recent(body: dict) -> tuple:
     linked Item, newest first, for the
     widget, which keeps no cursors and
     stores nothing else. Only what it
-    shows: no accounts, and of their
-    balances only Net cash (`cash`, per
-    currency; null if an Item's accounts
-    couldn't be read, or one Net cash
-    comes from has no balance).
+    shows: no accounts, no balances.
     Per Item, `error` is `reconnect` or
     `unavailable`, as for sync, or
     `preparing` while Plaid is still
@@ -528,23 +513,15 @@ def recent(body: dict) -> tuple:
         days=RECENT_DAYS)).isoformat()
     end = (day + timedelta(
         days=1)).isoformat()
-    names = sorted(linked())
     with ThreadPoolExecutor(
             RECENT_CALLS) as pool:
-        # Both start before either waits.
-        found = pool.map(
+        parts = list(pool.map(
             lambda item: recent_one(
-                item, start, end), names)
-        kept = pool.map(held, names)
-        parts, accounts = (
-            list(found), list(kept))
+                item, start, end),
+            sorted(linked())))
     return 200, {
         "items": [part[0] for part in parts],
         "transactions": feed.newest(
             [row for part in parts
              for row in part[1]], RECENT),
-        "cash": None if None in accounts
-        else feed.net_cash(
-            [a for some in accounts
-             for a in some]),
     }

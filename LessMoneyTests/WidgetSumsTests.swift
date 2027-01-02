@@ -42,10 +42,10 @@ final class WidgetSumsTests: XCTestCase,
     return made
   }
 
-  /// This month's income and spending, and
-  /// the last one's, as the Spending screen
-  /// counts them; a currency with nothing
-  /// in either month is left out.
+  /// This month's income and spending, as
+  /// the Spending screen counts them, with
+  /// what Plaid doesn't place; a currency
+  /// with nothing this month is left out.
   func testMonth() throws {
     let euros = row(
       "t5",
@@ -60,6 +60,7 @@ final class WidgetSumsTests: XCTestCase,
       row("t2", "90", "26-01-04", "INCOME"),
       row("t3", "-7", "25-12-31", "TRAVEL"),
       row("t4", "-3", "25-11-30", "TRAVEL"),
+      row("t6", "-2", "26-01-05", nil),
       euros,
     ])
     let month = WidgetFeed.month(
@@ -70,10 +71,10 @@ final class WidgetSumsTests: XCTestCase,
     )
     XCTAssertFalse(month.isPartial)
     let sums = month.totals.flatMap {
-      [$0.spent, $0.income, $0.before]
+      [$0.spent, $0.income, $0.difference]
     }
     XCTAssertEqual(
-      sums.map(\.value), [15, 90, 7]
+      sums.map(\.value), [17, 90, 73]
     )
     XCTAssertEqual(
       month.start,
@@ -114,22 +115,6 @@ final class WidgetSumsTests: XCTestCase,
     )
   }
 
-  /// Only money out nobody classified: no
-  /// totals, but not as if nothing was
-  /// spent.
-  func testUnclassifiedIsPartial() throws {
-    let found = try synced([
-      row("t0", "-3", "25-11-30", "TRAVEL"),
-      row("t1", "-20", "26-01-02", nil),
-    ])
-    let month = WidgetFeed.month(
-      of: found, at: now, calendar: utc
-    )
-    XCTAssertTrue(month.totals.isEmpty)
-    XCTAssertTrue(month.isPartial)
-    XCTAssertFalse(month.isBeforePartial)
-  }
-
   /// A bank's first transaction here is
   /// from after the month began.
   func testShortHistoryIsPartial() throws {
@@ -141,7 +126,6 @@ final class WidgetSumsTests: XCTestCase,
       of: found, at: now, calendar: utc
     )
     XCTAssertFalse(month.isPartial)
-    XCTAssertTrue(month.isBeforePartial)
     let late = WidgetFeed.month(
       of: found.filter {
         $0.sourceID == "t1"
