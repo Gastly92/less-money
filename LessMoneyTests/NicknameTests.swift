@@ -78,6 +78,81 @@ final class NicknameTests: XCTestCase,
     XCTAssertEqual(account.balance, 7)
   }
 
+  /// Two accounts' nicknames typed: one
+  /// that can't be saved stays marked,
+  /// with its account called what it
+  /// was, whatever the other's does.
+  func testDraftsFailOnTheirOwn() throws {
+    let context = try context()
+    try apply(
+      [
+        Pages.page(
+          accounts: [
+            Pages.account("a0"),
+            Pages.account("a1"),
+          ]
+        ),
+      ],
+      in: context
+    )
+    let both = try accounts(context)
+    both[0].nickname = "Bills"
+    try context.save()
+    var first = NicknameDraft(both[0])
+    var second = NicknameDraft(both[1])
+    XCTAssertEqual(first.text, "Bills")
+    XCTAssertFalse(first.isUnsaved)
+    first.text = "Fun"
+    first.save(to: both[0]) {
+      throw CocoaError(.fileWriteOutOfSpace)
+    }
+    second.text = "Trips"
+    second.save(to: both[1]) {
+      try context.save()
+    }
+    XCTAssertTrue(first.isUnsaved)
+    XCTAssertEqual(first.text, "Fun")
+    XCTAssertEqual(both[0].title, "Bills")
+    XCTAssertFalse(second.isUnsaved)
+    XCTAssertEqual(both[1].title, "Trips")
+    // Changing the first again saves it.
+    first.text = "Fun!"
+    first.save(to: both[0]) {
+      try context.save()
+    }
+    XCTAssertFalse(first.isUnsaved)
+    XCTAssertEqual(both[0].title, "Fun!")
+    XCTAssertTrue(
+      NicknameDraft(both[1], isUnsaved: true)
+        .isUnsaved
+    )
+  }
+
+  /// A bank removed and linked again
+  /// gives its accounts new IDs: nothing
+  /// says which is which, so none takes
+  /// a nickname over.
+  func testLinkedAgainHasNoNickname()
+    throws {
+    let context = try context()
+    let account = try account(context)
+    account.nickname = "Bills"
+    try context.save()
+    var again = Pages.account("b0")
+    again["name"] = account.name
+    try apply(
+      [Pages.page("i1", accounts: [again])],
+      in: context
+    )
+    let left = try accounts(context)
+    XCTAssertEqual(
+      left.map(\.sourceID), ["b0"]
+    )
+    XCTAssertEqual(
+      left.map(\.nickname), [""]
+    )
+  }
+
   /// A sync changes the bank's name and
   /// leaves the nickname.
   func testSyncKeepsNickname() throws {

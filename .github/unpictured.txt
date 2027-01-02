@@ -103,7 +103,5 @@ EntryDetails.swift
 
 # Typing a nickname (AccountsTests does).
 NicknameField.swift
-  let saved = account.rename(
-  to: text
+  draft.save(to: account) {
   try context.save()
-  isUnsaved = !saved

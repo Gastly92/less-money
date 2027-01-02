@@ -109,6 +109,13 @@ extension ScreenID {
       : nil
   }
 
+  /// The account whose nickname
+  /// `accountsUnsaved` couldn't save, by
+  /// its source's ID: checking.
+  var unsavedAccount: String? {
+    self == .accountsUnsaved ? "chk" : nil
+  }
+
   /// Whether the backend's address and the
   /// app token are set.
   var isLinked: Bool {

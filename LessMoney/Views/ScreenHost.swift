@@ -147,8 +147,7 @@ struct ScreenHost: View {
       .accountsUnsaved:
       NavigationStack {
         AccountsView(
-          isUnsaved:
-            screen == .accountsUnsaved
+          unsaved: screen.unsavedAccount
         )
       }
     case .widget, .widgetOn,

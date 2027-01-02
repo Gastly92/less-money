@@ -47,8 +47,8 @@ work:
   filter and after the payee on the
   widget, also once the widget has
   fetched by itself; the list doesn't
-  jump while typing; a long one leaves
-  the widget's payee readable.
+  jump while typing; a long one is left
+  off the widget's row, not squeezed in.
 
 - 0.11.0: a refresh is said under the
   title, nothing jumps as it starts and
@@ -112,11 +112,15 @@ None.
   stays and shows under the nickname.
   The widget shows nicknames only, never
   a bank's name, and none with details
-  hidden (2027-01-02). An account keeps
-  its nickname when its bank is removed
-  and linked again only if one refresh
-  sees both, matched by the bank's name
-  and kind.
+  hidden, and drops one the row has no
+  room for, so the payee stays whole
+  (2027-01-02). A bank removed and
+  linked again loses its accounts'
+  nicknames: they come back with new
+  IDs and nothing says which is which
+  (the app stores no bank's name). To
+  keep them, the backend would have to
+  send each bank's institution.
 - The overview: every kind of account in
   one section, Net cash the size of the
   rest, on a bar of gold when more is held

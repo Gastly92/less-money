@@ -9,7 +9,8 @@ import WidgetKit
 /// when they were updated, and a button
 /// that refreshes them (`RefreshIntent`)
 /// unless it's off. A nicknamed account's
-/// nickname follows the payee. Payees,
+/// nickname follows the payee where the
+/// row has room for all of it. Payees,
 /// nicknames and
 /// amounts are marked private, so iOS hides
 /// them where the widget is redacted (e.g.
@@ -114,28 +115,41 @@ struct FeedView: View {
     _ count: Int
   ) -> some View {
     ForEach(feed.rows.prefix(count)) { row in
-      HStack(alignment: .firstTextBaseline) {
-        payee(row)
-        if let account = row.account {
-          Text(account)
-            .foregroundStyle(.secondary)
-            .privacySensitive()
-            .accessibilityIdentifier(
-              "bankText"
-            )
-        }
-        if row.isPending {
-          Text("Pending")
-            .foregroundStyle(.orange)
-            // Never cut off: the payee
-            // gives way.
-            .fixedSize()
-        }
-        Spacer()
-        amount(row)
+      // The nickname goes where the row
+      // is too narrow for all of it: the
+      // payee is never cut short for it.
+      ViewThatFits(in: .horizontal) {
+        line(row, account: row.account)
+        line(row, account: nil)
       }
       .font(.footnote)
       .lineLimit(1)
+    }
+  }
+
+  private func line(
+    _ row: WidgetFeed.Row,
+    account: String?
+  ) -> some View {
+    HStack(alignment: .firstTextBaseline) {
+      payee(row)
+      if let account {
+        Text(account)
+          .foregroundStyle(.secondary)
+          .privacySensitive()
+          .accessibilityIdentifier(
+            "bankText"
+          )
+      }
+      if row.isPending {
+        Text("Pending")
+          .foregroundStyle(.orange)
+          // Never cut off: the payee
+          // gives way.
+          .fixedSize()
+      }
+      Spacer()
+      amount(row)
     }
   }
 

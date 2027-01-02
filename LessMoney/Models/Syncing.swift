@@ -38,11 +38,6 @@ enum Syncing {
     /// Banks this refresh began to fill:
     /// each only once.
     var tried: Set<String> = []
-    /// The nicknames of accounts whose
-    /// bank was removed, for the same
-    /// accounts if it's linked again
-    /// (`Linked.nicknames`).
-    var nicknames: [String: String] = [:]
   }
 
   /// Each bank's cursor to send back: a
@@ -74,11 +69,8 @@ enum Syncing {
   /// the pages of runs it doesn't, and
   /// deletes banks it no longer lists
   /// (removed on the setup page) with
-  /// their accounts. An account of a bank
-  /// linked again in the same refresh,
-  /// told by the bank's name for it and
-  /// its kind, keeps its nickname. Days
-  /// are placed in `calendar`.
+  /// their accounts. Days are placed in
+  /// `calendar`.
   static func apply(
     _ reply: SyncReply,
     staged: inout Staged,
@@ -92,7 +84,6 @@ enum Syncing {
       calendar: calendar
     )
     let listed = Set(reply.items.map(\.item))
-    linked.nicknames = staged.nicknames
     linked.keep(listed)
     staged.pages = staged.pages.filter {
       listed.contains($0.key)
@@ -103,7 +94,6 @@ enum Syncing {
         page, staged: &staged, into: &round
       )
     }
-    staged.nicknames = linked.nicknames
     try context.save()
     return round
   }

@@ -15,10 +15,6 @@ final class Linked {
   /// How the user chose to count the ones
   /// deleted, by their IDs.
   private var choices: [String: String] = [:]
-  /// The nicknames of accounts deleted
-  /// with their bank, by `Self.key`:
-  /// empty where two had the same.
-  var nicknames: [String: String] = [:]
 
   init(
     _ context: ModelContext,
@@ -54,27 +50,11 @@ final class Linked {
     ) { first, _ in first }
   }
 
-  /// What tells a bank's account linked
-  /// again from the one removed: the
-  /// bank's name for it and its kind.
-  private static func key(
-    _ account: Account
-  ) -> String {
-    "\(account.kindRaw) \(account.name)"
-  }
-
   /// Deletes the banks, accounts and
-  /// transactions of banks not `listed`,
-  /// noting the accounts' nicknames for
-  /// any linked again.
+  /// transactions of banks not `listed`.
   func keep(_ listed: Set<String>) {
     for account in accounts.values
     where !listed.contains(account.bankID) {
-      if let alias = account.alias {
-        let key = Self.key(account)
-        nicknames[key] =
-          nicknames[key] == nil ? alias : ""
-      }
       for entry in account.entries ?? [] {
         entries[entry.sourceID] = nil
         context.delete(entry)
@@ -199,14 +179,6 @@ final class Linked {
     account.isClosed = false
     account.name = remote.name
     account.kindRaw = remote.kind.rawValue
-    // A bank removed and linked again
-    // gives its accounts new IDs.
-    if account.asOf == nil,
-      let old = nicknames.removeValue(
-        forKey: Self.key(account)
-      ) {
-      account.nickname = old
-    }
     account.balance = remote.balance
     account.currency = remote.currency
       ?? account.currency

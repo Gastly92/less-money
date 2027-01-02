@@ -115,6 +115,37 @@ extension Account {
   }
 }
 
+/// A nickname as it's typed for one
+/// account, and whether the last change
+/// to it couldn't be saved: then the
+/// account is still called what it was,
+/// whatever happens to other accounts.
+struct NicknameDraft {
+  var text: String
+  private(set) var isUnsaved: Bool
+
+  /// `isUnsaved` is for pictures of a
+  /// nickname that couldn't be saved.
+  init(
+    _ account: Account,
+    isUnsaved: Bool = false
+  ) {
+    text = account.nickname
+    self.isUnsaved = isUnsaved
+  }
+
+  /// Nicknames `account` what's typed
+  /// (`Account.rename`).
+  mutating func save(
+    to account: Account,
+    _ save: () throws -> Void
+  ) {
+    isUnsaved = !account.rename(
+      to: text, save: save
+    )
+  }
+}
+
 extension Entry {
   /// `entries`, newest first. Ties (common:
   /// sources often give only a day) go by

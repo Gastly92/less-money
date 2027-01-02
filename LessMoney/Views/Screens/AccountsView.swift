@@ -9,7 +9,7 @@ import SwiftUI
 /// the nickname, and shows alone again
 /// once the nickname is cleared. One that
 /// couldn't be saved is put back, with a
-/// warning.
+/// warning under its own field.
 struct AccountsView: View {
   @Environment(\.now)
   private var now
@@ -22,21 +22,17 @@ struct AccountsView: View {
     ]
   )
   private var accounts: [Account]
-  @State private var isUnsaved: Bool
+  private let unsaved: String?
 
-  /// `isUnsaved` is for pictures of a
-  /// nickname that couldn't be saved.
-  init(isUnsaved: Bool = false) {
-    _isUnsaved = State(
-      initialValue: isUnsaved
-    )
+  /// `unsaved` is the source's ID of an
+  /// account whose nickname couldn't be
+  /// saved, for pictures.
+  init(unsaved: String? = nil) {
+    self.unsaved = unsaved
   }
 
   var body: some View {
     Form {
-      if isUnsaved {
-        warning
-      }
       ForEach(accounts) { account in
         Section {
           AccountRow(
@@ -44,7 +40,8 @@ struct AccountsView: View {
           )
           NicknameField(
             account: account,
-            isUnsaved: $isUnsaved
+            isUnsaved:
+              account.sourceID == unsaved
           )
         }
       }
@@ -59,18 +56,6 @@ struct AccountsView: View {
     }
     .navigationTitle("Accounts")
     .navigationBarTitleDisplayMode(.inline)
-  }
-
-  private var warning: some View {
-    Label(
-      """
-      That nickname couldn't be saved. \
-      Change it to try again.
-      """,
-      systemImage:
-        "exclamationmark.triangle"
-    )
-    .foregroundStyle(.orange)
   }
 
   private var note: some View {

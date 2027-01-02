@@ -461,10 +461,10 @@ with its accounts and transactions. The
 user's nickname for an account
 (`Account.nickname`, 0.12.0) is only on
 the phone: a sync changes the bank's
-name and leaves it, and an account of a
-bank removed and linked again takes it
-over when one refresh sees both, told by
-the bank's name for it and its kind. An
+name and leaves it, and it goes with a
+bank that's removed: linked again, its
+accounts have new IDs and no nickname.
+An
 account a bank no longer lists (each
 page lists every open one) is kept as
 closed: out of the balances and sums,
